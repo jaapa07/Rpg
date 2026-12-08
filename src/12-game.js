@@ -694,6 +694,8 @@ const G = {
     // regeneração
     this.regenT += dt;
     if (this.regenT >= 3 && !p.dead) { this.regenT = 0; const m = (h.sitting ? 2 : 1) * (this.pstatus.veneno ? 0 : 1); const fight = this.now - (this.lastHurt || -99) < 5 ? 0.5 : 1; p.hp = Math.min(D.maxHp, p.hp + Math.round(D.hpRegen * m * fight)); p.sp = Math.min(D.maxSp, p.sp + Math.round(D.spRegen * m)); UI.dirty = true; }
+    // joystick virtual / WASD
+    TouchUI.drive(this);
     // segurar botão = andar contínuo
     if (this.mouse.down && !this.targeting && !p.dead && !this.casting && (!this.action || this.action.type === 'move')) {
       this.mouse.holdT = (this.mouse.holdT || 0) + dt;

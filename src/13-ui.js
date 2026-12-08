@@ -28,7 +28,9 @@ const UI = {
     const hb = $('#hotbar');
     for (let i = 0; i < 9; i++) {
       const s = el('div', 'slot'); s.dataset.i = i; s.innerHTML = `<span class="key">${i + 1}</span><span class="qty"></span><div class="cd"></div>`;
-      s.addEventListener('click', () => G.useHotbar(i));
+      s.addEventListener('click', () => { if (TouchUI.hotbarTap(i)) return; G.useHotbar(i); });
+      let lp = null; s.addEventListener('touchstart', () => { lp = setTimeout(() => { if (G.p && G.p.hotbar[i]) { G.p.hotbar[i] = null; this.dirty = true; this.log(`Atalho ${i + 1} esvaziado.`, 'sys'); } }, 700); }, { passive: true });
+      ['touchend', 'touchmove', 'touchcancel'].forEach((ev) => s.addEventListener(ev, () => clearTimeout(lp), { passive: true }));
       s.addEventListener('contextmenu', (e) => { e.preventDefault(); G.p.hotbar[i] = null; this.dirty = true; });
       s.addEventListener('dragover', (e) => e.preventDefault());
       s.addEventListener('drop', (e) => { e.preventDefault(); try { const d = JSON.parse(e.dataTransfer.getData('text/plain')); G.p.hotbar[i] = d; this.dirty = true; Audio.fx('click'); } catch (er) { } });
@@ -52,7 +54,7 @@ const UI = {
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
   },
   openCreate() {
-    $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex';
+    $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex'; document.body.classList.add('creating');
     const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a' };
     const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
@@ -78,7 +80,7 @@ const UI = {
       for (const [id, q] of ORIGINS[origin].items) addItem(p, id, q); p.zeny += ORIGINS[origin].zeny || 0; p.hp = 999; p.sp = 999;
       this.begin(p, true);
     };
-    $('#btn-back').onclick = () => { clearInterval(this._ci); $('#create').style.display = 'none'; $('#title-menu').style.display = ''; };
+    $('#btn-back').onclick = () => { clearInterval(this._ci); document.body.classList.remove('creating'); $('#create').style.display = 'none'; $('#title-menu').style.display = ''; };
     draw();
   },
   begin(p, isNew) {
@@ -91,9 +93,11 @@ const UI = {
   showHelp() {
     this.dialog('Como jogar', `
       <div class="help">
-      <p><b>Clique no chão</b> para andar (segure o botão para andar seguindo o mouse). <b>Clique em um monstro</b> para atacar sem parar.</p>
+      ${TouchUI.on ? `<p><b>Joystick</b> (canto esquerdo) para andar, ou <b>toque no chão</b>. <b>Toque em um monstro</b> para atacar; o botão <b>⚔</b> ataca o mais próximo.</p>
+      <p><b>Pinça com dois dedos</b> dá zoom; <b>girar dois dedos</b> gira a câmera (ou use ⟲ ⟳). <b>☰</b> abre o menu.</p>
+      <p>Toque numa habilidade ou item para <b>usar</b> ou <b>pôr na barra</b>; segure um atalho para esvaziá-lo. Dica: jogue com o celular <b>na horizontal</b> e instale o jogo na tela inicial para tela cheia.</p>` : `<p><b>Clique no chão</b> ou use <b>WASD / setas</b> para andar. <b>Clique em um monstro</b> para atacar sem parar.</p>
       <p><b>Botão direito + arrastar</b> gira a câmera; <b>roda do mouse</b> dá zoom. <b>Q/E</b> também giram.</p>
-      <p><b>1–9</b>: atalhos (arraste habilidades e itens para a barra). <b>Espaço</b>: atacar o monstro mais próximo. <b>X</b>: sentar e regenerar mais rápido.</p>
+      <p><b>1–9</b>: atalhos (arraste habilidades e itens para a barra). <b>Espaço</b>: atacar o monstro mais próximo. <b>X</b>: sentar e regenerar mais rápido.</p>`}
       <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> história e caçadas · <b>B</b> bestiário · <b>P</b> mascotes · <b>T</b> talentos · <b>O</b> opções.</p>
       <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> e escolha uma de 6 classes; depois cada uma tem <b>2 caminhos avançados</b>. A cada 10 níveis você escolhe um <b>talento</b>.</p>
       <p>A <b>Cronista Aurélia</b>, em cada cidade, conta a história <i>A Canção da Aurora</i>: suas escolhas entre <b>Coração</b> e <b>Ambição</b> mudam as recompensas e o final.</p>
@@ -173,7 +177,7 @@ const UI = {
       const n = Object.keys(this.open).length;
       wv.style.left = (120 + n * 30) + 'px'; wv.style.top = (90 + n * 26) + 'px';
       $('#windows').appendChild(wv);
-      wv.addEventListener('mousedown', () => this.front(wv));
+      wv.addEventListener('pointerdown', () => this.front(wv));
     }
     wv.querySelector('.wh span').textContent = title;
     this.front(wv);
@@ -181,12 +185,12 @@ const UI = {
   },
   front(wv) { this.z = (this.z || 10) + 1; wv.style.zIndex = this.z; },
   makeDrag(wv, h) {
-    h.addEventListener('mousedown', (e) => {
-      if (e.target.tagName === 'BUTTON') return;
+    h.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName === 'BUTTON' || TouchUI.on) return;
       const sx = e.clientX - wv.offsetLeft, sy = e.clientY - wv.offsetTop;
       const mv = (ev) => { wv.style.left = clamp(ev.clientX - sx, 0, window.innerWidth - 60) + 'px'; wv.style.top = clamp(ev.clientY - sy, 0, window.innerHeight - 30) + 'px'; };
-      const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); };
-      window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     });
   },
   toggle(id) { if (this.open[id]) this.close(id); else { this.open[id] = true; this.render(id); Audio.fx('click'); } },
@@ -215,7 +219,7 @@ const UI = {
     b.querySelectorAll('.plus').forEach((x) => (x.onclick = () => G.addStat(x.dataset.s)));
     b.querySelectorAll('.eqs').forEach((x) => {
       const e = p.equip[x.dataset.slot];
-      x.onclick = () => { if (e) G.unequip(x.dataset.slot); };
+      x.onclick = () => { if (!e) return; if (TouchUI.on) return TouchUI.equipSheet(x.dataset.slot); G.unequip(x.dataset.slot); };
       x.onmouseenter = () => { if (e) this.showTip(this.itemTip(e)); }; x.onmouseleave = () => this.hideTip();
     });
   },
@@ -228,11 +232,12 @@ const UI = {
     const list = p.inv.filter(filt);
     b.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${k === this.invTab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
       <div class="grid scroll">${list.map((e, i) => `<div class="cell" data-i="${p.inv.indexOf(e)}" draggable="${ITEMS[e.id].type === 'use'}"><img src="${itemIcon(e.id)}">${e.qty > 1 ? `<span class="q">${e.qty}</span>` : ''}${e.ref ? `<span class="rf">+${e.ref}</span>` : ''}</div>`).join('')}${'<div class="cell empty"></div>'.repeat(Math.max(0, 30 - list.length))}</div>
-      <div class="invfoot"><span>💰 <b>${fmt(p.zeny)}</b> z</span><span class="m">${p.inv.length} itens · clique duplo: usar/equipar</span></div>`;
+      <div class="invfoot"><span>💰 <b>${fmt(p.zeny)}</b> z</span><span class="m">${p.inv.length} itens · ${TouchUI.on ? 'toque: usar/equipar' : 'clique duplo: usar/equipar'}</span></div>`;
     b.querySelectorAll('.tab').forEach((t) => (t.onclick = () => { this.invTab = t.dataset.t; this.render('inv'); }));
     b.querySelectorAll('.cell[data-i]').forEach((c) => {
       const e = p.inv[+c.dataset.i];
-      c.ondblclick = () => { this.hideTip(); G.useItem(e); };
+      c.ondblclick = () => { if (TouchUI.on) return; this.hideTip(); G.useItem(e); };
+      c.onclick = () => { if (TouchUI.on) { this.hideTip(); TouchUI.itemSheet(e); } };
       c.onmouseenter = () => { this.hoverItem = { kind: 'item', id: e.id, ok: ITEMS[e.id].type === 'use' }; this.showTip(this.itemTip(e)); };
       c.onmouseleave = () => this.hideTip();
       c.ondragstart = (ev) => ev.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'item', id: e.id }));
@@ -251,14 +256,14 @@ const UI = {
     b.innerHTML = `<div class="pts">Pontos de habilidade: <b>${p.skillPts}</b></div><div class="scroll sklist">` + line.map((c) => `<h4 class="skh">${CLASSES[c].n}</h4>` + CLASSES[c].skills.map((id) => {
       const sk = SKILLS[id], lv = p.skills[id] || 0, can = p.skillPts > 0 && lv < sk.max && (!sk.req || c !== p.cls || p.jobLv >= sk.req);
       return `<div class="skrow"><img src="${skillIcon(id)}" draggable="${lv > 0 && sk.type !== 'passive'}" data-id="${id}" class="${lv ? '' : 'dim'}"><div class="skn"><b>${sk.n}</b> <span class="m">${lv}/${sk.max}${sk.type === 'passive' ? ' · passiva' : ''}</span><div class="small">${sk.desc(Math.max(1, lv))}</div></div><button class="plus" data-id="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
-    }).join('')).join('') + `</div><div class="m small">Arraste o ícone para a barra de atalhos (ou passe o mouse e aperte 1–9).</div>`;
+    }).join('')).join('') + `</div><div class="m small">${TouchUI.on ? 'Toque no ícone para usar ou pôr na barra de atalhos.' : 'Arraste o ícone para a barra de atalhos (ou passe o mouse e aperte 1–9).'}</div>`;
     b.querySelectorAll('.plus').forEach((x) => (x.onclick = () => G.learnSkill(x.dataset.id)));
     b.querySelectorAll('img[data-id]').forEach((im) => {
       const id = im.dataset.id;
       im.ondragstart = (ev) => ev.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'skill', id }));
       im.onmouseenter = () => { this.hoverItem = { kind: 'skill', id, ok: (G.p.skills[id] || 0) > 0 && SKILLS[id].type !== 'passive' }; this.showTip(this.skillTip(id)); };
       im.onmouseleave = () => this.hideTip();
-      im.onclick = () => G.trySkill(id);
+      im.onclick = () => { if (TouchUI.on) { this.hideTip(); return TouchUI.skillSheet(id); } G.trySkill(id); };
     });
   },
   // mapa-múndi
@@ -314,9 +319,13 @@ const UI = {
     const p = G.p, w = this.win('options', 'Opções', 340), b = w.querySelector('.wb');
     const ck = (k, n) => `<label class="ck"><input type="checkbox" data-k="${k}" ${p.opts[k] ? 'checked' : ''}> ${n}</label>`;
     b.innerHTML = ck('music', 'Música') + ck('sfx', 'Efeitos sonoros') + ck('autoLoot', 'Coletar itens automaticamente') + ck('showNames', 'Mostrar nomes dos monstros') +
+      `<label class="ck"><input type="checkbox" id="o-touch" ${TouchUI.on ? 'checked' : ''}> Controles de toque (joystick)</label>
+      <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
       `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
     b.querySelectorAll('input[data-k]').forEach((i) => (i.onchange = () => { p.opts[i.dataset.k] = i.checked; Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx); }));
+    $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
+    b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { G.save(); this.log('Jogo salvo.', 'sys'); };
     $('#o-help').onclick = () => this.showHelp();
     $('#o-title').onclick = () => { G.save(); location.reload(); };

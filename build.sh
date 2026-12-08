@@ -12,5 +12,9 @@ inline = '<script>\n' + three + '\n</script>\n' + ''.join('<script>\n' + open(f,
 open('index.html', 'w', encoding='utf-8').write(tpl.replace('<!--SCRIPTS-->', inline))
 dev = '<script src="vendor/three.min.js"></script>\n' + ''.join(f'<script src="{f}"></script>\n' for f in srcs)
 open('dev.html', 'w', encoding='utf-8').write(tpl.replace('<!--SCRIPTS-->', dev))
-print('index.html', os.path.getsize('index.html') // 1024, 'KB')
+import hashlib
+ver = hashlib.sha1(open('index.html', 'rb').read()).hexdigest()[:10]
+sw = open('src/sw.template.js', encoding='utf-8').read().replace('__VERSION__', ver)
+open('sw.js', 'w', encoding='utf-8').write(sw)
+print('index.html', os.path.getsize('index.html') // 1024, 'KB · sw', ver)
 PY

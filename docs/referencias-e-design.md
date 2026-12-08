@@ -151,7 +151,8 @@ Mecânicas genéricas (atributos, classes, cartas/encaixes, refino, guildas) sã
 
 | Ação | Comando |
 |---|---|
-| Andar | Clique no chão (segure para seguir o mouse) |
+| Andar | Clique no chão (segure para seguir o mouse) ou **WASD / setas** |
+| Celular | Joystick virtual, toque para andar/atacar, botão ⚔️, pinça = zoom, dois dedos = girar câmera |
 | Atacar | Clique no monstro · **Espaço/Tab** ataca o mais próximo |
 | Girar câmera / zoom | Botão direito + arrastar ou **Q / E** · roda do mouse |
 | Atalhos | **1–9** (arraste habilidades e itens para a barra) |
@@ -196,9 +197,9 @@ Os mapas são gerados de forma determinística (semente por mapa) com relevo por
 |---|---|
 | `src/01-util.js` | Ruído (fBm), RNG com semente, cores e utilitários |
 | `src/02-core.js` | Elementos, raças, tamanhos, armas, atributos, status, curvas de EXP |
-| `src/03-classes.js` | 13 classes e 69 habilidades |
+| `src/03-classes.js` | 19 classes e 99 habilidades |
 | `src/04-items.js` | Itens: consumíveis, materiais, armas e armaduras geradas por faixa, únicos, chapéus, acessórios, mascotes e receitas |
-| `src/05-monsters.js` | 37 famílias de monstros com variantes + 21 chefes; essências e drops gerados |
+| `src/05-monsters.js` | 52 famílias de monstros com variantes + 34 chefes; essências e drops gerados |
 | `src/06-maps.js` | Biomas, grade do continente, masmorras, geração das listas de monstros e lojas |
 | `src/07-sprites.js` | Arte procedural: herói chibi com roupas por classe, ~40 modelos de monstro, chapéus, armas e ícones |
 | `src/08-audio.js` | WebAudio: trilha procedural e efeitos |
@@ -208,6 +209,9 @@ Os mapas são gerados de forma determinística (semente por mapa) com relevo por
 | `src/12-game.js` | Cena, câmera, entrada, combate, habilidades, IA, chefes, progressão, NPCs e salvamento |
 | `src/13-ui.js` | HUD, janelas, lojas, armazém, refino/forja, mapa-múndi, bestiário, mascotes e telas iniciais |
 | `src/14-main.js` | Inicialização |
+| `src/15-story.js` | História *A Canção da Aurora*: capítulos, objetivos e escolhas |
+| `src/16-touch.js` | PC e celular: joystick virtual, gestos, WASD, qualidade gráfica e instalação (PWA) |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Instalação como aplicativo e cache offline (o `sw.js` é gerado pelo `build.sh`) |
 | `vendor/three.min.js` | three.js r149 (licença MIT), embutido para funcionar offline |
 | `build.sh` | Gera `index.html` (arquivo único) e `dev.html` |
 | `tools/gen-tables.js` | Gera as tabelas abaixo a partir dos dados |

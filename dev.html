@@ -2,7 +2,29 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// celulares: ajusta a escala para a interface caber na tela (mínimo de ~500px de altura lógica na horizontal)
+(function () {
+  function fit() {
+    var s = Math.min(screen.width, screen.height), l = Math.max(screen.width, screen.height), v = document.querySelector('meta[name=viewport]');
+    var land = window.matchMedia('(orientation: landscape)').matches, c = 'width=device-width, initial-scale=1';
+    if (s < 560) c = 'width=' + (land ? Math.round(l * 500 / s) : 720) + ', user-scalable=no';
+    v.setAttribute('content', c + ', viewport-fit=cover');
+  }
+  fit();
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 60); });
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', function () { setTimeout(fit, 60); });
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b2a6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ecos de Aurora">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Ecos de Aurora</title>
 <style>
 :root { --panel: rgba(250, 248, 255, .94); --line: #b9c3e6; --head1: #6f8fe0; --head2: #4a66c0; --ink: #2a2540; --muted: #7a7890; --gold: #e6b84a; }
@@ -164,6 +186,50 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 .buff.deb { background: linear-gradient(#ffe0e0, #ff9a9a); color: #6a1a1a; border-width: 2px; }
 .mobtag.elite .nm { color: #ffd04a; } .mobtag.elite .hb i { background: #ffb02a; }
 .classes { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important; } .ccard .small { font-size: 11px; }
+
+/* ---------- celular / toque ---------- */
+#joy, #actions, #rotate, #ios-hint { display: none; }
+#dialog { max-height: calc(100% - 16px); overflow-y: auto; }
+.tipsheet { background: rgba(24,22,44,.95); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.tipsheet .tn { font-weight: bold; font-size: 15px; color: #ffe8a0; } .tipsheet .tt { color: #a8b0d8; font-size: 12px; } .tipsheet .g { color: #8affa8; } .tipsheet .m { color: #a8a8c8; } .tipsheet .r { color: #ff8a8a; }
+.crow2 { margin: 8px 0; font-size: 13px; } .crow2 .mini.on { background: linear-gradient(#e8ffe8, #b8f0c0); border-color: #3ab05a; }
+#game { touch-action: none; }
+body.touch { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+body.touch #hud, body.touch #windows, body.touch #dialog { touch-action: manipulation; }
+body.touch #tip { display: none !important; }
+body.touch #joy { display: block; position: absolute; left: 26px; bottom: 26px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(rgba(255,255,255,.28), rgba(255,255,255,.08) 70%); border: 2px solid rgba(255,255,255,.55); touch-action: none; box-shadow: 0 0 20px rgba(0,0,0,.2); }
+#joy .knob { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c8d4ff); box-shadow: 0 4px 10px rgba(0,0,0,.35); pointer-events: none; }
+#joy.on { border-color: #fff; background: radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.12) 70%); }
+body.touch #actions { display: block; position: absolute; right: 18px; bottom: 22px; width: 196px; height: 186px; pointer-events: none; }
+#actions button { position: absolute; pointer-events: auto; border-radius: 50%; touch-action: none; padding: 0; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+#ab-atk { right: 0; bottom: 0; width: 112px; height: 112px; font-size: 46px; background: radial-gradient(circle at 35% 30%, #fff6e0, #ffb35a) !important; }
+#ab-atk:active { transform: scale(.94); }
+#ab-sit { right: 126px; bottom: 0; width: 62px; height: 62px; font-size: 26px; }
+#ab-rl { right: 126px; bottom: 74px; width: 56px; height: 56px; font-size: 24px; }
+#ab-rr { right: 64px; bottom: 124px; width: 56px; height: 56px; font-size: 24px; }
+body.touch #hotbar { bottom: 10px; padding: 5px; gap: 4px; }
+body.touch .slot { width: 54px; height: 54px; } body.touch .slot img { width: 50px; height: 50px; }
+body.assigning #hotbar { box-shadow: 0 0 0 3px #ffd36b, 0 0 24px #ffd36b; } body.assigning .slot { animation: glow 0.8s infinite alternate; }
+body.touch #menu { left: 50%; right: auto; top: 8px; bottom: auto; transform: translateX(-50%); padding: 4px; gap: 4px; }
+body.touch #menu button { font-size: 0; min-width: 48px; height: 46px; padding: 2px; } body.touch #menu button b { font-size: 22px; }
+body.touch #target { top: 66px; }
+body.touch #alerts { left: 10px; top: auto; bottom: 312px; }
+body.touch #chat { left: 10px; bottom: 206px; width: 330px; height: 96px; font-size: 11px; }
+body.touch #minimap { width: 118px; height: 118px; }
+body.touch #tracker { top: 176px; }
+body.touch #savedot { right: 150px; top: 64px; }
+body.touch .win { left: 50% !important; top: 6px !important; transform: translateX(-50%); max-height: calc(100% - 12px); max-width: calc(100% - 12px); }
+body.touch .win .x { font-size: 20px; padding: 2px 14px; }
+body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
+#rotate { position: fixed; inset: 0; z-index: 100; background: rgba(20,18,50,.96); color: #fff; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; font-size: 22px; padding: 30px; }
+#rotate .ph { font-size: 80px; animation: rot 1.8s ease-in-out infinite; } @keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { body.touch:not(.rot-ok) #rotate { display: flex; } }
+#title-menu .small-btns { display: flex; gap: 8px; } #title-menu .small-btns button { font-size: 14px; padding: 6px 14px; min-width: 0; box-shadow: none; border-width: 1px; }
+#ios-hint { color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; max-width: 360px; text-align: center; }
+@media (max-height: 560px) {
+  .logo { margin-bottom: 10px; } .logo h1 { font-size: 50px; } .logo p { font-size: 13px; }
+  #title-menu button { padding: 9px 30px; font-size: 18px; } body.creating .logo { display: none; } body.creating #title { justify-content: flex-start; padding-top: 2vh; } #create { max-height: 96vh; align-items: flex-start; } .tmob { transform: scale(.7); transform-origin: bottom; }
+}
 </style>
 </head>
 <body>
@@ -187,6 +253,8 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
   <div id="target"></div>
   <div id="chat"></div>
   <div id="hotbar"></div>
+  <div id="joy"><div class="knob"></div></div>
+  <div id="actions"><button id="ab-atk" title="Atacar">⚔️</button><button id="ab-sit" title="Sentar">🪑</button><button id="ab-rl" title="Girar câmera">⟲</button><button id="ab-rr" title="Girar câmera">⟳</button></div>
   <div id="menu">
     <button data-open="status" title="Status (C)"><b>👤</b>C</button>
     <button data-open="inv" title="Inventário (I)"><b>🎒</b>I</button>
@@ -212,6 +280,8 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
     <button id="btn-continue" style="display:none">Continuar</button>
     <div id="save-info"></div>
     <button id="btn-new">Novo jogo</button>
+    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button></div>
+    <div id="ios-hint">No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia e offline.</div>
   </div>
   <div id="create">
     <div class="prevbox"><canvas id="create-prev" width="200" height="280"></canvas><button id="turn">↻ Girar</button></div>
@@ -229,6 +299,7 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
   </div>
   <div class="credits">Feito com three.js (MIT) · arte, música e mundo gerados por código</div>
 </div>
+<div id="rotate"><div class="ph">📱</div><div>Gire o celular para jogar <b>na horizontal</b>.</div><button id="rotate-ok">Jogar assim mesmo</button></div>
 <script src="vendor/three.min.js"></script>
 <script src="src/01-util.js"></script>
 <script src="src/02-core.js"></script>
@@ -245,6 +316,7 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 <script src="src/13-ui.js"></script>
 <script src="src/14-main.js"></script>
 <script src="src/15-story.js"></script>
+<script src="src/16-touch.js"></script>
 
 </body>
 </html>

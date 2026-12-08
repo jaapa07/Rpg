@@ -6,10 +6,27 @@ RPG de ação em 2.5D (sprites chibi sobre cenário 3D low-poly) feito com **thr
 
 ## Como jogar
 
+### No PC
+
 1. Baixe o repositório (ou só o arquivo `index.html`).
 2. Abra o **`index.html`** no navegador (Chrome, Edge, Firefox ou Safari).
 
 Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salvo no próprio navegador.
+
+### No celular (e como aplicativo no PC)
+
+O jogo tem controles de toque e pode ser **instalado** como aplicativo (PWA), que abre em tela cheia e funciona offline:
+
+1. Publique pelo GitHub Pages: no repositório, **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. Em um ou dois minutos o jogo fica em `https://<seu-usuário>.github.io/rpg/`.
+2. Abra esse link no celular **na horizontal**.
+3. Instale:
+   - **Android (Chrome):** botão **📲 Instalar jogo** na tela de título, ou menu ⋮ → *Instalar app*.
+   - **iPhone/iPad (Safari):** *Compartilhar* → *Adicionar à Tela de Início*.
+   - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
+
+Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no aparelho (cada aparelho tem o seu save).
+
+**Controles de toque:** joystick no canto esquerdo para andar (ou toque no chão), toque num monstro para atacar, botão ⚔️ ataca o mais próximo, 🪑 senta, ⟲ ⟳ giram a câmera, pinça com dois dedos dá zoom e girar dois dedos gira a câmera. Toque numa habilidade ou item para usar ou pôr na barra; segure um atalho para esvaziá-lo. Em **Opções** dá para ligar/desligar os controles de toque e escolher a qualidade gráfica (Alta, Média ou Baixa para celulares mais fracos).
 
 ## O que tem
 
@@ -42,6 +59,7 @@ Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salv
 | Ação | Comando |
 |---|---|
 | Andar / atacar | Clique no chão / no monstro · **Espaço** ataca o mais próximo |
+| Andar (teclado) | **WASD** ou setas |
 | Câmera | Botão direito + arrastar ou **Q/E** · roda do mouse para zoom |
 | Habilidades e itens | **1–9** (arraste para a barra) |
 | Sentar | **X** |
