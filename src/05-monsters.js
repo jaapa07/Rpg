@@ -73,7 +73,7 @@ const FAMILIES = [
   ['blob', 'amorfo', 'P', { spd: 1.5 }, ['Gelatina', 'Núcleo Viscoso'], [
     ['gotinha', 'Gotinha', 1, 'agua', '#79cfff', '#d4f3ff'], ['gotaMel', 'Gota de Mel', 6, 'terra', '#ffc84a', '#fff0b0'], ['gotaVeneno', 'Gota Tóxica', 30, 'veneno', '#a0e04a', '#e8ffb0', { aggro: true }],
     ['gotaMagma', 'Gota de Magma', 64, 'fogo', '#ff6a2a', '#ffd04a', { aggro: true }], ['gotaSombria', 'Gota Sombria', 74, 'sombrio', '#6a4aa8', '#c8a8ff', { aggro: true }], ['gotaCelestial', 'Gota Celestial', 86, 'sagrado', '#fff4b0', '#ffffff'],
-    ['gotaSal', 'Gota Salina', 38, 'agua', '#f4f4ff', '#c8d8e8'], ['gotaLunar', 'Gota Lunar', 84, 'sagrado', '#c8d8ff', '#ffffff'], ['gotaEstelar', 'Gota Estelar', 95, 'fantasma', '#4a3a8a', '#ffd0ff', { aggro: true }]]],
+    ['gotaSal', 'Gota Salina', 38, 'agua', '#f4f4ff', '#c8d8e8'], ['gotaLunar', 'Gota Lunar', 84, 'sagrado', '#c8d8ff', '#ffffff'], ['gotaEstelar', 'Gota Estelar', 95, 'vento', '#4a3a8a', '#ffd0ff', { aggro: true }]]],
   ['sprout', 'planta', 'P', { spd: 1.2 }, ['Folha Macia', 'Semente'], [
     ['brotinho', 'Brotinho', 3, 'terra', '#7fd46a', '#ffd2e6', { drops: [['tiaraFlores', 0.01]] }], ['brotoEspinho', 'Broto Espinhento', 15, 'terra', '#4ab84a', '#ff6a8a', { aggro: true }],
     ['brotoLodo', 'Broto do Lodo', 34, 'veneno', '#6a8a3a', '#c8a8ff'], ['flordeGelo', 'Flor de Gelo', 58, 'agua', '#bfe8ff', '#ffffff'], ['flordeCeu', 'Flor do Céu', 82, 'sagrado', '#ffe0f0', '#ffd04a'],
@@ -208,7 +208,7 @@ const FAMILIES = [
     ['mariposaSakura', 'Mariposa de Sakura', 47, 'vento', '#ffd0e4', '#ffffff'], ['mariposaLunar', 'Mariposa Lunar', 80, 'sagrado', '#c8e0ff', '#8fe8ff']]],
   ['automaton', 'elemental', 'M', { aggro: true, spd: 1.5, defMul: 2.2, hpMul: 1.3 }, ['Engrenagem', 'Placa de Jade'], [
     ['sentinelaJade', 'Sentinela de Jade', 62, 'vento', '#5ad8a0', '#ffffff'], ['guardiaoJade', 'Guardião de Jade', 72, 'terra', '#3aa880', '#ffd04a', { size: 'G', hpMul: 1.8 }],
-    ['automatoEstelar', 'Autômato Estelar', 96, 'fantasma', '#4a4a8a', '#c8a8ff']]],
+    ['automatoEstelar', 'Autômato Estelar', 96, 'neutro', '#4a4a8a', '#c8a8ff']]],
 ];
 for (const [t, race, size, base, loot, vars] of FAMILIES) {
   for (const [id, n, lv, elem, c, c2, ex = {}] of vars) {

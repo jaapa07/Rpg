@@ -449,7 +449,7 @@ class GameMap {
     // flores e tufos (não bloqueiam)
     const flowers = pal.flowers;
     const fr = mulberry32(this.seed + 7);
-    const nT = Math.round(W * H * (d.town ? 0.2 : 0.22) * (d.tuftMul ?? 1));
+    const nT = Math.round(W * H * (d.town ? 0.2 : 0.22) * (d.tuftMul ?? 1) * (GFX_LOW ? 0.3 : 1));
     for (let i = 0; i < nT; i++) {
       const x = 2 + fr() * (W - 4), z = 2 + fr() * (H - 4), k = this.ti(Math.floor(x), Math.floor(z));
       if (this.tile[k] !== T_GRASS || this.block[k]) continue;
@@ -601,7 +601,7 @@ const PART_CFG = {
 class Particles {
   constructor(parent, kind, origin) {
     const cfg = PART_CFG[kind]; this.cfg = cfg; this.kind = kind; this.origin = origin; this.center = { x: 0, z: 0 }; this.baseY = 0;
-    const n = cfg.n; this.n = n; this.beh = cfg.like || kind;
+    const n = Math.max(8, Math.round(cfg.n * (GFX_LOW ? 0.4 : 1))); this.n = n; this.beh = cfg.like || kind;
     this.pos = new Float32Array(n * 3); this.vel = new Float32Array(n * 3); this.ph = new Float32Array(n);
     const col = new Float32Array(n * 3), c = new THREE.Color();
     for (let i = 0; i < n; i++) {

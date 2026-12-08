@@ -27,6 +27,16 @@ const Audio = {
     pico: { bpm: 96, root: 62, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 5, 4], lead: 'triangle', drums: 1, seed: 31 },
     ruinas: { bpm: 88, root: 52, scale: [0, 1, 3, 5, 6, 8, 10], prog: [0, 1, 5, 4], lead: 'sawtooth', drums: 1, seed: 37 },
     titulo: { bpm: 84, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 5, 3, 4], lead: 'triangle', drums: 0, seed: 41 },
+    sakura: { bpm: 92, root: 62, scale: [0, 2, 3, 7, 8], prog: [0, 3, 1, 4, 0, 2, 3, 1], lead: 'triangle', drums: 0, pluck: true, seed: 43 },
+    jade: { bpm: 88, root: 57, scale: [0, 2, 4, 7, 9], prog: [0, 2, 3, 1], lead: 'sine', drums: 1, pluck: true, seed: 47 },
+    mar: { bpm: 124, root: 57, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 3, 4, 0, 5, 3, 4, 4], lead: 'square', drums: 2, seed: 61 },
+    lunar: { bpm: 78, root: 60, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 5, 4], lead: 'sine', drums: 0, pad: true, seed: 83 },
+    abismo: { bpm: 68, root: 50, scale: [0, 1, 3, 5, 7, 8, 10], prog: [0, 1, 5, 0], lead: 'sine', drums: 0, pad: true, seed: 53 },
+    estelar: { bpm: 74, root: 64, scale: [0, 2, 4, 6, 7, 9, 11], prog: [0, 4, 5, 3], lead: 'sine', drums: 0, pad: true, seed: 59 },
+    gigantes: { bpm: 82, root: 45, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 6, 4], lead: 'sawtooth', drums: 1, bass8: true, seed: 67 },
+    tempestade: { bpm: 132, root: 55, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 3, 4], lead: 'sawtooth', drums: 2, bass8: true, seed: 71 },
+    chefe: { bpm: 150, root: 52, scale: [0, 1, 4, 5, 7, 8, 11], prog: [0, 0, 5, 6, 0, 0, 3, 4], lead: 'sawtooth', drums: 2, bass8: true, seed: 73 },
+    fenda: { bpm: 112, root: 49, scale: [0, 1, 3, 5, 6, 8, 10], prog: [0, 1, 0, 6], lead: 'square', drums: 1, bass8: true, seed: 79 },
   },
   play(name) {
     if (this.theme === name) return;
@@ -73,8 +83,11 @@ const Audio = {
       const i = this.step % steps, pos = i % 8, bar = Math.floor(i / 8), chord = t.prog[bar % t.prog.length], tm = this.nextTime;
       if (this.musicOn) {
         const m = mel[i];
-        if (m != null) this.tone(this.noteFreq(t, m, 1), tm, spb * 1.8, t.lead, t.lead === 'square' || t.lead === 'sawtooth' ? 0.045 : 0.09, this.music, 0.01, t.lead === 'sawtooth' ? 1800 : t.lead === 'square' ? 2600 : 0);
-        if (pos === 0 || pos === 4 || (t.drums === 2 && pos === 6)) this.tone(this.noteFreq(t, chord, -2), tm, spb * 3.5, 'triangle', 0.16, this.music, 0.01);
+        if (m != null) this.tone(this.noteFreq(t, m, 1), tm, spb * (t.pluck ? 0.9 : 1.8), t.lead, t.lead === 'square' || t.lead === 'sawtooth' ? 0.045 : 0.09, this.music, 0.01, t.lead === 'sawtooth' ? 1800 : t.lead === 'square' ? 2600 : 0);
+        if (t.bass8) this.tone(this.noteFreq(t, chord + (pos === 7 ? 4 : 0), -2), tm, spb * 0.9, 'triangle', 0.15, this.music, 0.005);
+        else if (pos === 0 || pos === 4 || (t.drums === 2 && pos === 6)) this.tone(this.noteFreq(t, chord, -2), tm, spb * 3.5, 'triangle', 0.16, this.music, 0.01);
+        if (t.pluck && m != null && pos % 2 === 0) this.tone(this.noteFreq(t, m, 2), tm + spb * 0.5, spb * 0.5, 'sine', 0.03, this.music);
+        if (t.pad && pos === 0) for (const k of [0, 2, 4, 6]) this.tone(this.noteFreq(t, chord + k, -1), tm, spb * 8.5, 'triangle', 0.03, this.music, spb * 2, 900);
         if (pos === 0) for (const k of [0, 2, 4]) this.tone(this.noteFreq(t, chord + k, 0), tm, spb * 8, 'sine', 0.028, this.music, 0.3);
         if (pos % 2 === 1 && pos !== 7) this.tone(this.noteFreq(t, chord + [0, 2, 4][(pos >> 1) % 3], 1), tm, spb * 0.9, 'sine', 0.025, this.music);
         if (t.drums) {

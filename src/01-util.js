@@ -54,3 +54,12 @@ function el(tag, cls, html) {
   if (html != null) e.innerHTML = html;
   return e;
 }
+
+// eventos do jogo (conquistas, tutorial, fenda): Ev.on('kill', fn) / Ev.emit('kill', mob)
+const Ev = {
+  h: {},
+  on(t, f) { (this.h[t] = this.h[t] || []).push(f); },
+  emit(t, ...a) { for (const f of this.h[t] || []) { try { f(...a); } catch (e) { console.error(e); } } },
+};
+// qualidade gráfica baixa (celulares fracos): menos enfeites e partículas, visão mais curta
+let GFX_LOW = false;

@@ -157,6 +157,7 @@ const Story = {
     G.recalc(); G.fx.levelUp(G.hero.pos, ch.side === 'sombra' ? '#b07cff' : '#ffd36b'); Audio.fx('levelup');
     UI.log(`📖 Você escolheu: ${ch.t}. Recompensa: ${ch.d}.`, 'lvl');
     UI.banner(c.t, s.ch >= STORY.length ? 'Fim da história — obrigado por jogar!' : `Próximo capítulo no nível ${STORY[s.ch].lv}`);
+    Ev.emit('story', s.ch, ch);
     UI.dirty = true; G.save();
   },
 };

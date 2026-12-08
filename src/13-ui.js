@@ -49,6 +49,7 @@ const UI = {
     });
     const save = G.loadSave();
     if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}${save.diff ? ` — ${DIFFICULTY[save.diff].n}` : ''}`; }
+    $('#btn-import').onclick = () => { Audio.init(); SaveIO.importDialog(); };
     $('#btn-continue').onclick = () => { Audio.init(); Audio.fx('click'); const s = G.loadSave(); if (s) this.begin(s); };
     $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Começar um novo jogo vai apagar o progresso salvo. Continuar?')) return; this.openCreate(); };
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
@@ -88,7 +89,7 @@ const UI = {
     G.start(p);
     if (isNew) { G.recalc(); p.hp = G.D.maxHp; p.sp = G.D.maxSp; this.showHelp(); }
   },
-  onStart() { this.dirty = true; this.log(`Bem-vindo(a) a Ecos de Aurora, ${G.p.name}!`, 'lvl'); },
+  onStart() { setTimeout(() => Tutorial.begin(), 400); this.dirty = true; this.log(`Bem-vindo(a) a Ecos de Aurora, ${G.p.name}!`, 'lvl'); },
   onMap(map) { $('#mapname').textContent = map.def.n; this.closeNpcWins(); this.dirty = true; },
   showHelp() {
     this.dialog('Como jogar', `
@@ -320,20 +321,24 @@ const UI = {
     const ck = (k, n) => `<label class="ck"><input type="checkbox" data-k="${k}" ${p.opts[k] ? 'checked' : ''}> ${n}</label>`;
     b.innerHTML = ck('music', 'Música') + ck('sfx', 'Efeitos sonoros') + ck('autoLoot', 'Coletar itens automaticamente') + ck('showNames', 'Mostrar nomes dos monstros') +
       `<label class="ck"><input type="checkbox" id="o-touch" ${TouchUI.on ? 'checked' : ''}> Controles de toque (joystick)</label>
+      <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
-      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
+      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">📥 Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
     b.querySelectorAll('input[data-k]').forEach((i) => (i.onchange = () => { p.opts[i.dataset.k] = i.checked; Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx); }));
+    $('#o-fps').onchange = (e) => TouchUI.setFps30(e.target.checked);
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { G.save(); this.log('Jogo salvo.', 'sys'); };
+    $('#o-exp').onclick = () => SaveIO.exportDialog();
+    $('#o-imp').onclick = () => SaveIO.importDialog();
     $('#o-help').onclick = () => this.showHelp();
     $('#o-title').onclick = () => { G.save(); location.reload(); };
     $('#o-del').onclick = () => { if (confirm('Apagar todo o progresso salvo?')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   },
   // ---------- NPCs ----------
   openNpc(n) {
-    Audio.fx('click');
+    Audio.fx('click'); Ev.emit('npc', n.id);
     const p = G.p, town = G.map.def.n;
     if (n.id === 'loja') return this.openShop();
     if (n.id === 'ferreiro') return this.openRefine();
@@ -341,6 +346,7 @@ const UI = {
     if (n.id === 'quadro') return this.openBoard();
     if (n.id === 'armazem') return this.openStorage();
     if (n.id === 'cronista') return Story.talk();
+    if (n.id === 'fenda') return Endless.talk();
     if (n.id === 'cura') {
       p.hp = G.D.maxHp; p.sp = G.D.maxSp; G.pstatus = {}; G.fx.pillar(G.hero.pos, '#9bffb0', 4, 1, 0.8); Audio.fx('heal');
       G.buffs = G.buffs.filter((b) => b.id !== 'bencaoVila'); G.buffs.push({ id: 'bencaoVila', n: 'Bênção da Cidade', until: G.now + 300, fx: { for: 3, agi: 3, des: 3, int: 3 } }); G.recalc();
@@ -482,10 +488,10 @@ const UI = {
     this.refreshT -= dt;
     if (this.dirty && this.refreshT <= 0) {
       this.refreshT = 0.15; this.dirty = false;
-      for (const id of ['status', 'inv', 'skills', 'quests', 'talents']) if (this.open[id]) this.render(id);
+      for (const id of ['status', 'inv', 'skills', 'quests', 'talents', 'achievements']) if (this.open[id]) this.render(id);
       if (this.open.storage && this.storageDirty) { this.storageDirty = false; }
       this.renderHotbar(); this.renderTracker();
-      $('#c-name').textContent = p.name; $('#c-cls').textContent = `${CLASSES[p.cls].n}`;
+      $('#c-name').innerHTML = `${p.name}${p.title && TITLES[p.title] ? ` <small class="ctitle">«${TITLES[p.title].n}»</small>` : ''}`; $('#c-cls').textContent = `${CLASSES[p.cls].n}${p.legend ? ` · Lenda ${p.legend}` : ''}`;
       $('#c-lv').textContent = `Nv. ${p.baseLv}`; $('#c-jlv').textContent = `Classe ${p.jobLv}`;
       $('#zeny').textContent = fmt(p.zeny) + ' z';
       const alert = $('#alerts'); alert.innerHTML = (p.statPts > 0 ? `<button data-open2="status">✦ ${p.statPts} pontos de atributo</button>` : '') + (p.skillPts > 0 ? `<button data-open2="skills">✦ ${p.skillPts} pontos de habilidade</button>` : '');
@@ -520,7 +526,7 @@ const UI = {
   },
   renderTracker() {
     const p = G.p, t = $('#tracker');
-    t.innerHTML = p.quests.map((q) => `<div>${MONSTERS[q.mob].n}: <b>${q.count}/${q.need}</b></div>`).join('');
+    t.innerHTML = Endless.tracker() + p.quests.map((q) => `<div>${MONSTERS[q.mob].n}: <b>${q.count}/${q.need}</b></div>`).join('');
   },
   drawMinimap() {
     const map = G.map; if (!map) return;

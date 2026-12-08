@@ -45,7 +45,8 @@
 | Atalhos | **1–9** (arraste habilidades e itens para a barra) |
 | Magia em área | Aperte o atalho e clique no chão (círculo de mira). Esc cancela. |
 | Sentar (regeneração ×2) | **X** |
-| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa-múndi · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **O** opções · **Esc** fecha |
+| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa-múndi · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **H** conquistas · **O** opções · **Esc** fecha |
+| Controle (gamepad) | Analógicos andam/giram a câmera · A ataca/conversa · B cancela · X/Y/LB/RB/LT/RT e direcional = atalhos |
 
 ## 10. Mundo e rota de progressão
 
@@ -61,6 +62,10 @@ Novas regiões a leste e ao sul ampliam o mapa:
 
 - **Sul (Nv. 2–68):** Pomar Encantado (Espantalho Gigante), Bosque dos Cervos, Mangue Sussurrante, Arquipélago das Tartarugas, Vale dos Cogumelos Gigantes (Caverna Fúngica), Deserto de Sal, Costa dos Naufrágios (Navio Fantasma) e Recife Abissal (Kraken).
 - **Leste (Nv. 44–99):** Aldeia Sakura (cidade), Floresta das Cerejeiras (Kitsune), Planície Tempestuosa, Montanhas de Jade (Templo de Jade), Floresta Petrificada, Terra dos Gigantes (Fortaleza), Bosque Lunar, Pântano Cristalino, Fiorde Congelado e o **Abismo Estelar** (Observatório), lar do Devorador de Estrelas, o desafio final da história.
+
+**Fim de jogo:** a **Guardiã da Fenda** (em todas as cidades) abre a **Fenda Infinita** a partir do nível 60. O andar *n* tem monstros de nível 60 + 2(*n* − 1), reforçados acima do nível original (HP +9% e ATQ +5% por nível de diferença), e um chefe a cada 5 andares. É possível recomeçar de 5 em 5 andares já vencidos. Depois do nível 99, a EXP vai para o **Nível Lenda**.
+
+**Equilíbrio:** `tools/sim-balance.js` simula, nível a nível, um guerreiro, um arqueiro e um mago típicos (atributos, equipamento da faixa, refino) contra os monstros da faixa e mostra tempo para derrotar, dano recebido e minutos por nível. Com ele foram corrigidos o pico de dificuldade do Abismo Estelar (excesso de monstros do elemento Fantasma) e a diferença entre corpo a corpo e arco (precisão com FOR e ajuste de dano).
 
 A **Cronista Aurélia**, presente em todas as cidades, conduz a história principal. Cada capítulo pede um objetivo (derrotar monstros, um chefe, levar itens) e termina numa escolha.
 
@@ -97,6 +102,11 @@ Os mapas são gerados de forma determinística (semente por mapa) com relevo por
 | `src/13-ui.js` | HUD, janelas, lojas, armazém, refino/forja, mapa-múndi, bestiário, mascotes e telas iniciais |
 | `src/14-main.js` | Inicialização |
 | `src/15-story.js` | História *A Canção da Aurora*: capítulos, objetivos e escolhas |
+| `src/17-save.js` | Exportar/importar save (arquivo .json ou código compactado) |
+| `src/18-achievements.js` | 45 conquistas e 21 títulos com bônus |
+| `src/19-tutorial.js` | Tutorial guiado com seta no mundo e destaque nos botões |
+| `src/20-endless.js` | Fenda Infinita (andares sem fim) e recompensas |
+| `src/21-gamepad.js` | Controle (Gamepad API) e música de chefe |
 | `src/16-touch.js` | PC e celular: joystick virtual, gestos, WASD, qualidade gráfica e instalação (PWA) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Instalação como aplicativo e cache offline (o `sw.js` é gerado pelo `build.sh`) |
 | `vendor/three.min.js` | three.js r149 (licença MIT), embutido para funcionar offline |

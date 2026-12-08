@@ -26,7 +26,9 @@ const TouchUI = {
   // ---------- qualidade gráfica ----------
   setQuality(q, silent) {
     if (!QUALITY[q]) q = 'alta';
-    this.quality = q; localStorage.setItem(GFX_KEY, q);
+    const was = this.quality; this.quality = q; localStorage.setItem(GFX_KEY, q);
+    GFX_LOW = q === 'baixa';
+    const f = localStorage.getItem('ecosAurora.fps30'); G.fpsCap = (f ? f === '1' : q === 'baixa') ? 30 : 0;
     const Q = QUALITY[q], r = G.renderer; if (!r) return;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
     if (r.shadowMap.enabled !== Q.shadows) {
@@ -34,7 +36,12 @@ const TouchUI = {
       if (G.scene) G.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
     }
     r.setSize(window.innerWidth, window.innerHeight, false);
-    if (!silent) UI.log(`Qualidade gráfica: ${Q.n}.`, 'sys');
+    if (!silent) {
+      UI.log(`Qualidade gráfica: ${Q.n}.${(was === 'baixa') !== (q === 'baixa') ? ' A suavização de bordas muda ao reabrir o jogo.' : ''}`, 'sys');
+      if (G.running && G.map && (was === 'baixa') !== (q === 'baixa')) G.loadMap(G.map.id, { x: G.hero.pos.x, z: G.hero.pos.z });
+    }
+  },
+  setFps30(on) { localStorage.setItem('ecosAurora.fps30', on ? '1' : '0'); G.fpsCap = on ? 30 : 0;
   },
   fullscreen() {
     const d = document.documentElement;
@@ -69,6 +76,7 @@ const TouchUI = {
   drive(g) {
     let x = 0, y = 0;
     if (this.joy.active) { x = this.joy.x; y = this.joy.y; }
+    if (Pad.x || Pad.y) { x += Pad.x; y += Pad.y; }
     const k = this.keys;
     if (k.w || k.arrowup) y -= 1; if (k.s || k.arrowdown) y += 1; if (k.a || k.arrowleft) x -= 1; if (k.d || k.arrowright) x += 1;
     const mag = Math.hypot(x, y);

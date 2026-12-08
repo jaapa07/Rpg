@@ -10,6 +10,7 @@ function newPlayer(name, look) {
     look, map: 'vila', x: 32, z: 38, save: 'vila', visited: ['vila'], quests: [], kills: {}, cards: {}, bossTimers: {}, playTime: 0, pet: null, pets: [],
     origin: 'campones', diff: 'normal', talents: [], story: { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] }, storyFx: [],
     opts: { autoLoot: true, music: true, sfx: true, showNames: true },
+    tut: { step: 0, done: false, n: 0 }, ach: {}, title: null, cnt: {}, legend: 0, legendExp: 0, fendaMax: 0,
   };
 }
 // migra saves antigos
@@ -18,6 +19,8 @@ function migratePlayer(p) {
   for (const s of EQUIP_SLOTS) if (!(s in p.equip)) p.equip[s] = null;
   if (p.equip.acc) { p.equip.acc1 = p.equip.acc; delete p.equip.acc; }
   p.talents = p.talents || []; p.storyFx = p.storyFx || []; p.diff = p.diff || 'normal'; p.origin = p.origin || null; p.story = p.story || { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] };
+  if (!p.tut) p.tut = { step: 0, done: p.baseLv > 3, n: 0 };
+  p.ach = p.ach || {}; p.cnt = p.cnt || {}; p.legend = p.legend || 0; p.legendExp = p.legendExp || 0; p.fendaMax = p.fendaMax || 0; if (p.title && !(typeof TITLES !== 'undefined' && TITLES[p.title])) p.title = null;
   p.storage = p.storage || []; p.cards = p.cards || {}; p.save = p.save || 'vila'; p.pets = p.pets || [];
   const okItem = (e) => e && ITEMS[e.id];
   p.inv = p.inv.filter(okItem); p.storage = p.storage.filter(okItem);
@@ -81,6 +84,8 @@ function calcStats(p, buffs = [], status = {}) {
   for (const t of p.talents || []) if (TALENTS[t]) addFx(b, TALENTS[t].fx);
   for (const f of p.storyFx || []) addFx(b, f);
   if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus, 1 + (b.petPct || 0) / 100);
+  if (p.title && typeof TITLES !== 'undefined' && TITLES[p.title]) addFx(b, TITLES[p.title].fx);
+  if (p.legend) { const L = Math.min(200, p.legend); addFx(b, { atkPct: L * 0.4, matkPct: L * 0.4, maxHpPct: L * 0.4, def: L * 0.3, mdef: L * 0.3 }); }
   let welemBuff = null;
   for (const bf of buffs) { addFx(b, bf.fx); if (bf.welem) welemBuff = bf.welem; }
   const D = { bonus: b };
@@ -93,7 +98,7 @@ function calcStats(p, buffs = [], status = {}) {
   const ranged = D.wtype === 'arco';
   const main = ranged ? D.des : D.for, sec = ranged ? D.for : D.des;
   const mast = 1 + ((b.wmast && b.wmast[D.wtype]) || 0) / 100;
-  D.atk = Math.floor((main + Math.pow(Math.floor(main / 10), 2) + Math.floor(sec / 5) + Math.floor(D.sor / 5) + p.baseLv / 4 + watk * (1 + main / 200) + (b.atk || 0)) * (1 + (b.atkPct || 0) / 100) * mast);
+  D.atk = Math.floor((main + Math.pow(Math.floor(main / 10), 2) + Math.floor(sec / 5) + Math.floor(D.sor / 5) + p.baseLv / 4 + watk * (1 + main / 200) + (b.atk || 0)) * (1 + (b.atkPct || 0) / 100) * mast * (ranged ? 0.92 : 1.08));
   const wmatk = w && w.matk ? w.matk + wref * refineAtk(wt) : 0;
   D.matk = Math.floor((D.int * 1.2 + Math.pow(Math.floor(D.int / 7), 2) + p.baseLv / 4 + wmatk * (1 + D.int / 200) + (b.matk || 0)) * (1 + (b.matkPct || 0) / 100));
   let def = 0, mdef = 0;
@@ -101,7 +106,8 @@ function calcStats(p, buffs = [], status = {}) {
   D.def = Math.floor(def + (b.def || 0));
   D.vitDef = Math.floor(D.vit * 0.5 + p.baseLv * 0.2);
   D.mdef = Math.floor(mdef + D.int / 2 + (b.mdef || 0));
-  D.hit = Math.floor(p.baseLv + D.des + D.sor / 3 + 10 + (b.hit || 0)) - (status.cego ? 25 : 0);
+  // corpo a corpo ganha precisão com FOR (arcos já dependem de DES para dano e precisão)
+  D.hit = Math.floor(p.baseLv + D.des + D.sor / 3 + 10 + (ranged ? 0 : D.for / 4) + (b.hit || 0)) - (status.cego ? 25 : 0);
   D.flee = Math.floor(p.baseLv + D.agi + D.sor / 5 + 10 + (b.flee || 0)) - (status.cego ? 15 : 0);
   D.crit = Math.round((1 + D.sor * 0.3 + (b.crit || 0)) * 10) / 10;
   D.aspd = Math.min(5, cls.aspd * WEAPON_ASPD[D.wtype] * (p.equip.shield ? 0.95 : 1) * (1 + D.agi * 0.012 + D.des * 0.003) * (1 + (b.aspdPct || 0) / 100));
@@ -148,10 +154,10 @@ function magicDamage(D, mob, mult = 1, elem = 'neutro') {
 function mobDamage(mob, D, magic = false) {
   const md = mob.def;
   if (!magic) {
-    const chance = clamp(80 + md.hit - D.flee, 5, 95);
+    const chance = clamp(80 + md.hit + (mob.hitAdd || 0) - D.flee, 5, 95);
     if (Math.random() * 100 >= chance) return { miss: true, dmg: 0 };
   }
-  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
+  let dmg = rand(md.atk[0], md.atk[1]) * (mob.atkMul || 1) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
   if (magic) dmg = dmg * 1.05 * 100 / (100 + D.mdef);
   else dmg = dmg * 120 / (120 + D.def * 2) - D.vitDef;
   const atkElem = magic && md.caster ? md.caster : md.elem;

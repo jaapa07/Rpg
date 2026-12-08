@@ -190,6 +190,19 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 /* ---------- celular / toque ---------- */
 #joy, #actions, #rotate, #ios-hint { display: none; }
 #dialog { max-height: calc(100% - 16px); overflow-y: auto; }
+.savecode { width: 100%; height: 90px; font: 11px monospace; margin: 8px 0 4px; border-radius: 8px; border: 1px solid var(--line); padding: 6px; resize: vertical; word-break: break-all; user-select: text; }
+#tutor { position: absolute; right: 10px; top: 258px; width: 270px; background: linear-gradient(#fffdf4, #fff4d0); border: 2px solid #f0b030; border-radius: 12px; padding: 7px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.3); display: none; }
+#tutor .th { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #a06a10; font-size: 12px; margin-bottom: 3px; } #tutor .tt { line-height: 1.4; } #tutor > button { margin-top: 6px; width: 100%; }
+#tut-arrow { position: fixed; left: 0; top: 0; z-index: 8; width: 44px; height: 44px; font-size: 36px; line-height: 44px; text-align: center; color: #ffd36b; text-shadow: 0 0 6px #000, 0 0 2px #000; pointer-events: none; display: none; }
+#tut-arrow.bob { animation: bob .7s ease-in-out infinite alternate; } @keyframes bob { to { margin-top: -10px; } }
+.tut-hl { outline: 3px solid #ffd36b !important; outline-offset: 2px; animation: tuthl .7s infinite alternate !important; } @keyframes tuthl { to { outline-color: #ff8a3a; box-shadow: 0 0 16px #ffd36b; } }
+body.touch #tutor { top: 182px; width: 250px; font-size: 12px; }
+.ctitle { color: #c08a1a; font-size: 11px; font-weight: bold; }
+.titles { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .titles button { text-align: left; max-width: 170px; } .titles button small { display: block; font-size: 10px; color: var(--muted); font-weight: normal; }
+.titles button.on { background: linear-gradient(#fffbe0, #ffe08a); border-color: #d0a83a; }
+.achlist { max-height: 52vh; } .achrow { display: grid; grid-template-columns: 28px 1fr 150px; gap: 6px; align-items: center; padding: 5px 4px; border-bottom: 1px solid #e4e6f4; font-size: 13px; }
+.achrow.ok { background: #fffbe8; } .achrow .ai { font-size: 18px; text-align: center; } .achrow .ar { color: #8a6a1a; text-align: right; }
+.abar { position: relative; height: 12px; background: #e4e6f4; border-radius: 6px; overflow: hidden; margin-top: 3px; } .abar div { height: 100%; background: linear-gradient(90deg, #8fe8a0, #3ab05a); } .abar span { position: absolute; inset: 0; font-size: 9px; text-align: center; line-height: 12px; color: #2a2540; }
 .tipsheet { background: rgba(24,22,44,.95); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
 .tipsheet .tn { font-weight: bold; font-size: 15px; color: #ffe8a0; } .tipsheet .tt { color: #a8b0d8; font-size: 12px; } .tipsheet .g { color: #8affa8; } .tipsheet .m { color: #a8a8c8; } .tipsheet .r { color: #ff8a8a; }
 .crow2 { margin: 8px 0; font-size: 13px; } .crow2 .mini.on { background: linear-gradient(#e8ffe8, #b8f0c0); border-color: #3ab05a; }
@@ -253,6 +266,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
   <div id="target"></div>
   <div id="chat"></div>
   <div id="hotbar"></div>
+  <div id="tutor"></div>
   <div id="joy"><div class="knob"></div></div>
   <div id="actions"><button id="ab-atk" title="Atacar">⚔️</button><button id="ab-sit" title="Sentar">🪑</button><button id="ab-rl" title="Girar câmera">⟲</button><button id="ab-rr" title="Girar câmera">⟳</button></div>
   <div id="menu">
@@ -264,6 +278,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
     <button data-open="bestiary" title="Bestiário (B)"><b>📖</b>B</button>
     <button data-open="pets" title="Mascotes (P)"><b>🐾</b>P</button>
     <button data-open="talents" title="Talentos (T)"><b>🌟</b>T</button>
+    <button data-open="achievements" title="Conquistas (H)"><b>🏆</b>H</button>
     <button data-open="options" title="Opções (O)"><b>⚙️</b>O</button>
   </div>
 </div>
@@ -280,7 +295,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
     <button id="btn-continue" style="display:none">Continuar</button>
     <div id="save-info"></div>
     <button id="btn-new">Novo jogo</button>
-    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button></div>
+    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button><button id="btn-import">📥 Importar save</button></div>
     <div id="ios-hint">No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia e offline.</div>
   </div>
   <div id="create">
@@ -299,6 +314,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
   </div>
   <div class="credits">Feito com three.js (MIT) · arte, música e mundo gerados por código</div>
 </div>
+<div id="tut-arrow">⬇</div>
 <div id="rotate"><div class="ph">📱</div><div>Gire o celular para jogar <b>na horizontal</b>.</div><button id="rotate-ok">Jogar assim mesmo</button></div>
 <!--SCRIPTS-->
 </body>

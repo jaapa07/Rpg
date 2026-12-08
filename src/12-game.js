@@ -7,7 +7,9 @@ const G = {
   timers: [], pstatus: {}, petEnt: null, path: null, action: null, atkCd: 0, casting: null, regenT: 0, saveT: 0, respawnQ: [], portalLock: 0,
   init() {
     const canvas = document.getElementById('game');
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    let gq = null; try { gq = localStorage.getItem('ecosAurora.gfx'); } catch (e) { }
+    GFX_LOW = gq === 'baixa';
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !GFX_LOW, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
@@ -27,6 +29,7 @@ const G = {
     let last = performance.now();
     const loop = (t) => {
       requestAnimationFrame(loop);
+      if (this.fpsCap && t - last < 1000 / this.fpsCap - 4) return;
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (this.running && !this.paused) this.update(dt);
       if (this.map) this.renderer.render(this.scene, this.camera);
@@ -65,7 +68,8 @@ const G = {
     const map = new GameMap(id); this.map = map; this.scene.add(map.group);
     const d = map.def;
     this.scene.background = new THREE.Color(d.sky);
-    this.scene.fog = new THREE.Fog(d.sky, d.fog[0], d.fog[1]);
+    const fogFar = GFX_LOW ? Math.min(d.fog[1], 62) : d.fog[1];
+    this.scene.fog = new THREE.Fog(d.sky, Math.min(d.fog[0], fogFar - 20), fogFar); this.camera.far = fogFar + 30; this.camera.updateProjectionMatrix();
     const L = d.light || L_DAY;
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.hemi.intensity = L.hemi[2];
     this.sun.color.set(L.sun[0]); this.sun.intensity = L.sun[1];
@@ -78,8 +82,9 @@ const G = {
     if (!pos || map.blocked(pos.x, pos.z)) { pos = d.town ? { x: map.W / 2, z: map.H / 2 + 4 } : nearPortal(map.portals[0]); }
     this.hero.pos.set(pos.x, 0, pos.z);
     p.map = id; p.x = pos.x; p.z = pos.z;
-    if (!p.visited.includes(id)) p.visited.push(id);
+    if (!p.visited.includes(id) && !d.endless) p.visited.push(id);
     Story.onVisit(id);
+    Ev.emit('map', id, d);
     if (d.town && p.save !== id) { p.save = id; UI.log(`📍 Ponto de retorno definido: ${d.n}.`, 'sys'); }
     // NPCs
     if (d.town) this.spawnNpcs();
@@ -95,7 +100,7 @@ const G = {
     this.save();
   },
   after(sec, fn) { this.timers.push({ t: this.now + sec, fn }); },
-  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const m = new MobEntity(this.scene, id, x, z, { elite }); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
+  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const o = this.map && this.map.def.endless ? Endless.mobOpts(id) : {}; const m = new MobEntity(this.scene, id, x, z, Object.assign(o, { elite })); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
   spawnNpcs() {
     const cx = this.map.W / 2, cz = this.map.H / 2;
     const list = [
@@ -105,6 +110,7 @@ const G = {
       { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
       { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
       { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
+      { id: 'fenda', n: 'Guardiã da Fenda', x: cx + 6.5, z: cz - 1, look: { outfit: 'necromante', hair: '#b07cff', hairStyle: 2, skin: '#e8c8b0', hat: 'estelar', weapon: 'cajado', weaponColor: '#b07cff' } },
       { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
@@ -161,6 +167,7 @@ const G = {
       if (k === 'b') UI.toggle('bestiary');
       if (k === 'p') UI.toggle('pets');
       if (k === 't') UI.toggle('talents');
+      if (k === 'h') UI.toggle('achievements');
       if (k === 'x' || k === 'insert') this.toggleSit();
       if (k === ' ' || k === 'tab') { e.preventDefault(); this.attackNearest(); }
       if (e.altKey) e.preventDefault();
@@ -220,6 +227,7 @@ const G = {
     this.hero.sitting = !this.hero.sitting; this.path = null; this.action = null;
     UI.log(this.hero.sitting ? 'Você sentou para descansar (regeneração dobrada).' : 'Você se levantou.', 'sys');
   },
+  nearestMob(r) { const h = this.hero.pos; let best = null, bd = r; for (const m of this.mobs) { if (m.dead) continue; const d = Math.hypot(m.pos.x - h.x, m.pos.z - h.z); if (d < bd) { bd = d; best = m; } } return best; },
   attackNearest() {
     const h = this.hero.pos;
     const list = this.mobs.filter((m) => !m.dead).map((m) => ({ m, d: Math.hypot(m.pos.x - h.x, m.pos.z - h.z) })).filter((o) => o.d < 14).sort((a, b) => a.d - b.d);
@@ -252,11 +260,13 @@ const G = {
       const hov = this.pickEntity();
       if (hov && hov.kind === 'mob') target = hov.ent;
       else if (this.action && this.action.type === 'attack' && !this.action.target.dead) target = this.action.target;
-      else { this.targeting = { id, unit: true }; UI.log(`${sk.n}: clique em um monstro.`, 'sys'); return; }
+      else if ((TouchUI.on || Pad.active) && this.nearestMob(14)) target = this.nearestMob(14);
+      else { this.targeting = { id, unit: true }; UI.log(`${sk.n}: ${TouchUI.on ? 'toque' : 'clique'} em um monstro.`, 'sys'); return; }
     }
     if (sk.type === 'aoeTarget' && !point && !target) {
       const hov = this.pickEntity();
       if (hov && hov.kind === 'mob') target = hov.ent;
+      else if ((TouchUI.on || Pad.active) && this.nearestMob(14)) target = this.nearestMob(14);
       else { this.targeting = { id, unit: false, radius: sk.radius(lv) }; return; }
     }
     if (target && sk.type === 'aoeTarget') point = target.pos.clone();
@@ -427,8 +437,8 @@ const G = {
     const p = this.p, d = mob.def, E = mob.elite ? 3 : 1;
     mob.dead = true; mob.hp = 0; Audio.fx('mobdie');
     this.fx.burst(mob.pos.clone().setY(mob.pos.y + mob.h * 0.4), d.sprite.c, 16, 2.5, 0.6, 0.35);
-    let mul = 1; const diff = p.baseLv - d.lv; if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
-    const xm = mul * E * this.D.diffExp * (1 + this.D.expPct / 100);
+    let mul = 1; const diff = p.baseLv - (mob.lv || d.lv); if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
+    const xm = mul * E * (mob.expMul || 1) * this.D.diffExp * (1 + this.D.expPct / 100);
     this.gainExp(Math.round(d.exp * xm), Math.round(d.jexp * xm));
     const z = Math.round(d.lv * rand(2, 4) * (d.boss ? 25 : 1) * E * (1 + this.D.zenyPct / 100)); p.zeny += z;
     for (const [id, ch] of d.drops) {
@@ -437,9 +447,12 @@ const G = {
     }
     p.kills[mob.id] = (p.kills[mob.id] || 0) + 1;
     Story.onKill(mob.id);
+    p.cnt.kills = (p.cnt.kills || 0) + 1; if (mob.elite) p.cnt.elites = (p.cnt.elites || 0) + 1;
+    Ev.emit('kill', mob);
     for (const q of p.quests) if (q.mob === mob.id && q.count < q.need) { q.count++; if (q.count >= q.need) this.completeQuest(q); }
     if (mob.elite) UI.log(`★ Você derrotou um ${d.n} de elite! (EXP, zeny e drops ×3)`, 'rare');
-    if (d.boss) {
+    if (d.boss && this.map.def.endless) { /* chefe da Fenda: não volta */ }
+    else if (d.boss) {
       p.bossTimers[this.map.id] = p.playTime + 300;
       UI.log(`🏆 Você derrotou ${d.n}! Ele voltará em 5 minutos.`, 'boss'); this.fx.levelUp(mob.pos, '#ff9ad6');
     } else if (!mob.pet) this.respawnQ.push({ id: mob.id, t: rand(9, 16) });
@@ -449,6 +462,11 @@ const G = {
   gainExp(b, j) {
     const p = this.p, cls = CLASSES[p.cls];
     if (p.baseLv < BASE_MAX) p.exp += b;
+    else if (b > 0) { // Nível Lenda: a EXP depois do 99 continua fortalecendo o personagem
+      p.legendExp += b; let up = false;
+      while (p.legendExp >= legendNeed(p.legend)) { p.legendExp -= legendNeed(p.legend); p.legend++; up = true; }
+      if (up) { this.recalc(); this.fx.levelUp(this.hero.pos, '#ff9ad6'); Audio.fx('levelup'); UI.log(`🌠 Nível Lenda ${p.legend}! +0,4% de ATQ, ATQ mágico e HP.`, 'lvl'); UI.banner('Lenda ' + p.legend + '!', 'Seu poder continua crescendo'); Ev.emit('legend', p.legend); this.save(); }
+    }
     if (p.jobLv < cls.maxJob) p.jexp += j;
     let lvUp = false, jobUp = false;
     while (p.baseLv < BASE_MAX && p.exp >= expNeed(p.baseLv)) { p.exp -= expNeed(p.baseLv); p.baseLv++; p.statPts += Math.floor(p.baseLv / 5) + 3; lvUp = true; }
@@ -456,6 +474,8 @@ const G = {
     if (p.jobLv >= cls.maxJob) p.jexp = 0;
     if (p.baseLv >= BASE_MAX) p.exp = 0;
     if (lvUp && this.pendingTalent()) this.after(1.2, () => UI.openTalents());
+    if (lvUp) Ev.emit('level', p.baseLv);
+    if (jobUp) Ev.emit('joblevel', p.jobLv);
     if (lvUp) { this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp; this.fx.levelUp(this.hero.pos); Audio.fx('levelup'); UI.log(`⭐ Nível de base ${p.baseLv}! Você ganhou pontos de atributo.`, 'lvl'); UI.banner('Nível ' + p.baseLv + '!', 'Distribua seus pontos de atributo (C)'); this.save(); }
     if (jobUp) {
       this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +1 ponto de habilidade.`, 'lvl');
@@ -491,7 +511,7 @@ const G = {
   },
   die() {
     const p = this.p; p.hp = 0; p.dead = true; this.hero.dead = true; this.path = null; this.action = null; this.endCast(); this.pstatus = {};
-    Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); UI.showDeath();
+    Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); p.cnt.deaths = (p.cnt.deaths || 0) + 1; Ev.emit('die'); UI.showDeath();
   },
   respawn() {
     const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * (DIFFICULTY[p.diff] || DIFFICULTY.normal).deathLoss);
@@ -531,6 +551,7 @@ const G = {
       if (it.heal || it.healPct) { const v = Math.round(((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100) * (1 + this.D.potionPct / 100)); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
       if (it.sp || it.spPct) { const v = Math.round((it.sp || 0) + (it.spPct || 0) * this.D.maxSp / 100); p.sp = Math.min(this.D.maxSp, p.sp + v); UI.float(top().setY(top().y + 0.3), '+' + v + ' SP', 'sp'); }
       if (it.cure) { if (it.cure === 'all') this.pstatus = {}; else for (const c of it.cure) delete this.pstatus[c]; this.recalc(); UI.log('Você se sente melhor.', 'sys'); }
+      Ev.emit('use', e.id);
       if (it.food) { this.buffs = this.buffs.filter((b) => b.id !== 'food_' + e.id); this.buffs.push({ id: 'food_' + e.id, n: it.n, until: this.now + it.dur, fx: it.food }); this.recalc(); UI.log(`${it.n}: bônus ativo por ${Math.round(it.dur / 60)} min.`, 'sys'); Audio.fx('buff'); }
       if (it.heal || it.sp || it.healPct || it.spPct || it.cure) { this.fx.burst({ x: this.hero.pos.x, y: this.hero.pos.y + 0.8, z: this.hero.pos.z }, it.icon.c, 12, 1, 0.6, 0.25, 1.5); Audio.fx('heal'); }
       if (it.warp === 'home') { removeInv(p, e, 1); this.fx.pillar(this.hero.pos, '#ffd76b', 4, 0.6); Audio.fx('portal'); this.after(0.35, () => this.loadMap(p.save)); UI.dirty = true; return; }
@@ -549,6 +570,7 @@ const G = {
     this.fx.burst(m.pos.clone().setY(m.pos.y + m.h * 0.5), '#ffd76b', 20, 2, 0.6, 0.3);
     if (Math.random() * 100 < chance) {
       m.dead = true; m.hp = 0; if (!p.pets.includes(m.id)) p.pets.push(m.id); this.setPet(m.id);
+      Ev.emit('pet', m.id);
       UI.log(`💕 ${m.def.n} agora é seu mascote! Bônus: ${PETS[m.id].d}.`, 'rare'); UI.banner('Novo mascote!', m.def.n); Audio.fx('levelup');
       this.respawnQ.push({ id: m.id, t: rand(9, 16) });
     } else { UI.log(`${m.def.n} recusou o petisco... (${Math.round(chance)}% de chance; enfraqueça-o antes)`, 'warn'); Audio.fx('fail'); m.state = 'chase'; }
@@ -608,7 +630,7 @@ const G = {
     if (p.zeny < info.cost) return { msg: 'Zeny insuficiente.' };
     if (!takeItem(p, info.ore, 1)) return { msg: 'Você precisa de 1 Pedra de Refino (vendida na loja ou dropada por monstros).' };
     p.zeny -= info.cost;
-    if (Math.random() * 100 < info.chance) { e.ref++; this.recalc(); Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#9be6ff'); return { ok: true, msg: `Sucesso! Agora é ${itemName(e)}.` }; }
+    if (Math.random() * 100 < info.chance) { e.ref++; this.recalc(); p.cnt.maxRef = Math.max(p.cnt.maxRef || 0, e.ref); Ev.emit('refine', e); Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#9be6ff'); return { ok: true, msg: `Sucesso! Agora é ${itemName(e)}.` }; }
     Audio.fx('fail');
     const prot = p.inv.find((x) => x.id === 'pergaminhoProtecao');
     if (prot) { removeInv(p, prot, 1); e.ref = Math.max(0, e.ref - 1); this.recalc(); return { ok: false, msg: `Falhou... O Pergaminho de Proteção salvou o item (agora ${itemName(e)}).` }; }
@@ -624,7 +646,7 @@ const G = {
     p.zeny -= rec.zeny;
     const e = addItem(p, rec.id, 1);
     if (Math.random() < 0.15 + this.D.sor * 0.002) { e.ref = 1 + Math.floor(Math.random() * 3); }
-    Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#ffb43b'); UI.dirty = true;
+    Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#ffb43b'); UI.dirty = true; p.cnt.forges = (p.cnt.forges || 0) + 1; Ev.emit('forge', e);
     return { ok: true, msg: `Você forjou ${itemName(e)}!${e.ref ? ' Saiu já refinado!' : ''}` };
   },
   canAdvance(to) {
@@ -657,7 +679,7 @@ const G = {
   pickTalent(id) {
     const t = this.pendingTalent(); if (!t || !t[1].includes(id)) return;
     this.p.talents.push(id); this.recalc(); this.fx.levelUp(this.hero.pos, '#ffd36b'); Audio.fx('levelup');
-    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); this.save();
+    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); Ev.emit('talent', id); this.save();
   },
   learnSkill(id) {
     const p = this.p, sk = SKILLS[id];
@@ -667,12 +689,12 @@ const G = {
     if (sk.req && CLASSES[p.cls].skills.includes(id) && p.jobLv < sk.req) { UI.log(`${sk.n} requer nível de classe ${sk.req}.`, 'warn'); return; }
     p.skills[id] = lv + 1; p.skillPts--;
     if (lv === 0 && sk.type !== 'passive') { const i = p.hotbar.findIndex((s) => !s); if (i >= 0) p.hotbar[i] = { kind: 'skill', id }; }
-    this.recalc(); Audio.fx('click');
+    this.recalc(); Audio.fx('click'); Ev.emit('skill', id);
   },
   addStat(s) {
     const p = this.p; const c = statCost(p.st[s]);
     if (p.statPts < c || p.st[s] >= 99) return;
-    p.st[s]++; p.statPts -= c; this.recalc(); Audio.fx('click');
+    p.st[s]++; p.statPts -= c; this.recalc(); Audio.fx('click'); Ev.emit('stat', s);
   },
   // ---------------- loop ----------------
   update(dt) {
@@ -694,8 +716,9 @@ const G = {
     // regeneração
     this.regenT += dt;
     if (this.regenT >= 3 && !p.dead) { this.regenT = 0; const m = (h.sitting ? 2 : 1) * (this.pstatus.veneno ? 0 : 1); const fight = this.now - (this.lastHurt || -99) < 5 ? 0.5 : 1; p.hp = Math.min(D.maxHp, p.hp + Math.round(D.hpRegen * m * fight)); p.sp = Math.min(D.maxSp, p.sp + Math.round(D.spRegen * m)); UI.dirty = true; }
-    // joystick virtual / WASD
-    TouchUI.drive(this);
+    // joystick virtual / WASD / controle
+    Pad.poll(dt); TouchUI.drive(this);
+    Ev.emit('tick', dt);
     // segurar botão = andar contínuo
     if (this.mouse.down && !this.targeting && !p.dead && !this.casting && (!this.action || this.action.type === 'move')) {
       this.mouse.holdT = (this.mouse.holdT || 0) + dt;
@@ -879,7 +902,7 @@ const G = {
   // ---------------- salvar ----------------
   save() {
     if (!this.p) return;
-    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } localStorage.setItem(SAVE_KEY, JSON.stringify(copy)); UI.saved(); } catch (e) { /* armazenamento indisponível */ }
+    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead || !MAPS[p.map] || MAPS[p.map].endless) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } localStorage.setItem(SAVE_KEY, JSON.stringify(copy)); UI.saved(); } catch (e) { /* armazenamento indisponível */ }
   },
   loadSave() { try { const s = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); if (!s) return null; const p = JSON.parse(s); return p && p.name && p.st ? migratePlayer(p) : null; } catch (e) { console.warn(e); return null; } },
 };

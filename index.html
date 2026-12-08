@@ -190,6 +190,19 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 /* ---------- celular / toque ---------- */
 #joy, #actions, #rotate, #ios-hint { display: none; }
 #dialog { max-height: calc(100% - 16px); overflow-y: auto; }
+.savecode { width: 100%; height: 90px; font: 11px monospace; margin: 8px 0 4px; border-radius: 8px; border: 1px solid var(--line); padding: 6px; resize: vertical; word-break: break-all; user-select: text; }
+#tutor { position: absolute; right: 10px; top: 258px; width: 270px; background: linear-gradient(#fffdf4, #fff4d0); border: 2px solid #f0b030; border-radius: 12px; padding: 7px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.3); display: none; }
+#tutor .th { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #a06a10; font-size: 12px; margin-bottom: 3px; } #tutor .tt { line-height: 1.4; } #tutor > button { margin-top: 6px; width: 100%; }
+#tut-arrow { position: fixed; left: 0; top: 0; z-index: 8; width: 44px; height: 44px; font-size: 36px; line-height: 44px; text-align: center; color: #ffd36b; text-shadow: 0 0 6px #000, 0 0 2px #000; pointer-events: none; display: none; }
+#tut-arrow.bob { animation: bob .7s ease-in-out infinite alternate; } @keyframes bob { to { margin-top: -10px; } }
+.tut-hl { outline: 3px solid #ffd36b !important; outline-offset: 2px; animation: tuthl .7s infinite alternate !important; } @keyframes tuthl { to { outline-color: #ff8a3a; box-shadow: 0 0 16px #ffd36b; } }
+body.touch #tutor { top: 182px; width: 250px; font-size: 12px; }
+.ctitle { color: #c08a1a; font-size: 11px; font-weight: bold; }
+.titles { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .titles button { text-align: left; max-width: 170px; } .titles button small { display: block; font-size: 10px; color: var(--muted); font-weight: normal; }
+.titles button.on { background: linear-gradient(#fffbe0, #ffe08a); border-color: #d0a83a; }
+.achlist { max-height: 52vh; } .achrow { display: grid; grid-template-columns: 28px 1fr 150px; gap: 6px; align-items: center; padding: 5px 4px; border-bottom: 1px solid #e4e6f4; font-size: 13px; }
+.achrow.ok { background: #fffbe8; } .achrow .ai { font-size: 18px; text-align: center; } .achrow .ar { color: #8a6a1a; text-align: right; }
+.abar { position: relative; height: 12px; background: #e4e6f4; border-radius: 6px; overflow: hidden; margin-top: 3px; } .abar div { height: 100%; background: linear-gradient(90deg, #8fe8a0, #3ab05a); } .abar span { position: absolute; inset: 0; font-size: 9px; text-align: center; line-height: 12px; color: #2a2540; }
 .tipsheet { background: rgba(24,22,44,.95); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
 .tipsheet .tn { font-weight: bold; font-size: 15px; color: #ffe8a0; } .tipsheet .tt { color: #a8b0d8; font-size: 12px; } .tipsheet .g { color: #8affa8; } .tipsheet .m { color: #a8a8c8; } .tipsheet .r { color: #ff8a8a; }
 .crow2 { margin: 8px 0; font-size: 13px; } .crow2 .mini.on { background: linear-gradient(#e8ffe8, #b8f0c0); border-color: #3ab05a; }
@@ -253,6 +266,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
   <div id="target"></div>
   <div id="chat"></div>
   <div id="hotbar"></div>
+  <div id="tutor"></div>
   <div id="joy"><div class="knob"></div></div>
   <div id="actions"><button id="ab-atk" title="Atacar">⚔️</button><button id="ab-sit" title="Sentar">🪑</button><button id="ab-rl" title="Girar câmera">⟲</button><button id="ab-rr" title="Girar câmera">⟳</button></div>
   <div id="menu">
@@ -264,6 +278,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
     <button data-open="bestiary" title="Bestiário (B)"><b>📖</b>B</button>
     <button data-open="pets" title="Mascotes (P)"><b>🐾</b>P</button>
     <button data-open="talents" title="Talentos (T)"><b>🌟</b>T</button>
+    <button data-open="achievements" title="Conquistas (H)"><b>🏆</b>H</button>
     <button data-open="options" title="Opções (O)"><b>⚙️</b>O</button>
   </div>
 </div>
@@ -280,7 +295,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
     <button id="btn-continue" style="display:none">Continuar</button>
     <div id="save-info"></div>
     <button id="btn-new">Novo jogo</button>
-    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button></div>
+    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button><button id="btn-import">📥 Importar save</button></div>
     <div id="ios-hint">No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia e offline.</div>
   </div>
   <div id="create">
@@ -299,6 +314,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
   </div>
   <div class="credits">Feito com three.js (MIT) · arte, música e mundo gerados por código</div>
 </div>
+<div id="tut-arrow">⬇</div>
 <div id="rotate"><div class="ph">📱</div><div>Gire o celular para jogar <b>na horizontal</b>.</div><button id="rotate-ok">Jogar assim mesmo</button></div>
 <script>
 /**
@@ -367,6 +383,15 @@ function el(tag, cls, html) {
   return e;
 }
 
+// eventos do jogo (conquistas, tutorial, fenda): Ev.on('kill', fn) / Ev.emit('kill', mob)
+const Ev = {
+  h: {},
+  on(t, f) { (this.h[t] = this.h[t] || []).push(f); },
+  emit(t, ...a) { for (const f of this.h[t] || []) { try { f(...a); } catch (e) { console.error(e); } } },
+};
+// qualidade gráfica baixa (celulares fracos): menos enfeites e partículas, visão mais curta
+let GFX_LOW = false;
+
 </script>
 <script>
 // ===== Regras centrais: elementos, raças, tamanhos, armas, atributos, status, curvas =====
@@ -420,6 +445,8 @@ const STATUS = {
 // chance de o ataque de um monstro aplicar status, por elemento
 const ELEM_STATUS = { veneno: ['veneno', 15], fogo: ['queimadura', 8], agua: ['congelado', 4], sombrio: ['cego', 7], fantasma: ['silencio', 6], morto: ['veneno', 6] };
 const BASE_MAX = 99;
+// EXP por Nível Lenda (depois do 99)
+const legendNeed = (l) => Math.round(400000 * (1 + l * 0.06));
 const expNeed = (lv) => Math.round(14 * Math.pow(lv, 2.15) + 30);
 const jobNeed = (lv, tier) => Math.round((tier === 0 ? 10 : tier === 1 ? 18 : 26) * Math.pow(lv, 2.05) + 20);
 const statCost = (v) => Math.floor((v - 1) / 10) + 2;
@@ -1012,7 +1039,7 @@ const FAMILIES = [
   ['blob', 'amorfo', 'P', { spd: 1.5 }, ['Gelatina', 'Núcleo Viscoso'], [
     ['gotinha', 'Gotinha', 1, 'agua', '#79cfff', '#d4f3ff'], ['gotaMel', 'Gota de Mel', 6, 'terra', '#ffc84a', '#fff0b0'], ['gotaVeneno', 'Gota Tóxica', 30, 'veneno', '#a0e04a', '#e8ffb0', { aggro: true }],
     ['gotaMagma', 'Gota de Magma', 64, 'fogo', '#ff6a2a', '#ffd04a', { aggro: true }], ['gotaSombria', 'Gota Sombria', 74, 'sombrio', '#6a4aa8', '#c8a8ff', { aggro: true }], ['gotaCelestial', 'Gota Celestial', 86, 'sagrado', '#fff4b0', '#ffffff'],
-    ['gotaSal', 'Gota Salina', 38, 'agua', '#f4f4ff', '#c8d8e8'], ['gotaLunar', 'Gota Lunar', 84, 'sagrado', '#c8d8ff', '#ffffff'], ['gotaEstelar', 'Gota Estelar', 95, 'fantasma', '#4a3a8a', '#ffd0ff', { aggro: true }]]],
+    ['gotaSal', 'Gota Salina', 38, 'agua', '#f4f4ff', '#c8d8e8'], ['gotaLunar', 'Gota Lunar', 84, 'sagrado', '#c8d8ff', '#ffffff'], ['gotaEstelar', 'Gota Estelar', 95, 'vento', '#4a3a8a', '#ffd0ff', { aggro: true }]]],
   ['sprout', 'planta', 'P', { spd: 1.2 }, ['Folha Macia', 'Semente'], [
     ['brotinho', 'Brotinho', 3, 'terra', '#7fd46a', '#ffd2e6', { drops: [['tiaraFlores', 0.01]] }], ['brotoEspinho', 'Broto Espinhento', 15, 'terra', '#4ab84a', '#ff6a8a', { aggro: true }],
     ['brotoLodo', 'Broto do Lodo', 34, 'veneno', '#6a8a3a', '#c8a8ff'], ['flordeGelo', 'Flor de Gelo', 58, 'agua', '#bfe8ff', '#ffffff'], ['flordeCeu', 'Flor do Céu', 82, 'sagrado', '#ffe0f0', '#ffd04a'],
@@ -1147,7 +1174,7 @@ const FAMILIES = [
     ['mariposaSakura', 'Mariposa de Sakura', 47, 'vento', '#ffd0e4', '#ffffff'], ['mariposaLunar', 'Mariposa Lunar', 80, 'sagrado', '#c8e0ff', '#8fe8ff']]],
   ['automaton', 'elemental', 'M', { aggro: true, spd: 1.5, defMul: 2.2, hpMul: 1.3 }, ['Engrenagem', 'Placa de Jade'], [
     ['sentinelaJade', 'Sentinela de Jade', 62, 'vento', '#5ad8a0', '#ffffff'], ['guardiaoJade', 'Guardião de Jade', 72, 'terra', '#3aa880', '#ffd04a', { size: 'G', hpMul: 1.8 }],
-    ['automatoEstelar', 'Autômato Estelar', 96, 'fantasma', '#4a4a8a', '#c8a8ff']]],
+    ['automatoEstelar', 'Autômato Estelar', 96, 'neutro', '#4a4a8a', '#c8a8ff']]],
 ];
 for (const [t, race, size, base, loot, vars] of FAMILIES) {
   for (const [id, n, lv, elem, c, c2, ex = {}] of vars) {
@@ -1230,26 +1257,26 @@ const BIOMES = {
   pomar: { pal: { g1: '#a8e07a', g2: '#7ac85a', path: '#ead8a0', cliff: '#a8845a', sand: '#e9d69a', flowers: ['#ffffff', '#ff8a8a', '#ffd04a'] }, sky: '#a8e0ff', fog: [40, 100], amp: 1.6, particles: 'butterflies', trees: ['round', 'round', 'bush'], leaf: ['#5ab84a', '#7ac85a', '#4aa84a'], fruit: true, treeDensity: 0.035, music: 'campo' },
   cervos: { pal: { g1: '#7ac86a', g2: '#5aa850', path: '#d0b888', cliff: '#7a6a4a', sand: '#c9b07a', flowers: ['#ffffff', '#ffe27a', '#c59bff'] }, sky: '#9ad8b0', fog: [28, 80], amp: 2.4, particles: 'fireflies', trees: ['tall', 'round', 'tall'], leaf2: ['#3a8a42', '#4a9a4a', '#2a7a3a'], treeDensity: 0.07, lakes: true, glowFlowers: true, music: 'bosque', light: { hemi: ['#e8ffe0', '#3a4a2a', 0.6], sun: ['#fff0c0', 0.56] } },
   mangue: { pal: { g1: '#6a9a5a', g2: '#4a7a4a', path: '#a8986a', cliff: '#4a5a3a', sand: '#9a8a6a', flowers: ['#ffffff', '#ff8ab8'] }, sky: '#8ac8b0', fog: [24, 70], amp: 1.2, particles: 'fireflies', trees: ['tall', 'deadtree', 'tall'], deadC: '#5a4a3a', leaf2: ['#3a6a3a', '#4a7a3a'], treeDensity: 0.06, lakes: true, lakeAmt: 0.62, waterC: '#5a8a6a', music: 'bosque', light: { hemi: ['#e0f0d8', '#2a3a2a', 0.58], sun: ['#f0f0c0', 0.5] } },
-  arquipelago: { pal: { g1: '#c8e08a', g2: '#9ac86a', path: '#f0e0b0', cliff: '#b89a6a', sand: '#f6e8b8', grass: '#7ac85a' }, sky: '#7ad8ff', fog: [40, 100], amp: 2.2, particles: 'bubbles', trees: ['palm', 'round'], treeDensity: 0.025, lakes: true, lakeAmt: 0.66, waterC: '#2ab8e0', ground: '#f4ecd8', music: 'praia' },
+  arquipelago: { pal: { g1: '#c8e08a', g2: '#9ac86a', path: '#f0e0b0', cliff: '#b89a6a', sand: '#f6e8b8', grass: '#7ac85a' }, sky: '#7ad8ff', fog: [40, 100], amp: 2.2, particles: 'bubbles', trees: ['palm', 'round'], treeDensity: 0.025, lakes: true, lakeAmt: 0.66, waterC: '#2ab8e0', ground: '#f4ecd8', music: 'mar' },
   fungos: { pal: { g1: '#6a8a7a', g2: '#4a6a6a', path: '#9a9a8a', cliff: '#3a4a4a', sand: '#7a8a7a', flowers: ['#5ad8c8', '#ff8ad8', '#ffd04a'] }, sky: '#6a8a9a', fog: [22, 64], amp: 2.2, particles: 'spores', trees: ['bigshroom', 'bigshroom', 'tall'], shroomC: ['#5ad8c8', '#ff6a8a', '#c59bff', '#ffd04a', '#ff8a3a'], leaf2: ['#3a6a5a'], treeDensity: 0.06, glowFlowers: true, lakes: true, music: 'bosque', light: { hemi: ['#d8f0f0', '#2a3a3a', 0.55], sun: ['#e0d8ff', 0.45] } },
   sal: { pal: { g1: '#f4f4f8', g2: '#e0e4ec', path: '#fff8f0', cliff: '#b8b8c8', sand: '#f4f4f8' }, sky: '#e0ecff', fog: [40, 100], amp: 1.4, particles: 'salt', trees: ['crystal', 'rock'], crystalC: ['#ffffff', '#e8f4ff', '#ffd8e8'], treeDensity: 0.012, ground: '#ffffff', rockC: '#d8d8e8', lakes: true, lakeAmt: 0.66, waterC: '#8fd8e8', music: 'dunas', light: { hemi: ['#ffffff', '#a8a8b8', 0.7], sun: ['#fffbe8', 0.66] } },
-  naufragios: { pal: { g1: '#d8c890', g2: '#c0b078', path: '#e8dcb0', cliff: '#8a7a5a', sand: '#e8dcb0', grass: '#8aa86a' }, sky: '#8ab8d0', fog: [30, 85], amp: 1.8, particles: 'bubbles', trees: ['deadtree', 'palm', 'rock'], deadC: '#6a5a4a', treeDensity: 0.02, water: true, ruins: true, pillarC: '#8a6a4a', ground: '#f0e8d0', rockC: '#7a7a7a', music: 'praia', light: { hemi: ['#e8f0f8', '#4a4a5a', 0.58], sun: ['#e8e8d8', 0.5] } },
-  abissal: { pal: { g1: '#3a4a6a', g2: '#2a3a5a', path: '#5a6a8a', cliff: '#1a2030', sand: '#4a5a7a', grass: '#2a6a7a' }, sky: '#14203a', fog: [18, 60], amp: 1.6, particles: 'bubbles', trees: ['coral', 'coral', 'bigshroom'], shroomC: ['#5ae0c8', '#c59bff'], treeDensity: 0.04, water: true, waterC: '#1a4a7a', glowFlowers: true, music: 'caverna', light: { hemi: ['#8ab8ff', '#0a1a2a', 0.5], sun: ['#8afff0', 0.35], playerLight: 1 } },
-  tempestade: { pal: { g1: '#7a9a7a', g2: '#5a7a6a', path: '#a8a898', cliff: '#4a5a5a', sand: '#9a9a8a' }, sky: '#5a6a7a', fog: [24, 75], amp: 2.4, particles: 'rain', trees: ['bush', 'deadtree', 'rock'], deadC: '#4a4a4a', leaf: ['#5a7a5a', '#6a8a5a'], treeDensity: 0.015, obelisks: true, glow: '#ffe04a', pillarC: '#5a6a7a', ground: 'pebble', music: 'pico', light: { hemi: ['#c8d0e0', '#2a3a3a', 0.5], sun: ['#d8e0ff', 0.38] } },
-  sakura: { pal: { g1: '#a8d88a', g2: '#88c070', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8', flowers: ['#ffb3d0', '#ffffff', '#ff8ab8'] }, sky: '#ffe0f0', fog: [34, 92], amp: 2.6, particles: 'sakura', trees: ['round', 'round', 'tall'], leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8', '#ffe0ec'], leaf2: ['#ff9ac8', '#ffb3d0'], treeDensity: 0.05, lakes: true, waterC: '#7ad0e8', music: 'campo', light: { hemi: ['#fff0f8', '#7a6a6a', 0.65], sun: ['#fff0e8', 0.6] } },
-  jade: { pal: { g1: '#5aa880', g2: '#3a8a6a', path: '#c8d8b8', cliff: '#3a6a5a', sand: '#a8c8a8' }, sky: '#b0e0d0', fog: [28, 85], amp: 4.4, particles: 'motes', trees: ['pine', 'crystal', 'tall'], crystalC: ['#5ad8a0', '#8affc8', '#3ac88a'], leaf2: ['#2a7a5a', '#3a8a6a'], treeDensity: 0.03, obelisks: true, glow: '#5ad8a0', pillarC: '#3aa880', rockC: '#5a8a7a', music: 'pico' },
+  naufragios: { pal: { g1: '#d8c890', g2: '#c0b078', path: '#e8dcb0', cliff: '#8a7a5a', sand: '#e8dcb0', grass: '#8aa86a' }, sky: '#8ab8d0', fog: [30, 85], amp: 1.8, particles: 'bubbles', trees: ['deadtree', 'palm', 'rock'], deadC: '#6a5a4a', treeDensity: 0.02, water: true, ruins: true, pillarC: '#8a6a4a', ground: '#f0e8d0', rockC: '#7a7a7a', music: 'mar', light: { hemi: ['#e8f0f8', '#4a4a5a', 0.58], sun: ['#e8e8d8', 0.5] } },
+  abissal: { pal: { g1: '#3a4a6a', g2: '#2a3a5a', path: '#5a6a8a', cliff: '#1a2030', sand: '#4a5a7a', grass: '#2a6a7a' }, sky: '#14203a', fog: [18, 60], amp: 1.6, particles: 'bubbles', trees: ['coral', 'coral', 'bigshroom'], shroomC: ['#5ae0c8', '#c59bff'], treeDensity: 0.04, water: true, waterC: '#1a4a7a', glowFlowers: true, music: 'abismo', light: { hemi: ['#8ab8ff', '#0a1a2a', 0.5], sun: ['#8afff0', 0.35], playerLight: 1 } },
+  tempestade: { pal: { g1: '#7a9a7a', g2: '#5a7a6a', path: '#a8a898', cliff: '#4a5a5a', sand: '#9a9a8a' }, sky: '#5a6a7a', fog: [24, 75], amp: 2.4, particles: 'rain', trees: ['bush', 'deadtree', 'rock'], deadC: '#4a4a4a', leaf: ['#5a7a5a', '#6a8a5a'], treeDensity: 0.015, obelisks: true, glow: '#ffe04a', pillarC: '#5a6a7a', ground: 'pebble', music: 'tempestade', light: { hemi: ['#c8d0e0', '#2a3a3a', 0.5], sun: ['#d8e0ff', 0.38] } },
+  sakura: { pal: { g1: '#a8d88a', g2: '#88c070', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8', flowers: ['#ffb3d0', '#ffffff', '#ff8ab8'] }, sky: '#ffe0f0', fog: [34, 92], amp: 2.6, particles: 'sakura', trees: ['round', 'round', 'tall'], leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8', '#ffe0ec'], leaf2: ['#ff9ac8', '#ffb3d0'], treeDensity: 0.05, lakes: true, waterC: '#7ad0e8', music: 'sakura', light: { hemi: ['#fff0f8', '#7a6a6a', 0.65], sun: ['#fff0e8', 0.6] } },
+  jade: { pal: { g1: '#5aa880', g2: '#3a8a6a', path: '#c8d8b8', cliff: '#3a6a5a', sand: '#a8c8a8' }, sky: '#b0e0d0', fog: [28, 85], amp: 4.4, particles: 'motes', trees: ['pine', 'crystal', 'tall'], crystalC: ['#5ad8a0', '#8affc8', '#3ac88a'], leaf2: ['#2a7a5a', '#3a8a6a'], treeDensity: 0.03, obelisks: true, glow: '#5ad8a0', pillarC: '#3aa880', rockC: '#5a8a7a', music: 'jade' },
   petrificada: { pal: { g1: '#9a9a90', g2: '#7a7a74', path: '#b8b4a8', cliff: '#5a5a58', sand: '#a8a49a', flowers: ['#d8d8d0'] }, sky: '#b8b8b0', fog: [24, 72], amp: 2.6, particles: 'sand', trees: ['deadtree', 'rock', 'tall'], deadC: '#8a8a88', leaf2: ['#8a8a84', '#9a9a90'], treeDensity: 0.05, ruins: true, pillarC: '#9a9a90', rockC: '#8a8a88', music: 'ruinas', light: { hemi: ['#e8e8e0', '#4a4a48', 0.58], sun: ['#f0f0e8', 0.5] } },
-  gigantes: { pal: { g1: '#a8a06a', g2: '#8a8050', path: '#d0c098', cliff: '#6a5a4a', sand: '#c8b890' }, sky: '#c8d8e8', fog: [36, 100], amp: 5, particles: 'leaves', trees: ['rock', 'pine', 'rock'], leaf: ['#a8a06a', '#8a8a5a'], treeDensity: 0.025, ruins: true, pillarC: '#a8a090', rockC: '#8a8478', ground: 'pebble', music: 'pico' },
-  lunar: { pal: { g1: '#4a5a8a', g2: '#3a4a7a', path: '#7a8ab0', cliff: '#2a3050', sand: '#5a6a90', flowers: ['#8fe8ff', '#ffffff', '#c8a8ff'] }, sky: '#1a2040', fog: [20, 64], amp: 2.2, particles: 'fireflies', trees: ['tall', 'crystal', 'round'], leaf: ['#5a6aa8', '#6a7ab8'], leaf2: ['#3a4a8a', '#4a5a9a'], crystalC: ['#8fe8ff', '#c8a8ff'], treeDensity: 0.05, glowFlowers: true, lakes: true, waterC: '#3a5aa8', music: 'bosque', light: { hemi: ['#a8b8ff', '#1a1a3a', 0.5], sun: ['#c8d8ff', 0.38], playerLight: 0.8 } },
-  cristalPantano: { pal: { g1: '#5a7a8a', g2: '#4a6a7a', path: '#8aa0b0', cliff: '#2a3a4a', sand: '#6a8a9a', flowers: ['#8fe8ff', '#ff9ad6'] }, sky: '#3a4a6a', fog: [20, 60], amp: 1.6, particles: 'sparkles', trees: ['crystal', 'deadtree', 'crystal'], deadC: '#4a5a6a', crystalC: ['#8fe8ff', '#ff9ad6', '#c59bff'], treeDensity: 0.04, lakes: true, lakeAmt: 0.6, waterC: '#4a8aa8', glowFlowers: true, music: 'ruinas', light: { hemi: ['#c8e0ff', '#1a2a3a', 0.5], sun: ['#d8c8ff', 0.4] } },
+  gigantes: { pal: { g1: '#a8a06a', g2: '#8a8050', path: '#d0c098', cliff: '#6a5a4a', sand: '#c8b890' }, sky: '#c8d8e8', fog: [36, 100], amp: 5, particles: 'leaves', trees: ['rock', 'pine', 'rock'], leaf: ['#a8a06a', '#8a8a5a'], treeDensity: 0.025, ruins: true, pillarC: '#a8a090', rockC: '#8a8478', ground: 'pebble', music: 'gigantes' },
+  lunar: { pal: { g1: '#4a5a8a', g2: '#3a4a7a', path: '#7a8ab0', cliff: '#2a3050', sand: '#5a6a90', flowers: ['#8fe8ff', '#ffffff', '#c8a8ff'] }, sky: '#1a2040', fog: [20, 64], amp: 2.2, particles: 'fireflies', trees: ['tall', 'crystal', 'round'], leaf: ['#5a6aa8', '#6a7ab8'], leaf2: ['#3a4a8a', '#4a5a9a'], crystalC: ['#8fe8ff', '#c8a8ff'], treeDensity: 0.05, glowFlowers: true, lakes: true, waterC: '#3a5aa8', music: 'lunar', light: { hemi: ['#a8b8ff', '#1a1a3a', 0.5], sun: ['#c8d8ff', 0.38], playerLight: 0.8 } },
+  cristalPantano: { pal: { g1: '#5a7a8a', g2: '#4a6a7a', path: '#8aa0b0', cliff: '#2a3a4a', sand: '#6a8a9a', flowers: ['#8fe8ff', '#ff9ad6'] }, sky: '#3a4a6a', fog: [20, 60], amp: 1.6, particles: 'sparkles', trees: ['crystal', 'deadtree', 'crystal'], deadC: '#4a5a6a', crystalC: ['#8fe8ff', '#ff9ad6', '#c59bff'], treeDensity: 0.04, lakes: true, lakeAmt: 0.6, waterC: '#4a8aa8', glowFlowers: true, music: 'lunar', light: { hemi: ['#c8e0ff', '#1a2a3a', 0.5], sun: ['#d8c8ff', 0.4] } },
   fiorde: { pal: { g1: '#e0eaf4', g2: '#c0d0e0', path: '#d0d8e4', cliff: '#6a7a90', sand: '#d8e4ee' }, sky: '#a8c8e8', fog: [28, 85], amp: 3.4, particles: 'snow', trees: ['pine', 'pine', 'crystal'], crystalC: ['#bff3ff', '#ffffff'], treeDensity: 0.03, water: true, waterC: '#3a6aa8', ground: 'snow', rockC: '#8a9ab0', music: 'pico' },
-  estelar: { pal: { g1: '#2a2050', g2: '#1a1440', path: '#4a3a7a', cliff: '#0a0820', sand: '#3a2a6a', flowers: ['#ffe27a', '#ffffff', '#c8a8ff'] }, sky: '#06041a', fog: [24, 80], amp: 2.6, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a', '#8fe8ff'], treeDensity: 0.03, obelisks: true, glow: '#c8a8ff', pillarC: '#3a2a6a', glowFlowers: true, music: 'ruinas', light: { hemi: ['#b8a8ff', '#0a0820', 0.5], sun: ['#e0d0ff', 0.4], playerLight: 1 } },
+  estelar: { pal: { g1: '#2a2050', g2: '#1a1440', path: '#4a3a7a', cliff: '#0a0820', sand: '#3a2a6a', flowers: ['#ffe27a', '#ffffff', '#c8a8ff'] }, sky: '#06041a', fog: [24, 80], amp: 2.6, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a', '#8fe8ff'], treeDensity: 0.03, obelisks: true, glow: '#c8a8ff', pillarC: '#3a2a6a', glowFlowers: true, music: 'estelar', light: { hemi: ['#b8a8ff', '#0a0820', 0.5], sun: ['#e0d0ff', 0.4], playerLight: 1 } },
   // ---- masmorras ----
   fungica: { pal: { g1: '#4a5a5a', g2: '#3a4a4a', path: '#6a7a7a', cliff: '#1a2424', sand: '#5a6a6a' }, sky: '#0a1212', fog: [14, 46], amp: 1.2, particles: 'spores', trees: 'bigshroom', shroomC: ['#5ad8c8', '#ff6a8a', '#ffd04a'], treeDensity: 0.05, cave: true, music: 'caverna', light: { hemi: ['#8ac8c0', '#1a2a2a', 0.45], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
-  navio: { pal: { g1: '#6a5040', g2: '#5a4030', path: '#8a6a50', cliff: '#2a1a10', sand: '#7a5a44' }, sky: '#0a0e14', fog: [14, 46], amp: 0.5, particles: 'bubbles', trees: ['pillar', 'rock'], pillarC: '#5a3a22', rockC: '#6a5a4a', treeDensity: 0.02, cave: true, torches: true, music: 'caverna', light: { hemi: ['#a8c0c8', '#1a1a1a', 0.42], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
-  temploJade: { pal: { g1: '#3a6a5a', g2: '#2a5a4a', path: '#6a9a88', cliff: '#10281e', sand: '#4a7a6a' }, sky: '#06140e', fog: [14, 48], amp: 0.8, particles: 'motes', trees: ['pillar', 'crystal'], crystalC: ['#5ad8a0', '#ffd04a'], pillarC: '#5aa880', treeDensity: 0.025, cave: true, torches: true, obelisks: true, glow: '#5ad8a0', music: 'ruinas', light: { hemi: ['#a8ffd8', '#0a2a1a', 0.44], sun: ['#8affc8', 0.24], playerLight: 1.3 } },
-  fortaleza: { pal: { g1: '#6a6a6a', g2: '#5a5a5a', path: '#8a8a88', cliff: '#1a1a1a', sand: '#7a7a78' }, sky: '#0e0e10', fog: [14, 50], amp: 0.8, particles: 'embers', trees: ['pillar', 'rock'], pillarC: '#8a8a8a', rockC: '#6a6a6a', treeDensity: 0.02, cave: true, torches: true, music: 'ruinas', light: { hemi: ['#d8c8b8', '#2a1a1a', 0.42], sun: ['#ffb87a', 0.24], playerLight: 1.4 } },
-  observatorio: { pal: { g1: '#2a2a4a', g2: '#1a1a3a', path: '#4a4a7a', cliff: '#05050f', sand: '#3a3a5a' }, sky: '#04020c', fog: [14, 52], amp: 1, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ffe27a', pillarC: '#3a3a6a', music: 'ruinas', light: { hemi: ['#c8b8ff', '#0a0a1a', 0.42], sun: ['#ffe8a8', 0.25], playerLight: 1.3 } },
+  navio: { pal: { g1: '#6a5040', g2: '#5a4030', path: '#8a6a50', cliff: '#2a1a10', sand: '#7a5a44' }, sky: '#0a0e14', fog: [14, 46], amp: 0.5, particles: 'bubbles', trees: ['pillar', 'rock'], pillarC: '#5a3a22', rockC: '#6a5a4a', treeDensity: 0.02, cave: true, torches: true, music: 'mar', light: { hemi: ['#a8c0c8', '#1a1a1a', 0.42], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
+  temploJade: { pal: { g1: '#3a6a5a', g2: '#2a5a4a', path: '#6a9a88', cliff: '#10281e', sand: '#4a7a6a' }, sky: '#06140e', fog: [14, 48], amp: 0.8, particles: 'motes', trees: ['pillar', 'crystal'], crystalC: ['#5ad8a0', '#ffd04a'], pillarC: '#5aa880', treeDensity: 0.025, cave: true, torches: true, obelisks: true, glow: '#5ad8a0', music: 'jade', light: { hemi: ['#a8ffd8', '#0a2a1a', 0.44], sun: ['#8affc8', 0.24], playerLight: 1.3 } },
+  fortaleza: { pal: { g1: '#6a6a6a', g2: '#5a5a5a', path: '#8a8a88', cliff: '#1a1a1a', sand: '#7a7a78' }, sky: '#0e0e10', fog: [14, 50], amp: 0.8, particles: 'embers', trees: ['pillar', 'rock'], pillarC: '#8a8a8a', rockC: '#6a6a6a', treeDensity: 0.02, cave: true, torches: true, music: 'gigantes', light: { hemi: ['#d8c8b8', '#2a1a1a', 0.42], sun: ['#ffb87a', 0.24], playerLight: 1.4 } },
+  observatorio: { pal: { g1: '#2a2a4a', g2: '#1a1a3a', path: '#4a4a7a', cliff: '#05050f', sand: '#3a3a5a' }, sky: '#04020c', fog: [14, 52], amp: 1, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ffe27a', pillarC: '#3a3a6a', music: 'estelar', light: { hemi: ['#c8b8ff', '#0a0a1a', 0.42], sun: ['#ffe8a8', 0.25], playerLight: 1.3 } },
   // ---- masmorras ----
   toca: { pal: { g1: '#4a6a8a', g2: '#3a5070', path: '#6a8aa8', cliff: '#2a3a50', sand: '#5a7a98' }, sky: '#0d1420', fog: [14, 46], amp: 1.2, particles: 'bubbles', trees: 'bigshroom', shroomC: ['#5ab8ff', '#8affd0'], treeDensity: 0.03, cave: true, lakes: true, music: 'caverna', light: { hemi: ['#7a9aca', '#1a2a3a', 0.45], sun: ['#8ab0ff', 0.25], playerLight: 1.3 } },
   mina: { pal: { g1: '#7a6a5a', g2: '#5a4a3a', path: '#9a8a6a', cliff: '#3a2a20', sand: '#8a7a60' }, sky: '#140e0a', fog: [14, 46], amp: 1.2, particles: 'sand', trees: 'rock', treeDensity: 0.02, cave: true, torches: true, rockC: '#7a6a5a', music: 'caverna', light: { hemi: ['#c8a888', '#2a1a10', 0.42], sun: ['#ffb87a', 0.22], playerLight: 1.4 } },
@@ -1258,7 +1285,7 @@ const BIOMES = {
   cripta: { pal: { g1: '#4a4a5a', g2: '#3a3a48', path: '#6a6a78', cliff: '#1a1a24', sand: '#5a5a68' }, sky: '#0a0a12', fog: [12, 42], amp: 0.8, particles: 'embers', trees: ['pillar', 'deadtree'], treeDensity: 0.02, cave: true, torches: true, pillarC: '#6a6a7a', music: 'ruinas', light: { hemi: ['#9a9ac8', '#1a1a2a', 0.4], sun: ['#b0a0ff', 0.2], playerLight: 1.4 } },
   templo: { pal: { g1: '#4a8a8a', g2: '#3a6a70', path: '#7ab0b0', cliff: '#1a3a40', sand: '#6aa0a0' }, sky: '#0a1a24', fog: [14, 48], amp: 1, particles: 'bubbles', trees: ['coral', 'pillar'], treeDensity: 0.03, cave: true, lakes: true, lakeAmt: 0.6, waterC: '#2a8ac8', pillarC: '#8ac8c8', music: 'praia', light: { hemi: ['#8ad8ff', '#0a2a3a', 0.45], sun: ['#8afff0', 0.25], playerLight: 1.3 } },
   magma: { pal: { g1: '#3a2a2a', g2: '#2a1a1a', path: '#5a4a4a', cliff: '#1a0a0a', sand: '#4a3030' }, sky: '#1a0805', fog: [14, 48], amp: 1.4, particles: 'ash', trees: 'rock', treeDensity: 0.02, cave: true, lava: true, rockC: '#3a2a2a', music: 'ruinas', light: { hemi: ['#ff9a7a', '#2a0a0a', 0.45], sun: ['#ff6a3a', 0.3], playerLight: 1 } },
-  abismo: { pal: { g1: '#3a2a4a', g2: '#2a1a3a', path: '#5a4a6a', cliff: '#0a0510', sand: '#4a3a5a' }, sky: '#08040e', fog: [14, 50], amp: 1.2, particles: 'embers', trees: ['crystal', 'obelisk'], crystalC: ['#b07cff', '#ff4a8a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ff4aff', pillarC: '#4a3a5a', music: 'ruinas', light: { hemi: ['#c89aff', '#1a0a2a', 0.42], sun: ['#ff9aff', 0.25], playerLight: 1.3 } },
+  abismo: { pal: { g1: '#3a2a4a', g2: '#2a1a3a', path: '#5a4a6a', cliff: '#0a0510', sand: '#4a3a5a' }, sky: '#08040e', fog: [14, 50], amp: 1.2, particles: 'embers', trees: ['crystal', 'obelisk'], crystalC: ['#b07cff', '#ff4a8a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ff4aff', pillarC: '#4a3a5a', music: 'abismo', light: { hemi: ['#c89aff', '#1a0a2a', 0.42], sun: ['#ff9aff', 0.25], playerLight: 1.3 } },
 };
 // grade do continente [x][y]: id, nome, bioma, níveis, monstros, chefe
 const WORLD_W = 8, WORLD_H = 6;
@@ -1303,7 +1330,7 @@ const GRID = [
   ['sakura', 'Floresta das Cerejeiras', 'sakura', '44–54', ['gatoSakura', 'raposaSakura', 'abelhaSakura', 'brotoSakura', 'mariposaSakura'], 'kitsune', 6, 3],
   ['jade', 'Montanhas de Jade', 'jade', '58–68', ['sentinelaJade', 'serpenteJade', 'gorilaJade', 'gargulaJade', 'macacoLadrao'], null, 7, 3],
   ['tempestade', 'Planície Tempestuosa', 'tempestade', '52–62', ['elementalVento', 'corvoTrovao', 'serpeTempestade', 'harpia', 'loboEstepe'], 'elementalTempestade', 6, 4],
-  ['aldeia', 'Aldeia Sakura', 'town', null, [], null, 7, 4, { pal: { g1: '#b8e09a', g2: '#98c880', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8' }, sky: '#ffe0f0', particles: 'sakura', leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8'], wallC: '#fff0e8', music: 'vila' }],
+  ['aldeia', 'Aldeia Sakura', 'town', null, [], null, 7, 4, { pal: { g1: '#b8e09a', g2: '#98c880', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8' }, sky: '#ffe0f0', particles: 'sakura', leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8'], wallC: '#fff0e8', music: 'sakura' }],
   // ---- novas regiões: sul ----
   ['arquipelago', 'Arquipélago das Tartarugas', 'arquipelago', '22–32', ['peixeSaltador', 'tartarugaGigante', 'caranguejoRecife', 'elementalAgua', 'albatroz'], 'tartarugaAncestral', 0, 5],
   ['mangue', 'Mangue Sussurrante', 'mangue', '12–22', ['raMangue', 'cobraMangue', 'garcaMangue', 'caranguejo', 'piranha'], 'reiUrso', 1, 5],
@@ -2363,6 +2390,16 @@ const Audio = {
     pico: { bpm: 96, root: 62, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 5, 4], lead: 'triangle', drums: 1, seed: 31 },
     ruinas: { bpm: 88, root: 52, scale: [0, 1, 3, 5, 6, 8, 10], prog: [0, 1, 5, 4], lead: 'sawtooth', drums: 1, seed: 37 },
     titulo: { bpm: 84, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 5, 3, 4], lead: 'triangle', drums: 0, seed: 41 },
+    sakura: { bpm: 92, root: 62, scale: [0, 2, 3, 7, 8], prog: [0, 3, 1, 4, 0, 2, 3, 1], lead: 'triangle', drums: 0, pluck: true, seed: 43 },
+    jade: { bpm: 88, root: 57, scale: [0, 2, 4, 7, 9], prog: [0, 2, 3, 1], lead: 'sine', drums: 1, pluck: true, seed: 47 },
+    mar: { bpm: 124, root: 57, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 3, 4, 0, 5, 3, 4, 4], lead: 'square', drums: 2, seed: 61 },
+    lunar: { bpm: 78, root: 60, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 5, 4], lead: 'sine', drums: 0, pad: true, seed: 83 },
+    abismo: { bpm: 68, root: 50, scale: [0, 1, 3, 5, 7, 8, 10], prog: [0, 1, 5, 0], lead: 'sine', drums: 0, pad: true, seed: 53 },
+    estelar: { bpm: 74, root: 64, scale: [0, 2, 4, 6, 7, 9, 11], prog: [0, 4, 5, 3], lead: 'sine', drums: 0, pad: true, seed: 59 },
+    gigantes: { bpm: 82, root: 45, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 6, 4], lead: 'sawtooth', drums: 1, bass8: true, seed: 67 },
+    tempestade: { bpm: 132, root: 55, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 3, 4], lead: 'sawtooth', drums: 2, bass8: true, seed: 71 },
+    chefe: { bpm: 150, root: 52, scale: [0, 1, 4, 5, 7, 8, 11], prog: [0, 0, 5, 6, 0, 0, 3, 4], lead: 'sawtooth', drums: 2, bass8: true, seed: 73 },
+    fenda: { bpm: 112, root: 49, scale: [0, 1, 3, 5, 6, 8, 10], prog: [0, 1, 0, 6], lead: 'square', drums: 1, bass8: true, seed: 79 },
   },
   play(name) {
     if (this.theme === name) return;
@@ -2409,8 +2446,11 @@ const Audio = {
       const i = this.step % steps, pos = i % 8, bar = Math.floor(i / 8), chord = t.prog[bar % t.prog.length], tm = this.nextTime;
       if (this.musicOn) {
         const m = mel[i];
-        if (m != null) this.tone(this.noteFreq(t, m, 1), tm, spb * 1.8, t.lead, t.lead === 'square' || t.lead === 'sawtooth' ? 0.045 : 0.09, this.music, 0.01, t.lead === 'sawtooth' ? 1800 : t.lead === 'square' ? 2600 : 0);
-        if (pos === 0 || pos === 4 || (t.drums === 2 && pos === 6)) this.tone(this.noteFreq(t, chord, -2), tm, spb * 3.5, 'triangle', 0.16, this.music, 0.01);
+        if (m != null) this.tone(this.noteFreq(t, m, 1), tm, spb * (t.pluck ? 0.9 : 1.8), t.lead, t.lead === 'square' || t.lead === 'sawtooth' ? 0.045 : 0.09, this.music, 0.01, t.lead === 'sawtooth' ? 1800 : t.lead === 'square' ? 2600 : 0);
+        if (t.bass8) this.tone(this.noteFreq(t, chord + (pos === 7 ? 4 : 0), -2), tm, spb * 0.9, 'triangle', 0.15, this.music, 0.005);
+        else if (pos === 0 || pos === 4 || (t.drums === 2 && pos === 6)) this.tone(this.noteFreq(t, chord, -2), tm, spb * 3.5, 'triangle', 0.16, this.music, 0.01);
+        if (t.pluck && m != null && pos % 2 === 0) this.tone(this.noteFreq(t, m, 2), tm + spb * 0.5, spb * 0.5, 'sine', 0.03, this.music);
+        if (t.pad && pos === 0) for (const k of [0, 2, 4, 6]) this.tone(this.noteFreq(t, chord + k, -1), tm, spb * 8.5, 'triangle', 0.03, this.music, spb * 2, 900);
         if (pos === 0) for (const k of [0, 2, 4]) this.tone(this.noteFreq(t, chord + k, 0), tm, spb * 8, 'sine', 0.028, this.music, 0.3);
         if (pos % 2 === 1 && pos !== 7) this.tone(this.noteFreq(t, chord + [0, 2, 4][(pos >> 1) % 3], 1), tm, spb * 0.9, 'sine', 0.025, this.music);
         if (t.drums) {
@@ -2907,7 +2947,7 @@ class GameMap {
     // flores e tufos (não bloqueiam)
     const flowers = pal.flowers;
     const fr = mulberry32(this.seed + 7);
-    const nT = Math.round(W * H * (d.town ? 0.2 : 0.22) * (d.tuftMul ?? 1));
+    const nT = Math.round(W * H * (d.town ? 0.2 : 0.22) * (d.tuftMul ?? 1) * (GFX_LOW ? 0.3 : 1));
     for (let i = 0; i < nT; i++) {
       const x = 2 + fr() * (W - 4), z = 2 + fr() * (H - 4), k = this.ti(Math.floor(x), Math.floor(z));
       if (this.tile[k] !== T_GRASS || this.block[k]) continue;
@@ -3059,7 +3099,7 @@ const PART_CFG = {
 class Particles {
   constructor(parent, kind, origin) {
     const cfg = PART_CFG[kind]; this.cfg = cfg; this.kind = kind; this.origin = origin; this.center = { x: 0, z: 0 }; this.baseY = 0;
-    const n = cfg.n; this.n = n; this.beh = cfg.like || kind;
+    const n = Math.max(8, Math.round(cfg.n * (GFX_LOW ? 0.4 : 1))); this.n = n; this.beh = cfg.like || kind;
     this.pos = new Float32Array(n * 3); this.vel = new Float32Array(n * 3); this.ph = new Float32Array(n);
     const col = new Float32Array(n * 3), c = new THREE.Color();
     for (let i = 0; i < n; i++) {
@@ -3128,6 +3168,7 @@ function newPlayer(name, look) {
     look, map: 'vila', x: 32, z: 38, save: 'vila', visited: ['vila'], quests: [], kills: {}, cards: {}, bossTimers: {}, playTime: 0, pet: null, pets: [],
     origin: 'campones', diff: 'normal', talents: [], story: { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] }, storyFx: [],
     opts: { autoLoot: true, music: true, sfx: true, showNames: true },
+    tut: { step: 0, done: false, n: 0 }, ach: {}, title: null, cnt: {}, legend: 0, legendExp: 0, fendaMax: 0,
   };
 }
 // migra saves antigos
@@ -3136,6 +3177,8 @@ function migratePlayer(p) {
   for (const s of EQUIP_SLOTS) if (!(s in p.equip)) p.equip[s] = null;
   if (p.equip.acc) { p.equip.acc1 = p.equip.acc; delete p.equip.acc; }
   p.talents = p.talents || []; p.storyFx = p.storyFx || []; p.diff = p.diff || 'normal'; p.origin = p.origin || null; p.story = p.story || { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] };
+  if (!p.tut) p.tut = { step: 0, done: p.baseLv > 3, n: 0 };
+  p.ach = p.ach || {}; p.cnt = p.cnt || {}; p.legend = p.legend || 0; p.legendExp = p.legendExp || 0; p.fendaMax = p.fendaMax || 0; if (p.title && !(typeof TITLES !== 'undefined' && TITLES[p.title])) p.title = null;
   p.storage = p.storage || []; p.cards = p.cards || {}; p.save = p.save || 'vila'; p.pets = p.pets || [];
   const okItem = (e) => e && ITEMS[e.id];
   p.inv = p.inv.filter(okItem); p.storage = p.storage.filter(okItem);
@@ -3199,6 +3242,8 @@ function calcStats(p, buffs = [], status = {}) {
   for (const t of p.talents || []) if (TALENTS[t]) addFx(b, TALENTS[t].fx);
   for (const f of p.storyFx || []) addFx(b, f);
   if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus, 1 + (b.petPct || 0) / 100);
+  if (p.title && typeof TITLES !== 'undefined' && TITLES[p.title]) addFx(b, TITLES[p.title].fx);
+  if (p.legend) { const L = Math.min(200, p.legend); addFx(b, { atkPct: L * 0.4, matkPct: L * 0.4, maxHpPct: L * 0.4, def: L * 0.3, mdef: L * 0.3 }); }
   let welemBuff = null;
   for (const bf of buffs) { addFx(b, bf.fx); if (bf.welem) welemBuff = bf.welem; }
   const D = { bonus: b };
@@ -3211,7 +3256,7 @@ function calcStats(p, buffs = [], status = {}) {
   const ranged = D.wtype === 'arco';
   const main = ranged ? D.des : D.for, sec = ranged ? D.for : D.des;
   const mast = 1 + ((b.wmast && b.wmast[D.wtype]) || 0) / 100;
-  D.atk = Math.floor((main + Math.pow(Math.floor(main / 10), 2) + Math.floor(sec / 5) + Math.floor(D.sor / 5) + p.baseLv / 4 + watk * (1 + main / 200) + (b.atk || 0)) * (1 + (b.atkPct || 0) / 100) * mast);
+  D.atk = Math.floor((main + Math.pow(Math.floor(main / 10), 2) + Math.floor(sec / 5) + Math.floor(D.sor / 5) + p.baseLv / 4 + watk * (1 + main / 200) + (b.atk || 0)) * (1 + (b.atkPct || 0) / 100) * mast * (ranged ? 0.92 : 1.08));
   const wmatk = w && w.matk ? w.matk + wref * refineAtk(wt) : 0;
   D.matk = Math.floor((D.int * 1.2 + Math.pow(Math.floor(D.int / 7), 2) + p.baseLv / 4 + wmatk * (1 + D.int / 200) + (b.matk || 0)) * (1 + (b.matkPct || 0) / 100));
   let def = 0, mdef = 0;
@@ -3219,7 +3264,8 @@ function calcStats(p, buffs = [], status = {}) {
   D.def = Math.floor(def + (b.def || 0));
   D.vitDef = Math.floor(D.vit * 0.5 + p.baseLv * 0.2);
   D.mdef = Math.floor(mdef + D.int / 2 + (b.mdef || 0));
-  D.hit = Math.floor(p.baseLv + D.des + D.sor / 3 + 10 + (b.hit || 0)) - (status.cego ? 25 : 0);
+  // corpo a corpo ganha precisão com FOR (arcos já dependem de DES para dano e precisão)
+  D.hit = Math.floor(p.baseLv + D.des + D.sor / 3 + 10 + (ranged ? 0 : D.for / 4) + (b.hit || 0)) - (status.cego ? 25 : 0);
   D.flee = Math.floor(p.baseLv + D.agi + D.sor / 5 + 10 + (b.flee || 0)) - (status.cego ? 15 : 0);
   D.crit = Math.round((1 + D.sor * 0.3 + (b.crit || 0)) * 10) / 10;
   D.aspd = Math.min(5, cls.aspd * WEAPON_ASPD[D.wtype] * (p.equip.shield ? 0.95 : 1) * (1 + D.agi * 0.012 + D.des * 0.003) * (1 + (b.aspdPct || 0) / 100));
@@ -3266,10 +3312,10 @@ function magicDamage(D, mob, mult = 1, elem = 'neutro') {
 function mobDamage(mob, D, magic = false) {
   const md = mob.def;
   if (!magic) {
-    const chance = clamp(80 + md.hit - D.flee, 5, 95);
+    const chance = clamp(80 + md.hit + (mob.hitAdd || 0) - D.flee, 5, 95);
     if (Math.random() * 100 >= chance) return { miss: true, dmg: 0 };
   }
-  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
+  let dmg = rand(md.atk[0], md.atk[1]) * (mob.atkMul || 1) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
   if (magic) dmg = dmg * 1.05 * 100 / (100 + D.mdef);
   else dmg = dmg * 120 / (120 + D.def * 2) - D.vitDef;
   const atkElem = magic && md.caster ? md.caster : md.elem;
@@ -3348,7 +3394,8 @@ class MobEntity {
     this.shadow = makeShadow(Math.max(0.7, this.w * 0.75));
     scene.add(this.sprite); scene.add(this.shadow);
     const dfm = typeof G !== 'undefined' && G.p && DIFFICULTY[G.p.diff] ? DIFFICULTY[G.p.diff].mobHp : 1;
-    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1) * (opts.pet ? 1 : dfm));
+    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1) * (opts.pet ? 1 : dfm) * (opts.hpMul || 1));
+    this.atkMul = opts.atkMul || 1; this.hitAdd = opts.hitAdd || 0; this.expMul = opts.expMul || 1; this.lv = opts.lv || this.def.lv;
     this.dot = null; this.stolen = false; this.status = {};
     if (this.elite) { this.aura = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 32), new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.aura.rotation.x = -Math.PI / 2; this.aura.scale.setScalar(Math.max(1, this.w * 0.8)); scene.add(this.aura); }
     this.state = 'idle'; this.t = Math.random() * 5; this.wanderT = rand(1, 4); this.dest = null; this.path = null; this.pathT = 0;
@@ -3549,7 +3596,9 @@ const G = {
   timers: [], pstatus: {}, petEnt: null, path: null, action: null, atkCd: 0, casting: null, regenT: 0, saveT: 0, respawnQ: [], portalLock: 0,
   init() {
     const canvas = document.getElementById('game');
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    let gq = null; try { gq = localStorage.getItem('ecosAurora.gfx'); } catch (e) { }
+    GFX_LOW = gq === 'baixa';
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !GFX_LOW, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
@@ -3569,6 +3618,7 @@ const G = {
     let last = performance.now();
     const loop = (t) => {
       requestAnimationFrame(loop);
+      if (this.fpsCap && t - last < 1000 / this.fpsCap - 4) return;
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (this.running && !this.paused) this.update(dt);
       if (this.map) this.renderer.render(this.scene, this.camera);
@@ -3607,7 +3657,8 @@ const G = {
     const map = new GameMap(id); this.map = map; this.scene.add(map.group);
     const d = map.def;
     this.scene.background = new THREE.Color(d.sky);
-    this.scene.fog = new THREE.Fog(d.sky, d.fog[0], d.fog[1]);
+    const fogFar = GFX_LOW ? Math.min(d.fog[1], 62) : d.fog[1];
+    this.scene.fog = new THREE.Fog(d.sky, Math.min(d.fog[0], fogFar - 20), fogFar); this.camera.far = fogFar + 30; this.camera.updateProjectionMatrix();
     const L = d.light || L_DAY;
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.hemi.intensity = L.hemi[2];
     this.sun.color.set(L.sun[0]); this.sun.intensity = L.sun[1];
@@ -3620,8 +3671,9 @@ const G = {
     if (!pos || map.blocked(pos.x, pos.z)) { pos = d.town ? { x: map.W / 2, z: map.H / 2 + 4 } : nearPortal(map.portals[0]); }
     this.hero.pos.set(pos.x, 0, pos.z);
     p.map = id; p.x = pos.x; p.z = pos.z;
-    if (!p.visited.includes(id)) p.visited.push(id);
+    if (!p.visited.includes(id) && !d.endless) p.visited.push(id);
     Story.onVisit(id);
+    Ev.emit('map', id, d);
     if (d.town && p.save !== id) { p.save = id; UI.log(`📍 Ponto de retorno definido: ${d.n}.`, 'sys'); }
     // NPCs
     if (d.town) this.spawnNpcs();
@@ -3637,7 +3689,7 @@ const G = {
     this.save();
   },
   after(sec, fn) { this.timers.push({ t: this.now + sec, fn }); },
-  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const m = new MobEntity(this.scene, id, x, z, { elite }); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
+  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const o = this.map && this.map.def.endless ? Endless.mobOpts(id) : {}; const m = new MobEntity(this.scene, id, x, z, Object.assign(o, { elite })); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
   spawnNpcs() {
     const cx = this.map.W / 2, cz = this.map.H / 2;
     const list = [
@@ -3647,6 +3699,7 @@ const G = {
       { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
       { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
       { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
+      { id: 'fenda', n: 'Guardiã da Fenda', x: cx + 6.5, z: cz - 1, look: { outfit: 'necromante', hair: '#b07cff', hairStyle: 2, skin: '#e8c8b0', hat: 'estelar', weapon: 'cajado', weaponColor: '#b07cff' } },
       { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
@@ -3703,6 +3756,7 @@ const G = {
       if (k === 'b') UI.toggle('bestiary');
       if (k === 'p') UI.toggle('pets');
       if (k === 't') UI.toggle('talents');
+      if (k === 'h') UI.toggle('achievements');
       if (k === 'x' || k === 'insert') this.toggleSit();
       if (k === ' ' || k === 'tab') { e.preventDefault(); this.attackNearest(); }
       if (e.altKey) e.preventDefault();
@@ -3762,6 +3816,7 @@ const G = {
     this.hero.sitting = !this.hero.sitting; this.path = null; this.action = null;
     UI.log(this.hero.sitting ? 'Você sentou para descansar (regeneração dobrada).' : 'Você se levantou.', 'sys');
   },
+  nearestMob(r) { const h = this.hero.pos; let best = null, bd = r; for (const m of this.mobs) { if (m.dead) continue; const d = Math.hypot(m.pos.x - h.x, m.pos.z - h.z); if (d < bd) { bd = d; best = m; } } return best; },
   attackNearest() {
     const h = this.hero.pos;
     const list = this.mobs.filter((m) => !m.dead).map((m) => ({ m, d: Math.hypot(m.pos.x - h.x, m.pos.z - h.z) })).filter((o) => o.d < 14).sort((a, b) => a.d - b.d);
@@ -3794,11 +3849,13 @@ const G = {
       const hov = this.pickEntity();
       if (hov && hov.kind === 'mob') target = hov.ent;
       else if (this.action && this.action.type === 'attack' && !this.action.target.dead) target = this.action.target;
-      else { this.targeting = { id, unit: true }; UI.log(`${sk.n}: clique em um monstro.`, 'sys'); return; }
+      else if ((TouchUI.on || Pad.active) && this.nearestMob(14)) target = this.nearestMob(14);
+      else { this.targeting = { id, unit: true }; UI.log(`${sk.n}: ${TouchUI.on ? 'toque' : 'clique'} em um monstro.`, 'sys'); return; }
     }
     if (sk.type === 'aoeTarget' && !point && !target) {
       const hov = this.pickEntity();
       if (hov && hov.kind === 'mob') target = hov.ent;
+      else if ((TouchUI.on || Pad.active) && this.nearestMob(14)) target = this.nearestMob(14);
       else { this.targeting = { id, unit: false, radius: sk.radius(lv) }; return; }
     }
     if (target && sk.type === 'aoeTarget') point = target.pos.clone();
@@ -3969,8 +4026,8 @@ const G = {
     const p = this.p, d = mob.def, E = mob.elite ? 3 : 1;
     mob.dead = true; mob.hp = 0; Audio.fx('mobdie');
     this.fx.burst(mob.pos.clone().setY(mob.pos.y + mob.h * 0.4), d.sprite.c, 16, 2.5, 0.6, 0.35);
-    let mul = 1; const diff = p.baseLv - d.lv; if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
-    const xm = mul * E * this.D.diffExp * (1 + this.D.expPct / 100);
+    let mul = 1; const diff = p.baseLv - (mob.lv || d.lv); if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
+    const xm = mul * E * (mob.expMul || 1) * this.D.diffExp * (1 + this.D.expPct / 100);
     this.gainExp(Math.round(d.exp * xm), Math.round(d.jexp * xm));
     const z = Math.round(d.lv * rand(2, 4) * (d.boss ? 25 : 1) * E * (1 + this.D.zenyPct / 100)); p.zeny += z;
     for (const [id, ch] of d.drops) {
@@ -3979,9 +4036,12 @@ const G = {
     }
     p.kills[mob.id] = (p.kills[mob.id] || 0) + 1;
     Story.onKill(mob.id);
+    p.cnt.kills = (p.cnt.kills || 0) + 1; if (mob.elite) p.cnt.elites = (p.cnt.elites || 0) + 1;
+    Ev.emit('kill', mob);
     for (const q of p.quests) if (q.mob === mob.id && q.count < q.need) { q.count++; if (q.count >= q.need) this.completeQuest(q); }
     if (mob.elite) UI.log(`★ Você derrotou um ${d.n} de elite! (EXP, zeny e drops ×3)`, 'rare');
-    if (d.boss) {
+    if (d.boss && this.map.def.endless) { /* chefe da Fenda: não volta */ }
+    else if (d.boss) {
       p.bossTimers[this.map.id] = p.playTime + 300;
       UI.log(`🏆 Você derrotou ${d.n}! Ele voltará em 5 minutos.`, 'boss'); this.fx.levelUp(mob.pos, '#ff9ad6');
     } else if (!mob.pet) this.respawnQ.push({ id: mob.id, t: rand(9, 16) });
@@ -3991,6 +4051,11 @@ const G = {
   gainExp(b, j) {
     const p = this.p, cls = CLASSES[p.cls];
     if (p.baseLv < BASE_MAX) p.exp += b;
+    else if (b > 0) { // Nível Lenda: a EXP depois do 99 continua fortalecendo o personagem
+      p.legendExp += b; let up = false;
+      while (p.legendExp >= legendNeed(p.legend)) { p.legendExp -= legendNeed(p.legend); p.legend++; up = true; }
+      if (up) { this.recalc(); this.fx.levelUp(this.hero.pos, '#ff9ad6'); Audio.fx('levelup'); UI.log(`🌠 Nível Lenda ${p.legend}! +0,4% de ATQ, ATQ mágico e HP.`, 'lvl'); UI.banner('Lenda ' + p.legend + '!', 'Seu poder continua crescendo'); Ev.emit('legend', p.legend); this.save(); }
+    }
     if (p.jobLv < cls.maxJob) p.jexp += j;
     let lvUp = false, jobUp = false;
     while (p.baseLv < BASE_MAX && p.exp >= expNeed(p.baseLv)) { p.exp -= expNeed(p.baseLv); p.baseLv++; p.statPts += Math.floor(p.baseLv / 5) + 3; lvUp = true; }
@@ -3998,6 +4063,8 @@ const G = {
     if (p.jobLv >= cls.maxJob) p.jexp = 0;
     if (p.baseLv >= BASE_MAX) p.exp = 0;
     if (lvUp && this.pendingTalent()) this.after(1.2, () => UI.openTalents());
+    if (lvUp) Ev.emit('level', p.baseLv);
+    if (jobUp) Ev.emit('joblevel', p.jobLv);
     if (lvUp) { this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp; this.fx.levelUp(this.hero.pos); Audio.fx('levelup'); UI.log(`⭐ Nível de base ${p.baseLv}! Você ganhou pontos de atributo.`, 'lvl'); UI.banner('Nível ' + p.baseLv + '!', 'Distribua seus pontos de atributo (C)'); this.save(); }
     if (jobUp) {
       this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +1 ponto de habilidade.`, 'lvl');
@@ -4033,7 +4100,7 @@ const G = {
   },
   die() {
     const p = this.p; p.hp = 0; p.dead = true; this.hero.dead = true; this.path = null; this.action = null; this.endCast(); this.pstatus = {};
-    Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); UI.showDeath();
+    Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); p.cnt.deaths = (p.cnt.deaths || 0) + 1; Ev.emit('die'); UI.showDeath();
   },
   respawn() {
     const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * (DIFFICULTY[p.diff] || DIFFICULTY.normal).deathLoss);
@@ -4073,6 +4140,7 @@ const G = {
       if (it.heal || it.healPct) { const v = Math.round(((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100) * (1 + this.D.potionPct / 100)); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
       if (it.sp || it.spPct) { const v = Math.round((it.sp || 0) + (it.spPct || 0) * this.D.maxSp / 100); p.sp = Math.min(this.D.maxSp, p.sp + v); UI.float(top().setY(top().y + 0.3), '+' + v + ' SP', 'sp'); }
       if (it.cure) { if (it.cure === 'all') this.pstatus = {}; else for (const c of it.cure) delete this.pstatus[c]; this.recalc(); UI.log('Você se sente melhor.', 'sys'); }
+      Ev.emit('use', e.id);
       if (it.food) { this.buffs = this.buffs.filter((b) => b.id !== 'food_' + e.id); this.buffs.push({ id: 'food_' + e.id, n: it.n, until: this.now + it.dur, fx: it.food }); this.recalc(); UI.log(`${it.n}: bônus ativo por ${Math.round(it.dur / 60)} min.`, 'sys'); Audio.fx('buff'); }
       if (it.heal || it.sp || it.healPct || it.spPct || it.cure) { this.fx.burst({ x: this.hero.pos.x, y: this.hero.pos.y + 0.8, z: this.hero.pos.z }, it.icon.c, 12, 1, 0.6, 0.25, 1.5); Audio.fx('heal'); }
       if (it.warp === 'home') { removeInv(p, e, 1); this.fx.pillar(this.hero.pos, '#ffd76b', 4, 0.6); Audio.fx('portal'); this.after(0.35, () => this.loadMap(p.save)); UI.dirty = true; return; }
@@ -4091,6 +4159,7 @@ const G = {
     this.fx.burst(m.pos.clone().setY(m.pos.y + m.h * 0.5), '#ffd76b', 20, 2, 0.6, 0.3);
     if (Math.random() * 100 < chance) {
       m.dead = true; m.hp = 0; if (!p.pets.includes(m.id)) p.pets.push(m.id); this.setPet(m.id);
+      Ev.emit('pet', m.id);
       UI.log(`💕 ${m.def.n} agora é seu mascote! Bônus: ${PETS[m.id].d}.`, 'rare'); UI.banner('Novo mascote!', m.def.n); Audio.fx('levelup');
       this.respawnQ.push({ id: m.id, t: rand(9, 16) });
     } else { UI.log(`${m.def.n} recusou o petisco... (${Math.round(chance)}% de chance; enfraqueça-o antes)`, 'warn'); Audio.fx('fail'); m.state = 'chase'; }
@@ -4150,7 +4219,7 @@ const G = {
     if (p.zeny < info.cost) return { msg: 'Zeny insuficiente.' };
     if (!takeItem(p, info.ore, 1)) return { msg: 'Você precisa de 1 Pedra de Refino (vendida na loja ou dropada por monstros).' };
     p.zeny -= info.cost;
-    if (Math.random() * 100 < info.chance) { e.ref++; this.recalc(); Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#9be6ff'); return { ok: true, msg: `Sucesso! Agora é ${itemName(e)}.` }; }
+    if (Math.random() * 100 < info.chance) { e.ref++; this.recalc(); p.cnt.maxRef = Math.max(p.cnt.maxRef || 0, e.ref); Ev.emit('refine', e); Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#9be6ff'); return { ok: true, msg: `Sucesso! Agora é ${itemName(e)}.` }; }
     Audio.fx('fail');
     const prot = p.inv.find((x) => x.id === 'pergaminhoProtecao');
     if (prot) { removeInv(p, prot, 1); e.ref = Math.max(0, e.ref - 1); this.recalc(); return { ok: false, msg: `Falhou... O Pergaminho de Proteção salvou o item (agora ${itemName(e)}).` }; }
@@ -4166,7 +4235,7 @@ const G = {
     p.zeny -= rec.zeny;
     const e = addItem(p, rec.id, 1);
     if (Math.random() < 0.15 + this.D.sor * 0.002) { e.ref = 1 + Math.floor(Math.random() * 3); }
-    Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#ffb43b'); UI.dirty = true;
+    Audio.fx('levelup'); this.fx.levelUp(this.hero.pos, '#ffb43b'); UI.dirty = true; p.cnt.forges = (p.cnt.forges || 0) + 1; Ev.emit('forge', e);
     return { ok: true, msg: `Você forjou ${itemName(e)}!${e.ref ? ' Saiu já refinado!' : ''}` };
   },
   canAdvance(to) {
@@ -4199,7 +4268,7 @@ const G = {
   pickTalent(id) {
     const t = this.pendingTalent(); if (!t || !t[1].includes(id)) return;
     this.p.talents.push(id); this.recalc(); this.fx.levelUp(this.hero.pos, '#ffd36b'); Audio.fx('levelup');
-    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); this.save();
+    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); Ev.emit('talent', id); this.save();
   },
   learnSkill(id) {
     const p = this.p, sk = SKILLS[id];
@@ -4209,12 +4278,12 @@ const G = {
     if (sk.req && CLASSES[p.cls].skills.includes(id) && p.jobLv < sk.req) { UI.log(`${sk.n} requer nível de classe ${sk.req}.`, 'warn'); return; }
     p.skills[id] = lv + 1; p.skillPts--;
     if (lv === 0 && sk.type !== 'passive') { const i = p.hotbar.findIndex((s) => !s); if (i >= 0) p.hotbar[i] = { kind: 'skill', id }; }
-    this.recalc(); Audio.fx('click');
+    this.recalc(); Audio.fx('click'); Ev.emit('skill', id);
   },
   addStat(s) {
     const p = this.p; const c = statCost(p.st[s]);
     if (p.statPts < c || p.st[s] >= 99) return;
-    p.st[s]++; p.statPts -= c; this.recalc(); Audio.fx('click');
+    p.st[s]++; p.statPts -= c; this.recalc(); Audio.fx('click'); Ev.emit('stat', s);
   },
   // ---------------- loop ----------------
   update(dt) {
@@ -4236,8 +4305,9 @@ const G = {
     // regeneração
     this.regenT += dt;
     if (this.regenT >= 3 && !p.dead) { this.regenT = 0; const m = (h.sitting ? 2 : 1) * (this.pstatus.veneno ? 0 : 1); const fight = this.now - (this.lastHurt || -99) < 5 ? 0.5 : 1; p.hp = Math.min(D.maxHp, p.hp + Math.round(D.hpRegen * m * fight)); p.sp = Math.min(D.maxSp, p.sp + Math.round(D.spRegen * m)); UI.dirty = true; }
-    // joystick virtual / WASD
-    TouchUI.drive(this);
+    // joystick virtual / WASD / controle
+    Pad.poll(dt); TouchUI.drive(this);
+    Ev.emit('tick', dt);
     // segurar botão = andar contínuo
     if (this.mouse.down && !this.targeting && !p.dead && !this.casting && (!this.action || this.action.type === 'move')) {
       this.mouse.holdT = (this.mouse.holdT || 0) + dt;
@@ -4421,7 +4491,7 @@ const G = {
   // ---------------- salvar ----------------
   save() {
     if (!this.p) return;
-    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } localStorage.setItem(SAVE_KEY, JSON.stringify(copy)); UI.saved(); } catch (e) { /* armazenamento indisponível */ }
+    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead || !MAPS[p.map] || MAPS[p.map].endless) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } localStorage.setItem(SAVE_KEY, JSON.stringify(copy)); UI.saved(); } catch (e) { /* armazenamento indisponível */ }
   },
   loadSave() { try { const s = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); if (!s) return null; const p = JSON.parse(s); return p && p.name && p.st ? migratePlayer(p) : null; } catch (e) { console.warn(e); return null; } },
 };
@@ -4479,6 +4549,7 @@ const UI = {
     });
     const save = G.loadSave();
     if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}${save.diff ? ` — ${DIFFICULTY[save.diff].n}` : ''}`; }
+    $('#btn-import').onclick = () => { Audio.init(); SaveIO.importDialog(); };
     $('#btn-continue').onclick = () => { Audio.init(); Audio.fx('click'); const s = G.loadSave(); if (s) this.begin(s); };
     $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Começar um novo jogo vai apagar o progresso salvo. Continuar?')) return; this.openCreate(); };
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
@@ -4518,7 +4589,7 @@ const UI = {
     G.start(p);
     if (isNew) { G.recalc(); p.hp = G.D.maxHp; p.sp = G.D.maxSp; this.showHelp(); }
   },
-  onStart() { this.dirty = true; this.log(`Bem-vindo(a) a Ecos de Aurora, ${G.p.name}!`, 'lvl'); },
+  onStart() { setTimeout(() => Tutorial.begin(), 400); this.dirty = true; this.log(`Bem-vindo(a) a Ecos de Aurora, ${G.p.name}!`, 'lvl'); },
   onMap(map) { $('#mapname').textContent = map.def.n; this.closeNpcWins(); this.dirty = true; },
   showHelp() {
     this.dialog('Como jogar', `
@@ -4750,20 +4821,24 @@ const UI = {
     const ck = (k, n) => `<label class="ck"><input type="checkbox" data-k="${k}" ${p.opts[k] ? 'checked' : ''}> ${n}</label>`;
     b.innerHTML = ck('music', 'Música') + ck('sfx', 'Efeitos sonoros') + ck('autoLoot', 'Coletar itens automaticamente') + ck('showNames', 'Mostrar nomes dos monstros') +
       `<label class="ck"><input type="checkbox" id="o-touch" ${TouchUI.on ? 'checked' : ''}> Controles de toque (joystick)</label>
+      <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
-      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
+      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">📥 Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
     b.querySelectorAll('input[data-k]').forEach((i) => (i.onchange = () => { p.opts[i.dataset.k] = i.checked; Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx); }));
+    $('#o-fps').onchange = (e) => TouchUI.setFps30(e.target.checked);
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { G.save(); this.log('Jogo salvo.', 'sys'); };
+    $('#o-exp').onclick = () => SaveIO.exportDialog();
+    $('#o-imp').onclick = () => SaveIO.importDialog();
     $('#o-help').onclick = () => this.showHelp();
     $('#o-title').onclick = () => { G.save(); location.reload(); };
     $('#o-del').onclick = () => { if (confirm('Apagar todo o progresso salvo?')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   },
   // ---------- NPCs ----------
   openNpc(n) {
-    Audio.fx('click');
+    Audio.fx('click'); Ev.emit('npc', n.id);
     const p = G.p, town = G.map.def.n;
     if (n.id === 'loja') return this.openShop();
     if (n.id === 'ferreiro') return this.openRefine();
@@ -4771,6 +4846,7 @@ const UI = {
     if (n.id === 'quadro') return this.openBoard();
     if (n.id === 'armazem') return this.openStorage();
     if (n.id === 'cronista') return Story.talk();
+    if (n.id === 'fenda') return Endless.talk();
     if (n.id === 'cura') {
       p.hp = G.D.maxHp; p.sp = G.D.maxSp; G.pstatus = {}; G.fx.pillar(G.hero.pos, '#9bffb0', 4, 1, 0.8); Audio.fx('heal');
       G.buffs = G.buffs.filter((b) => b.id !== 'bencaoVila'); G.buffs.push({ id: 'bencaoVila', n: 'Bênção da Cidade', until: G.now + 300, fx: { for: 3, agi: 3, des: 3, int: 3 } }); G.recalc();
@@ -4912,10 +4988,10 @@ const UI = {
     this.refreshT -= dt;
     if (this.dirty && this.refreshT <= 0) {
       this.refreshT = 0.15; this.dirty = false;
-      for (const id of ['status', 'inv', 'skills', 'quests', 'talents']) if (this.open[id]) this.render(id);
+      for (const id of ['status', 'inv', 'skills', 'quests', 'talents', 'achievements']) if (this.open[id]) this.render(id);
       if (this.open.storage && this.storageDirty) { this.storageDirty = false; }
       this.renderHotbar(); this.renderTracker();
-      $('#c-name').textContent = p.name; $('#c-cls').textContent = `${CLASSES[p.cls].n}`;
+      $('#c-name').innerHTML = `${p.name}${p.title && TITLES[p.title] ? ` <small class="ctitle">«${TITLES[p.title].n}»</small>` : ''}`; $('#c-cls').textContent = `${CLASSES[p.cls].n}${p.legend ? ` · Lenda ${p.legend}` : ''}`;
       $('#c-lv').textContent = `Nv. ${p.baseLv}`; $('#c-jlv').textContent = `Classe ${p.jobLv}`;
       $('#zeny').textContent = fmt(p.zeny) + ' z';
       const alert = $('#alerts'); alert.innerHTML = (p.statPts > 0 ? `<button data-open2="status">✦ ${p.statPts} pontos de atributo</button>` : '') + (p.skillPts > 0 ? `<button data-open2="skills">✦ ${p.skillPts} pontos de habilidade</button>` : '');
@@ -4950,7 +5026,7 @@ const UI = {
   },
   renderTracker() {
     const p = G.p, t = $('#tracker');
-    t.innerHTML = p.quests.map((q) => `<div>${MONSTERS[q.mob].n}: <b>${q.count}/${q.need}</b></div>`).join('');
+    t.innerHTML = Endless.tracker() + p.quests.map((q) => `<div>${MONSTERS[q.mob].n}: <b>${q.count}/${q.need}</b></div>`).join('');
   },
   drawMinimap() {
     const map = G.map; if (!map) return;
@@ -5184,6 +5260,7 @@ const Story = {
     G.recalc(); G.fx.levelUp(G.hero.pos, ch.side === 'sombra' ? '#b07cff' : '#ffd36b'); Audio.fx('levelup');
     UI.log(`📖 Você escolheu: ${ch.t}. Recompensa: ${ch.d}.`, 'lvl');
     UI.banner(c.t, s.ch >= STORY.length ? 'Fim da história — obrigado por jogar!' : `Próximo capítulo no nível ${STORY[s.ch].lv}`);
+    Ev.emit('story', s.ch, ch);
     UI.dirty = true; G.save();
   },
 };
@@ -5218,7 +5295,9 @@ const TouchUI = {
   // ---------- qualidade gráfica ----------
   setQuality(q, silent) {
     if (!QUALITY[q]) q = 'alta';
-    this.quality = q; localStorage.setItem(GFX_KEY, q);
+    const was = this.quality; this.quality = q; localStorage.setItem(GFX_KEY, q);
+    GFX_LOW = q === 'baixa';
+    const f = localStorage.getItem('ecosAurora.fps30'); G.fpsCap = (f ? f === '1' : q === 'baixa') ? 30 : 0;
     const Q = QUALITY[q], r = G.renderer; if (!r) return;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
     if (r.shadowMap.enabled !== Q.shadows) {
@@ -5226,7 +5305,12 @@ const TouchUI = {
       if (G.scene) G.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
     }
     r.setSize(window.innerWidth, window.innerHeight, false);
-    if (!silent) UI.log(`Qualidade gráfica: ${Q.n}.`, 'sys');
+    if (!silent) {
+      UI.log(`Qualidade gráfica: ${Q.n}.${(was === 'baixa') !== (q === 'baixa') ? ' A suavização de bordas muda ao reabrir o jogo.' : ''}`, 'sys');
+      if (G.running && G.map && (was === 'baixa') !== (q === 'baixa')) G.loadMap(G.map.id, { x: G.hero.pos.x, z: G.hero.pos.z });
+    }
+  },
+  setFps30(on) { localStorage.setItem('ecosAurora.fps30', on ? '1' : '0'); G.fpsCap = on ? 30 : 0;
   },
   fullscreen() {
     const d = document.documentElement;
@@ -5261,6 +5345,7 @@ const TouchUI = {
   drive(g) {
     let x = 0, y = 0;
     if (this.joy.active) { x = this.joy.x; y = this.joy.y; }
+    if (Pad.x || Pad.y) { x += Pad.x; y += Pad.y; }
     const k = this.keys;
     if (k.w || k.arrowup) y -= 1; if (k.s || k.arrowdown) y += 1; if (k.a || k.arrowleft) x -= 1; if (k.d || k.arrowright) x += 1;
     const mag = Math.hypot(x, y);
@@ -5356,6 +5441,424 @@ const TouchUI = {
   },
 };
 window.addEventListener('load', () => { if (window.THREE && G.renderer) TouchUI.init(); });
+
+</script>
+<script>
+// ===== Exportar / importar o save (levar o progresso do PC para o celular e vice-versa) =====
+const SaveIO = {
+  // código compacto: "EA1." + base64(gzip(JSON)) quando o navegador suporta; senão "EA0." + base64(JSON)
+  async encode(json) {
+    const bytes = new TextEncoder().encode(json);
+    if (window.CompressionStream) {
+      try {
+        const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+        const buf = new Uint8Array(await new Response(cs).arrayBuffer());
+        return 'EA1.' + this.b64(buf);
+      } catch (e) { /* cai no formato simples */ }
+    }
+    return 'EA0.' + this.b64(bytes);
+  },
+  async decode(txt) {
+    txt = (txt || '').trim();
+    if (txt.startsWith('{')) return JSON.parse(txt);
+    const m = txt.replace(/\s+/g, '').match(/^EA([01])\.(.+)$/);
+    if (!m) throw new Error('Código inválido.');
+    let bytes = this.unb64(m[2]);
+    if (m[1] === '1') {
+      if (!window.DecompressionStream) throw new Error('Este navegador não consegue abrir códigos compactados. Use o arquivo .json.');
+      const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(ds).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  },
+  b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); },
+  unb64(s) { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; },
+  current() { if (G.running && G.p) G.save(); return localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); },
+  async exportDialog() {
+    const raw = this.current();
+    if (!raw) return UI.dialog('Exportar save', 'Não há nenhum jogo salvo ainda.', [{ t: 'Ok' }]);
+    const p = JSON.parse(raw), code = await this.encode(raw);
+    UI.dialog('Exportar save', `<div class="small">Leve seu progresso para outro aparelho: <b>baixe o arquivo</b> ou <b>copie o código</b> e, no outro aparelho, use <b>Importar save</b> (na tela de título ou em Opções).</div>
+      <div class="small m" style="margin:6px 0">${p.name} — ${CLASSES[p.cls] ? CLASSES[p.cls].n : p.cls} Nv. ${p.baseLv} · ${Math.round(code.length / 1024 * 10) / 10} KB</div>
+      <textarea id="save-code" class="savecode" readonly>${code}</textarea>`,
+      [{ t: '💾 Baixar arquivo', f: () => this.download(raw, p.name) }, { t: '📋 Copiar código', f: () => this.copy(code) }, { t: 'Fechar' }]);
+    const ta = $('#save-code'); if (ta) ta.onclick = () => ta.select();
+  },
+  download(raw, name) {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    a.href = url; a.download = `ecos-aurora-${(name || 'save').replace(/[^\w-]+/g, '_')}.json`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+    this.toast('Arquivo de save baixado.');
+  },
+  copy(code) {
+    const done = () => this.toast('Código copiado! Cole em "Importar save" no outro aparelho.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => this.copyFallback(code, done));
+    else this.copyFallback(code, done);
+  },
+  copyFallback(code, done) {
+    const ta = document.createElement('textarea'); ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { this.toast('Não foi possível copiar. Selecione o código e copie manualmente.'); }
+    ta.remove();
+  },
+  toast(msg) { if (G.running) UI.log(msg, 'sys'); else { const t = $('#save-info'); if (t) t.textContent = msg; } },
+  importDialog() {
+    UI.dialog('Importar save', `<div class="small">Escolha o <b>arquivo .json</b> exportado ou <b>cole o código</b> abaixo. <span class="r">O save atual deste aparelho será substituído.</span></div>
+      <textarea id="imp-code" class="savecode" placeholder="Cole aqui o código (começa com EA1. ou EA0.)"></textarea>
+      <input type="file" id="imp-file" accept=".json,.txt,application/json,text/plain" style="display:none"><div id="imp-msg" class="small r"></div>`,
+      [{ t: '📂 Escolher arquivo', f: () => {} }, { t: '✔ Importar código', f: () => {} }, { t: 'Cancelar' }]);
+    // os dois primeiros botões não fecham o diálogo
+    const btns = $('#dialog').querySelectorAll('.btnrow button');
+    btns[0].onclick = () => $('#imp-file').click();
+    btns[1].onclick = () => this.tryImport($('#imp-code').value);
+    $('#imp-file').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.tryImport(String(r.result)); r.readAsText(f); };
+  },
+  async tryImport(txt) {
+    const msg = $('#imp-msg');
+    try {
+      const p = await this.decode(txt);
+      if (!p || !p.name || !p.st || !p.cls) throw new Error('Esse arquivo não é um save do Ecos de Aurora.');
+      migratePlayer(p);
+      if (!confirm(`Importar ${p.name} — ${CLASSES[p.cls].n} Nv. ${p.baseLv}? O save atual deste aparelho será substituído.`)) return;
+      G.running = false;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      location.reload();
+    } catch (e) { if (msg) msg.textContent = '⚠ ' + (e.message || 'Não foi possível ler o save.'); }
+  },
+};
+
+</script>
+<script>
+// ===== Conquistas e títulos =====
+// Cada título escolhido dá um pequeno bônus permanente (só um título ativo por vez).
+const TITLES = {
+  cacador: { n: 'Caçador(a)', d: '+3% de ATQ', fx: { atkPct: 3 } },
+  exterminador: { n: 'Exterminador(a)', d: '+5% de ATQ e +3% de ATQ mágico', fx: { atkPct: 5, matkPct: 3 } },
+  imparavel: { n: 'Imparável', d: '+6% de ATQ e ATQ mágico', fx: { atkPct: 6, matkPct: 6 } },
+  carrasco: { n: 'Carrasco de Chefes', d: '+5% de HP máximo e +5 DEF', fx: { maxHpPct: 5, def: 5 } },
+  lendaViva: { n: 'Lenda Viva', d: '+3 em todos os atributos', fx: { for: 3, agi: 3, vit: 3, int: 3, des: 3, sor: 3 } },
+  heroi: { n: 'Herói(na) de Aurora', d: '+5% de HP e SP máximos', fx: { maxHpPct: 5, maxSpPct: 5 } },
+  andarilho: { n: 'Andarilho(a)', d: '+8% de velocidade de movimento', fx: { moveSpd: 8 } },
+  desbravador: { n: 'Desbravador(a)', d: '+10% de velocidade de movimento e +5% de EXP', fx: { moveSpd: 10, expPct: 5 } },
+  ferreiro: { n: 'Mão de Ferro', d: '+4 ATQ e +4 DEF', fx: { atk: 4, def: 4 } },
+  mestreForja: { n: 'Mestre da Forja', d: '+10 ATQ e +3% de crítico', fx: { atk: 10, crit: 3 } },
+  amigoFeras: { n: 'Amigo(a) das Feras', d: 'Bônus do mascote +25%', fx: { petPct: 25 } },
+  colecionador: { n: 'Colecionador(a)', d: '+5% de chance de drop', fx: { dropPct: 5 } },
+  magnata: { n: 'Magnata', d: '+10% de zeny e 5% de desconto', fx: { zenyPct: 10, discount: 5 } },
+  coracao: { n: 'Coração de Aurora', d: '+8% de HP máximo e +10% de cura das poções', fx: { maxHpPct: 8, potionPct: 10 } },
+  ambicao: { n: 'Coroa da Ambição', d: '+6% de ATQ e +6% de ATQ mágico', fx: { atkPct: 6, matkPct: 6 } },
+  equilibrio: { n: 'Voz do Equilíbrio', d: '+4% de ATQ, ATQ mágico e HP', fx: { atkPct: 4, matkPct: 4, maxHpPct: 4 } },
+  inabalavel: { n: 'Inabalável', d: '+10% de resistência a todos os elementos', fx: { resistAll: 10 } },
+  fendeiro: { n: 'Explorador(a) da Fenda', d: '+5% de ATQ e +5% de HP', fx: { atkPct: 5, maxHpPct: 5 } },
+  senhorFenda: { n: 'Senhor(a) da Fenda', d: '+8% de ATQ, ATQ mágico e HP', fx: { atkPct: 8, matkPct: 8, maxHpPct: 8 } },
+  imortal: { n: 'Imortal', d: '+15 DEF e +15 DEF mágica', fx: { def: 15, mdef: 15 } },
+  aprendizDedicado: { n: 'Aprendiz Dedicado(a)', d: '+3% de EXP', fx: { expPct: 3 } },
+};
+const bossesKilled = (p) => Object.keys(p.kills).filter((id) => MONSTERS[id] && MONSTERS[id].boss && p.kills[id] > 0);
+const ALL_BOSSES = Object.keys(MONSTERS).filter((id) => MONSTERS[id].boss);
+const storyEnd = (p) => { const s = p.story, last = STORY.length - 1; if (s.ch < STORY.length) return null; const c = STORY[last].choices[s.choices[last]]; return c ? (c.side || 'neutro') : 'neutro'; };
+// [id, nome, descrição, categoria, progresso(p) → [atual, meta], recompensa]
+const ACH = [
+  ['primeiroPasso', 'Primeiros passos', 'Conclua o tutorial.', 'Jornada', (p) => [p.tut.done && p.tut.n >= 1 ? 1 : 0, 1], { zeny: 500, title: 'aprendizDedicado' }],
+  ['nv10', 'Aventureiro(a)', 'Chegue ao nível de base 10.', 'Jornada', (p) => [p.baseLv, 10], { items: [['pocaoLaranja', 10]] }],
+  ['nv30', 'Veterano(a)', 'Chegue ao nível de base 30.', 'Jornada', (p) => [p.baseLv, 30], { zeny: 5000 }],
+  ['nv50', 'Campeão(ã)', 'Chegue ao nível de base 50.', 'Jornada', (p) => [p.baseLv, 50], { zeny: 20000, items: [['pocaoBranca', 10]] }],
+  ['nv99', 'Herói(na) de Aurora', 'Chegue ao nível de base 99.', 'Jornada', (p) => [p.baseLv, 99], { zeny: 200000, title: 'heroi' }],
+  ['classe1', 'Uma nova vocação', 'Escolha sua primeira classe.', 'Jornada', (p) => [CLASSES[p.cls].tier >= 1 ? 1 : 0, 1], { items: [['pocaoAzul', 5]] }],
+  ['classe2', 'Mestre do ofício', 'Torne-se uma classe avançada.', 'Jornada', (p) => [CLASSES[p.cls].tier >= 2 ? 1 : 0, 1], { zeny: 30000 }],
+  ['talento3', 'Estilo próprio', 'Escolha 3 talentos.', 'Jornada', (p) => [p.talents.length, 3], { items: [['elixirMana', 3]] }],
+  ['lenda1', 'Além do limite', 'Alcance o Nível Lenda 1.', 'Jornada', (p) => [p.legend, 1], { zeny: 100000 }],
+  ['lenda25', 'Mito', 'Alcance o Nível Lenda 25.', 'Jornada', (p) => [p.legend, 25], { title: 'imortal' }],
+  ['pesadelo50', 'Inabalável', 'Chegue ao nível 50 na dificuldade Pesadelo.', 'Jornada', (p) => [p.diff === 'pesadelo' ? p.baseLv : 0, 50], { title: 'inabalavel' }],
+  ['kill1', 'Primeira vitória', 'Derrote um monstro.', 'Combate', (p) => [p.cnt.kills || 0, 1], { items: [['pocaoVermelha', 5]] }],
+  ['kill100', 'Caçador(a)', 'Derrote 100 monstros.', 'Combate', (p) => [p.cnt.kills || 0, 100], { title: 'cacador' }],
+  ['kill1000', 'Exterminador(a)', 'Derrote 1.000 monstros.', 'Combate', (p) => [p.cnt.kills || 0, 1000], { title: 'exterminador' }],
+  ['kill10000', 'Imparável', 'Derrote 10.000 monstros.', 'Combate', (p) => [p.cnt.kills || 0, 10000], { title: 'imparavel' }],
+  ['gotinhas', 'Mar de gelatina', 'Derrote 50 Gotinhas.', 'Combate', (p) => [p.kills.gotinha || 0, 50], { items: [['docinhoGelatina', 3]] }],
+  ['elite1', 'Brilho dourado', 'Derrote um monstro elite.', 'Combate', (p) => [p.cnt.elites || 0, 1], { zeny: 2000 }],
+  ['elite50', 'Caça ao ouro', 'Derrote 50 monstros elite.', 'Combate', (p) => [p.cnt.elites || 0, 50], { zeny: 50000 }],
+  ['chefe1', 'Matador(a) de gigantes', 'Derrote um chefe.', 'Combate', (p) => [bossesKilled(p).length, 1], { items: [['oridecon', 3]] }],
+  ['chefe10', 'Carrasco de Chefes', 'Derrote 10 chefes diferentes.', 'Combate', (p) => [bossesKilled(p).length, 10], { title: 'carrasco' }],
+  ['chefeTodos', 'Lenda Viva', `Derrote todos os ${ALL_BOSSES.length} chefes.`, 'Combate', (p) => [bossesKilled(p).length, ALL_BOSSES.length], { title: 'lendaViva' }],
+  ['morte1', 'Faz parte', 'Desmaie pela primeira vez.', 'Combate', (p) => [p.cnt.deaths || 0, 1], { items: [['pocaoVermelha', 10]] }],
+  ['mapas10', 'Turista', 'Visite 10 mapas.', 'Exploração', (p) => [p.visited.length, 10], { items: [['asaRetorno', 5]] }],
+  ['mapas40', 'Andarilho(a)', 'Visite 40 mapas.', 'Exploração', (p) => [p.visited.length, 40], { title: 'andarilho' }],
+  ['mapasTodos', 'Desbravador(a)', 'Visite todos os mapas do continente.', 'Exploração', (p) => [MAP_ORDER.filter((m) => p.visited.includes(m)).length, MAP_ORDER.length], { title: 'desbravador' }],
+  ['masmorra1', 'Para as profundezas', 'Entre numa masmorra.', 'Exploração', (p) => [DUNGEONS.filter((d) => p.visited.some((v) => MAPS[v] && MAPS[v].dungeon === d[0])).length, 1], { items: [['asaVento', 5]] }],
+  ['masmorraTodas', 'Espeleólogo(a)', 'Entre em todas as masmorras.', 'Exploração', (p) => [DUNGEONS.filter((d) => p.visited.some((v) => MAPS[v] && MAPS[v].dungeon === d[0])).length, DUNGEONS.length], { zeny: 80000 }],
+  ['fenda10', 'Explorador(a) da Fenda', 'Chegue ao andar 10 da Fenda Infinita.', 'Exploração', (p) => [p.fendaMax, 10], { title: 'fendeiro' }],
+  ['fenda25', 'Abismo adentro', 'Chegue ao andar 25 da Fenda Infinita.', 'Exploração', (p) => [p.fendaMax, 25], { zeny: 300000 }],
+  ['fenda50', 'Senhor(a) da Fenda', 'Chegue ao andar 50 da Fenda Infinita.', 'Exploração', (p) => [p.fendaMax, 50], { title: 'senhorFenda' }],
+  ['refino7', 'Mão firme', 'Refine um equipamento até +7.', 'Ofícios', (p) => [p.cnt.maxRef || 0, 7], { title: 'ferreiro' }],
+  ['refino10', 'Obra-prima', 'Refine um equipamento até +10.', 'Ofícios', (p) => [p.cnt.maxRef || 0, 10], { title: 'mestreForja' }],
+  ['forja1', 'Faíscas', 'Forje um item.', 'Ofícios', (p) => [p.cnt.forges || 0, 1], { items: [['oridecon', 2]] }],
+  ['forja25', 'Bigorna incansável', 'Forje 25 itens.', 'Ofícios', (p) => [p.cnt.forges || 0, 25], { zeny: 40000 }],
+  ['pet1', 'Novo amigo', 'Domestique um mascote.', 'Coleção', (p) => [p.pets.length, 1], { zeny: 1000 }],
+  ['petTodos', 'Amigo(a) das Feras', `Domestique todos os ${Object.keys(PETS).length} mascotes.`, 'Coleção', (p) => [p.pets.filter((x) => PETS[x]).length, Object.keys(PETS).length], { title: 'amigoFeras' }],
+  ['ess1', 'Brilho raro', 'Encontre uma essência.', 'Coleção', (p) => [Object.keys(p.cards).length, 1], { zeny: 2000 }],
+  ['ess30', 'Colecionador(a)', 'Encontre 30 essências diferentes.', 'Coleção', (p) => [Object.keys(p.cards).length, 30], { title: 'colecionador' }],
+  ['rico', 'Bolsos cheios', 'Junte 100.000 zeny.', 'Coleção', (p) => [Math.min(p.zeny, 1e5), 1e5], { items: [['pergaminhoProtecao', 1]] }],
+  ['milionario', 'Magnata', 'Junte 1.000.000 de zeny.', 'Coleção', (p) => [Math.min(p.zeny, 1e6), 1e6], { title: 'magnata' }],
+  ['historia1', 'Era uma vez', 'Conclua o primeiro capítulo da história.', 'História', (p) => [p.story.ch, 1], { items: [['pocaoLaranja', 5]] }],
+  ['historia6', 'No meio do caminho', 'Conclua 6 capítulos da história.', 'História', (p) => [p.story.ch, 6], { zeny: 20000 }],
+  ['finalCoracao', 'Coração de Aurora', 'Termine a história pelo caminho do Coração.', 'História', (p) => [storyEnd(p) === 'luz' ? 1 : 0, 1], { title: 'coracao' }],
+  ['finalAmbicao', 'Coroa da Ambição', 'Termine a história pelo caminho da Ambição.', 'História', (p) => [storyEnd(p) === 'sombra' ? 1 : 0, 1], { title: 'ambicao' }],
+  ['finalNeutro', 'Voz do Equilíbrio', 'Termine a história pelo caminho neutro.', 'História', (p) => [storyEnd(p) === 'neutro' ? 1 : 0, 1], { title: 'equilibrio' }],
+];
+const Achievements = {
+  check() {
+    const p = G.p; if (!p || !G.running) return;
+    for (const [id, n, , , prog, rw] of ACH) {
+      if (p.ach[id]) continue;
+      const [cur, need] = prog(p); if (cur < need) continue;
+      p.ach[id] = Math.round(p.playTime);
+      if (rw.zeny) p.zeny += rw.zeny;
+      for (const [it, q] of rw.items || []) if (ITEMS[it]) addItem(p, it, q);
+      const rtxt = [rw.zeny ? `${fmt(rw.zeny)} z` : '', ...(rw.items || []).filter(([it]) => ITEMS[it]).map(([it, q]) => `${q}× ${ITEMS[it].n}`), rw.title ? `título "${TITLES[rw.title].n}"` : ''].filter(Boolean).join(', ');
+      UI.log(`🏆 Conquista: ${n}!${rtxt ? ' Recompensa: ' + rtxt + '.' : ''}`, 'rare');
+      UI.banner('🏆 ' + n, rw.title ? `Novo título: ${TITLES[rw.title].n} (escolha na janela H)` : 'Conquista desbloqueada');
+      Audio.fx('job'); UI.dirty = true;
+    }
+  },
+  titles(p) { const t = ACH.filter((a) => p.ach[a[0]] && a[5].title).map((a) => a[5].title); return [...new Set(t)]; },
+  setTitle(id) { const p = G.p; p.title = p.title === id ? null : id; G.recalc(); UI.dirty = true; G.save(); },
+};
+['kill', 'level', 'joblevel', 'map', 'pet', 'refine', 'forge', 'talent', 'die', 'story', 'legend', 'fenda', 'tutorial'].forEach((ev) => Ev.on(ev, () => Achievements.check()));
+Ev.on('tick', () => { Achievements._t = (Achievements._t || 0) + 1; if (Achievements._t % 300 === 0) Achievements.check(); });
+// janela de conquistas (tecla H)
+UI.r_achievements = function () {
+  const p = G.p, w = this.win('achievements', 'Conquistas e títulos', 560), b = w.querySelector('.wb');
+  const done = ACH.filter((a) => p.ach[a[0]]).length, tl = Achievements.titles(p);
+  const cats = [...new Set(ACH.map((a) => a[3]))];
+  b.innerHTML = `<div class="small"><b>${done}/${ACH.length}</b> conquistas. Escolha um <b>título</b> para exibir junto ao nome e ganhar o bônus dele.</div>
+    <div class="skh">Títulos (${tl.length}/${Object.keys(TITLES).length})</div>
+    <div class="titles">${tl.length ? tl.map((t) => `<button class="mini ${p.title === t ? 'on' : ''}" data-t="${t}" title="${TITLES[t].d}"><b>${TITLES[t].n}</b><small>${TITLES[t].d}</small></button>`).join('') : '<span class="m small">Desbloqueie conquistas para ganhar títulos.</span>'}</div>
+    <div class="scroll achlist">${cats.map((c) => `<div class="skh">${c}</div>` + ACH.filter((a) => a[3] === c).map(([id, n, d, , prog, rw]) => {
+      const [cur, need] = prog(p), ok = !!p.ach[id], pct = Math.min(100, Math.floor(cur / need * 100));
+      return `<div class="achrow ${ok ? 'ok' : ''}"><div class="ai">${ok ? '🏆' : '🔒'}</div><div class="an"><b>${n}</b> <span class="small m">${d}</span>${ok ? '' : `<div class="abar"><div style="width:${pct}%"></div><span>${fmt(Math.min(cur, need))}/${fmt(need)}</span></div>`}</div><div class="ar small">${rw.title ? '🎖 ' + TITLES[rw.title].n : rw.zeny ? fmt(rw.zeny) + ' z' : rw.items ? rw.items.map(([it, q]) => `${q}× ${ITEMS[it] ? ITEMS[it].n : it}`).join(', ') : ''}</div></div>`;
+    }).join('')).join('')}</div>`;
+  b.querySelectorAll('button[data-t]').forEach((x) => (x.onclick = () => { Achievements.setTitle(x.dataset.t); this.render('achievements'); }));
+};
+
+</script>
+<script>
+// ===== Tutorial guiado para personagens novos (seta no mundo + destaque nos botões) =====
+const TUT = [
+  { id: 'andar', t: () => TouchUI.on ? 'Ande um pouco: use o <b>joystick</b> (canto esquerdo) ou <b>toque no chão</b>.' : 'Ande um pouco: <b>clique no chão</b> ou use <b>WASD</b>.',
+    start: (p) => { p.tut.x0 = G.hero.pos.x; p.tut.z0 = G.hero.pos.z; }, tick: (p) => Math.hypot(G.hero.pos.x - p.tut.x0, G.hero.pos.z - p.tut.z0) > 5 },
+  { id: 'atributos', t: () => `Distribua seus <b>pontos de atributo</b>: abra o <b>Personagem</b> (👤${TouchUI.on ? '' : ' / C'}) e aperte <b>+</b> em FOR, AGI ou VIT.`,
+    hl: () => G.p.statPts > 0 ? (UI.open.status ? '#w-status .plus:not([disabled])' : '#menu [data-open=status]') : null, on: { stat: () => true }, skipIf: (p) => p.statPts === 0 },
+  { id: 'cronista', t: () => 'Fale com a <b>Cronista Aurélia</b>: ela conta a história de Aurora e dá recompensas pelas suas escolhas.',
+    target: () => npcPos('cronista'), on: { npc: (id) => id === 'cronista' }, skipIf: () => !G.map.def.town },
+  { id: 'portal', t: () => 'Saia da vila pelo <b>portal a leste</b> até o <b>Prado das Flores</b>.',
+    target: () => { const q = G.map.portals.find((x) => x.to === 'prado'); return q ? { x: q.x + 0.5, y: 0, z: q.z + 0.5 } : null; }, on: { map: (id) => id === 'prado' }, skipIf: (p) => p.baseLv > 4 },
+  { id: 'cacar', t: (p) => `Derrote <b>5 monstros</b> (${Math.min(5, (p.cnt.kills || 0) - p.tut.k)}/5): ${TouchUI.on ? '<b>toque num monstro</b> ou aperte <b>⚔️</b>' : '<b>clique num monstro</b> ou aperte <b>Espaço</b>'}.`,
+    start: (p) => { p.tut.k = p.cnt.kills || 0; }, target: () => { const m = G.nearestMob(30); return m ? { x: m.pos.x, y: m.h + 0.3, z: m.pos.z } : null; }, on: { kill: () => (G.p.cnt.kills || 0) - G.p.tut.k >= 5 } },
+  { id: 'pocao', t: () => `Use uma <b>Poção Vermelha</b> pela barra de atalhos (${TouchUI.on ? 'toque no espaço 8' : 'tecla <b>8</b>'}).`,
+    hl: () => { const i = G.p.hotbar.findIndex((h) => h && h.id === 'pocaoVermelha'); return i >= 0 ? `#hotbar .slot:nth-child(${i + 1})` : '#menu [data-open=inv]'; }, on: { use: (id) => /^pocao/.test(id) }, skipIf: (p) => !countItem(p, 'pocaoVermelha') },
+  { id: 'habilidade', t: (p) => p.skillPts > 0 ? `Você tem <b>pontos de habilidade</b>! Abra <b>Habilidades</b> (✨${TouchUI.on ? '' : ' / K'}) e aprenda uma.` : 'Continue caçando até subir de <b>nível de classe</b> e ganhar um ponto de habilidade.',
+    hl: () => G.p.skillPts > 0 ? (UI.open.skills ? '#w-skills .plus:not([disabled])' : '#menu [data-open=skills]') : null, on: { skill: () => true } },
+  { id: 'fim', t: () => `Muito bem! No <b>nível de classe 10</b>, fale com o <b>Mestre Orion</b> numa cidade para escolher sua classe. Veja a história em 📜${TouchUI.on ? '' : ' (J)'} e as conquistas em 🏆${TouchUI.on ? '' : ' (H)'}.`, final: true },
+];
+function npcPos(id) { const n = G.npcs.find((x) => x.id === id); return n ? { x: n.x, y: 2.3, z: n.z } : null; }
+const Tutorial = {
+  get p() { return G.p; },
+  active() { const p = G.p; return p && p.tut && !p.tut.done && G.running; },
+  cur() { return TUT[G.p.tut.step]; },
+  begin() {
+    const p = G.p; if (!p.tut || p.tut.done) return this.hide();
+    const s = this.cur(); if (!s) return this.finish();
+    if (s.skipIf && s.skipIf(p)) return this.next();
+    if (s.start && !p.tut.started) { s.start(p); p.tut.started = true; }
+    this.render();
+  },
+  next() { const p = G.p; p.tut.step++; p.tut.started = false; Audio.fx('click'); this.begin(); },
+  event(type, ...a) {
+    if (!this.active()) return; const s = this.cur(); if (!s || !s.on || !s.on[type]) { if (type === 'kill' || type === 'stat') this.render(); return; }
+    if (s.on[type](...a)) { UI.log('✔ ' + s.t(G.p).replace(/<[^>]+>/g, ''), 'sys'); this.next(); } else this.render();
+  },
+  finish(skipped) {
+    const p = G.p; p.tut.done = true; this.hide();
+    if (!skipped) { p.tut.n = 1; addItem(p, 'pocaoLaranja', 5); p.zeny += 300; UI.log('🎓 Tutorial concluído! Recompensa: 5 Poções Laranja e 300 zeny.', 'lvl'); UI.banner('Tutorial concluído!', 'Boa aventura em Aurora'); Audio.fx('levelup'); }
+    Ev.emit('tutorial'); UI.dirty = true; G.save();
+  },
+  render() {
+    const box = $('#tutor'), p = G.p; if (!this.active()) return this.hide();
+    const s = this.cur(); if (!s) return;
+    box.style.display = 'block';
+    box.innerHTML = `<div class="th">🎓 Tutorial ${Math.min(p.tut.step + 1, TUT.length)}/${TUT.length}<button class="mini" id="tut-skip">${s.final ? '' : 'Pular'}</button></div><div class="tt">${s.t(p)}</div>${s.final ? '<button id="tut-ok">Concluir ✔</button>' : ''}`;
+    $('#tut-skip').onclick = () => { if (s.final || confirm('Pular o tutorial?')) this.finish(!s.final); };
+    if (s.final) { $('#tut-skip').style.display = 'none'; $('#tut-ok').onclick = () => this.finish(); }
+  },
+  hide() { $('#tutor').style.display = 'none'; $('#tut-arrow').style.display = 'none'; this.hl(null); },
+  hl(sel) {
+    const el = sel ? document.querySelector(sel) : null;
+    if (this._hl && this._hl !== el) this._hl.classList.remove('tut-hl');
+    if (el) el.classList.add('tut-hl'); this._hl = el;
+  },
+  tick() {
+    if (!this.active()) return; const s = this.cur(); if (!s) return;
+    if (s.tick && s.tick(G.p)) { this.next(); return; }
+    this.hl(s.hl ? s.hl() : null);
+    const ar = $('#tut-arrow'), t = s.target ? s.target() : null;
+    if (!t) { ar.style.display = 'none'; return; }
+    const v = new THREE.Vector3(t.x, (G.map.heightAt ? G.map.heightAt(t.x, t.z) : 0) + (t.y || 0) + 0.8, t.z), sc = G.screenOf(v);
+    const W = window.innerWidth, H = window.innerHeight, m = 50;
+    let x = sc.x, y = sc.y, rot = 0, on = sc.z < 1 && x > m && x < W - m && y > m && y < H - m;
+    if (!on) {
+      let dx = x - W / 2, dy = y - H / 2; if (sc.z >= 1) { dx = -dx; dy = -dy; }
+      const k = Math.min((W / 2 - m) / Math.abs(dx || 1e-3), (H / 2 - m) / Math.abs(dy || 1e-3));
+      x = W / 2 + dx * k; y = H / 2 + dy * k; rot = Math.atan2(dy, dx) * 180 / Math.PI - 90;
+    }
+    ar.style.display = 'block'; ar.className = on ? 'bob' : '';
+    ar.style.transform = `translate(${Math.round(x - 22)}px, ${Math.round(y - (on ? 56 : 22))}px) rotate(${rot}deg)`;
+  },
+};
+['kill', 'stat', 'npc', 'map', 'use', 'skill', 'level', 'joblevel'].forEach((t) => Ev.on(t, (...a) => Tutorial.event(t, ...a)));
+Ev.on('map', () => setTimeout(() => Tutorial.active() && Tutorial.begin(), 100));
+Ev.on('tick', () => Tutorial.tick());
+
+</script>
+<script>
+// ===== Fenda Infinita: masmorra sem fim para o fim de jogo (a partir do nível 60) =====
+// Cada andar sobe o nível dos monstros; a cada 5 andares, um chefe. O recorde fica salvo e libera atalhos.
+const FENDA_MIN_LV = 60;
+const FENDA_BIOMES = ['cripta', 'cristal', 'magma', 'abismo', 'fungica', 'navio', 'temploJade', 'fortaleza', 'observatorio', 'templo', 'mina', 'piramide', 'toca'];
+const Endless = {
+  lvOf(floor) { return FENDA_MIN_LV + (floor - 1) * 2; },
+  pool(floor) {
+    const L = Math.min(this.lvOf(floor), 99), r = mulberry32(9100 + floor * 7);
+    const all = Object.keys(MONSTERS).filter((id) => { const m = MONSTERS[id]; return !m.boss && m.lv >= L - 12 && m.lv <= L; });
+    const out = []; while (out.length < 4 && all.length) out.push(all.splice(Math.floor(r() * all.length), 1)[0]);
+    return out;
+  },
+  def(floor, town) {
+    const b = FENDA_BIOMES[(floor - 1) % FENDA_BIOMES.length], id = 'fenda' + floor, L = this.lvOf(floor);
+    MAPS[id] = Object.assign({}, BIOMES[b], { id, n: `Fenda Infinita — Andar ${floor}`, dungeon: 'fenda', endless: true, floor, lv: `${L}${L > 99 ? ' (+)' : ''}`, size: 76, seed: 7000 + floor * 31, portals: [{ to: town, side: 'S' }], spawns: spawnCounts(this.pool(floor), 84), boss: null, biome: b, music: 'fenda' });
+    return id;
+  },
+  // monstros mais fortes conforme o andar (acima do nível original deles)
+  mobOpts(id) {
+    const f = G.fenda ? G.fenda.floor : 1, L = this.lvOf(f), d = MONSTERS[id], dl = Math.max(0, L - d.lv);
+    return { hpMul: (1 + 0.09 * dl) * (1 + f * 0.012) * (d.boss ? 0.8 : 1), atkMul: (1 + 0.05 * dl) * (1 + f * 0.006), hitAdd: Math.round(dl * 1.5), expMul: 1 + 0.08 * dl + f * 0.01, lv: Math.max(d.lv, Math.min(99, L)) };
+  },
+  talk() {
+    const p = G.p;
+    if (p.baseLv < FENDA_MIN_LV) return UI.dialog('Guardiã da Fenda', `Sinto a Fenda pulsar sob a cidade... mas ela devoraria você agora. Volte quando chegar ao <b>nível ${FENDA_MIN_LV}</b> (você está no ${p.baseLv}).`, [{ t: 'Entendi' }]);
+    const cp = p.fendaMax >= 5 ? Math.floor(p.fendaMax / 5) * 5 + 1 : 1;
+    const btn = [{ t: 'Entrar no andar 1', f: () => this.enter(1) }];
+    if (cp > 1) btn.unshift({ t: `Continuar do andar ${cp}`, f: () => this.enter(cp) });
+    btn.push({ t: 'Depois' });
+    UI.dialog('Guardiã da Fenda', `A <b>Fenda Infinita</b> não tem fundo. Cada andar é mais perigoso que o anterior, e a cada <b>5 andares</b> um chefe guarda a passagem. Derrote os monstros do andar para descer.<br><br>Recompensas: zeny, EXP e chance de <b>equipamentos únicos</b> (garantidos nos andares de chefe). Depois do nível 99, a EXP vira <b>Nível Lenda</b>.<br><br>Seu recorde: <b>andar ${p.fendaMax || 0}</b>. Você pode recomeçar de 5 em 5 andares já vencidos.`, btn);
+  },
+  enter(floor) {
+    const town = G.map.def.endless ? (G.fenda && G.fenda.town) || G.p.save : G.map.id;
+    G.fenda = { floor, kills: 0, need: 0, town, boss: null, cleared: false };
+    const id = this.def(floor, town);
+    Audio.fx('portal'); G.fx.pillar(G.hero.pos, '#b07cff', 4, 0.6);
+    G.loadMap(id);
+    const total = MAPS[id].spawns.reduce((a, s) => a + s[1], 0);
+    G.fenda.need = Math.max(12, Math.round(total * 0.6));
+    UI.log(`🌀 Fenda Infinita — andar ${floor}: derrote ${G.fenda.need} monstros${floor % 5 === 0 ? ' e o chefe que aparecerá' : ''}.`, 'boss');
+    Ev.emit('fenda', floor);
+  },
+  onKill(mob) {
+    const F = G.fenda; if (!F || !G.map.def.endless) return;
+    if (F.boss && mob === F.boss) { this.clear(); return; }
+    F.kills++;
+    if (F.kills >= F.need && !F.cleared && !F.boss) {
+      if (F.floor % 5 === 0) this.spawnBoss(); else this.clear();
+    }
+    UI.dirty = true;
+  },
+  spawnBoss() {
+    const F = G.fenda, L = Math.min(99, this.lvOf(F.floor)), r = mulberry32(F.floor * 13);
+    const list = ALL_BOSSES.filter((id) => MONSTERS[id].lv <= L + 5).sort((a, b) => MONSTERS[b].lv - MONSTERS[a].lv).slice(0, 8);
+    const id = list[Math.floor(r() * list.length)] || 'devorador';
+    const s = G.map.randomSpawn(G.hero.pos, 12);
+    F.boss = G.spawnMob(id, s.x, s.z, false);
+    UI.banner('⚠ ' + MONSTERS[id].n, `Guardião do andar ${F.floor}`); UI.log(`⚠ ${MONSTERS[id].n} guarda a passagem do andar ${F.floor}!`, 'boss'); Audio.fx('boss');
+  },
+  clear() {
+    const F = G.fenda, p = G.p; if (F.cleared) return; F.cleared = true;
+    const first = F.floor > p.fendaMax; p.fendaMax = Math.max(p.fendaMax, F.floor);
+    const z = Math.round(350 * F.floor * (1 + F.floor * 0.04)) * (F.floor % 5 === 0 ? 3 : 1);
+    p.zeny += z;
+    G.gainExp(Math.round(expNeed(Math.min(98, p.baseLv)) * (F.floor % 5 === 0 ? 0.25 : 0.08)), Math.round(jobNeed(Math.min(p.jobLv, 60), CLASSES[p.cls].tier) * 0.1));
+    let loot = '';
+    if (F.floor % 5 === 0 || Math.random() < 0.18) {
+      const L = Math.min(99, this.lvOf(F.floor)) + 6;
+      const uq = Object.keys(ITEMS).filter((id) => ITEMS[id].unique && (ITEMS[id].lv || 1) <= L);
+      if (uq.length) { const id = uq[Math.floor(Math.random() * uq.length)]; addItem(p, id, 1); loot = ` e <b>${ITEMS[id].n}</b>`; UI.log(`🎁 Baú da Fenda: ${ITEMS[id].n}!`, 'rare'); }
+    }
+    Audio.fx('levelup'); G.fx.levelUp(G.hero.pos, '#b07cff');
+    Ev.emit('fenda', F.floor);
+    G.save();
+    UI.dialog(`Andar ${F.floor} concluído!`, `Você ganhou <b>${fmt(z)} zeny</b>${loot}.${first ? `<br>🏅 Novo recorde: <b>andar ${F.floor}</b>!` : ''}<br><br>Descer mais fundo?`, [
+      { t: `Descer ao andar ${F.floor + 1}`, f: () => this.enter(F.floor + 1) },
+      { t: 'Voltar à cidade', f: () => { G.fenda = null; G.loadMap(F.town || p.save); } },
+      { t: 'Ficar aqui' },
+    ]);
+  },
+  tracker() { const F = G.fenda; if (!F || !G.map || !G.map.def.endless) return ''; return `<div class="fendatr">🌀 Andar ${F.floor}: ${F.cleared ? '<b>concluído</b>' : F.boss ? '<b>derrote o chefe!</b>' : `<b>${Math.min(F.kills, F.need)}/${F.need}</b>`}</div>`; },
+};
+Ev.on('kill', (mob) => Endless.onKill(mob));
+Ev.on('map', (id, d) => { if (!d.endless) G.fenda = null; });
+
+</script>
+<script>
+// ===== Controle (Xbox / PlayStation / genérico) + música de chefe =====
+// Analógico esquerdo anda, direito gira a câmera. A ataca/conversa, B cancela/fecha, X/Y/LB/RB/LT/RT = atalhos 1–6,
+// direcional ↑ ← → = atalhos 7–9 e ↓ senta, Start = personagem, Select = mapa, L3 = sentar, R3 = recentralizar câmera.
+const PAD_MAP = { 2: 0, 3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 12: 6, 14: 7, 15: 8 };
+const Pad = {
+  active: false, x: 0, y: 0, prev: [], lastUse: 0,
+  init() {
+    window.addEventListener('gamepadconnected', (e) => { this.active = true; UI.log(`🎮 Controle conectado: ${e.gamepad.id.split('(')[0].trim() || 'controle'}. A = atacar/conversar, B = cancelar, X/Y/LB/RB/LT/RT = atalhos.`, 'sys'); });
+    window.addEventListener('gamepaddisconnected', () => { this.active = false; this.x = this.y = 0; UI.log('🎮 Controle desconectado.', 'sys'); });
+  },
+  poll(dt) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
+    for (const g of pads) if (g && g.connected) { gp = g; break; }
+    if (!gp) { this.x = this.y = 0; return; }
+    if (!this.active) this.active = true;
+    const dz = (v) => Math.abs(v) < 0.2 ? 0 : v;
+    this.x = dz(gp.axes[0] || 0); this.y = dz(gp.axes[1] || 0);
+    const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
+    if (rx || ry) { G.yaw -= rx * dt * 2.4; G.pitch = clamp(G.pitch + ry * dt * 1.2, 0.55, 1.25); }
+    const b = gp.buttons.map((x) => x.pressed || x.value > 0.5), pr = (i) => b[i] && !this.prev[i];
+    const dlg = $('#dialog').style.display === 'block';
+    if (pr(0)) { // A
+      if (dlg) { const bt = $('#dialog .btnrow button'); if (bt) bt.click(); }
+      else if (G.targeting) { const m = G.nearestMob(14); if (m) { const t = G.targeting; G.targeting = null; G.aim.visible = false; G.trySkill(t.id, m, m.pos.clone()); } }
+      else this.interact();
+    }
+    if (pr(1)) { if (dlg) UI.closeDialog(); else if (G.targeting) { G.targeting = null; G.aim.visible = false; } else if (G.casting) G.cancelCast(); else UI.closeAll(); }
+    if (!dlg && !G.p.dead) for (const k in PAD_MAP) if (pr(+k)) G.useHotbar(PAD_MAP[k]);
+    if (pr(13) || pr(10)) G.toggleSit();
+    if (pr(11)) { G.yaw = 0.55; G.pitch = 0.92; G.dist = 20; }
+    if (pr(9)) UI.toggle('status');
+    if (pr(8)) UI.toggle('worldmap');
+    this.prev = b;
+  },
+  interact() {
+    const h = G.hero.pos;
+    const n = G.npcs.filter((n) => Math.hypot(n.x - h.x, n.z - h.z) < 4).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0];
+    if (n) { G.walkTo(n.x, n.z); G.action = { type: 'npc', npc: n }; return; }
+    if (!G.attackNearest()) { const d = G.drops.find((d) => Math.hypot(d.pos.x - h.x, d.pos.z - h.z) < 6); if (d) { G.action = { type: 'pick', drop: d }; G.walkTo(d.pos.x, d.pos.z); } }
+  },
+};
+// música de chefe: toca quando um chefe vivo está por perto
+const BossMusic = {
+  t: 0,
+  tick(dt) {
+    this.t -= dt; if (this.t > 0 || !G.map) return; this.t = 0.5;
+    const h = G.hero.pos, near = G.mobs.some((m) => !m.dead && m.def.boss && !m.pet && Math.hypot(m.pos.x - h.x, m.pos.z - h.z) < 22);
+    if (near && Audio.theme !== 'chefe') Audio.play('chefe');
+    else if (!near && Audio.theme === 'chefe') Audio.play(G.map.def.music);
+  },
+};
+Ev.on('tick', (dt) => BossMusic.tick(dt));
+window.addEventListener('load', () => Pad.init());
 
 </script>
 

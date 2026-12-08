@@ -24,7 +24,9 @@ O jogo tem controles de toque e pode ser **instalado** como aplicativo (PWA), qu
    - **iPhone/iPad (Safari):** *Compartilhar* → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no aparelho (cada aparelho tem o seu save).
+Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no aparelho; para continuar em outro, use **Opções → Exportar save** e, no outro aparelho, **Importar save** (arquivo ou código).
+
+Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeites e partículas, visão mais curta, sem sombras e limite de 30 FPS).
 
 **Controles de toque:** joystick no canto esquerdo para andar (ou toque no chão), toque num monstro para atacar, botão ⚔️ ataca o mais próximo, 🪑 senta, ⟲ ⟳ giram a câmera, pinça com dois dedos dá zoom e girar dois dedos gira a câmera. Toque numa habilidade ou item para usar ou pôr na barra; segure um atalho para esvaziá-lo. Em **Opções** dá para ligar/desligar os controles de toque e escolher a qualidade gráfica (Alta, Média ou Baixa para celulares mais fracos).
 
@@ -43,8 +45,13 @@ Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no a
 | 🎭 **Criação** | 8 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
 | 🧪 **Status** | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio. 10 elementos, 10 raças e 3 tamanhos. |
 | 🐾 **Mascotes** | 16 mascotes domesticáveis com bônus. |
+| 🎓 **Tutorial** | Passo a passo guiado para personagens novos, com seta no mundo e destaque nos botões (pode pular). |
+| 🏆 **Conquistas e títulos** | 45 conquistas com recompensas e 21 títulos; o título escolhido aparece junto ao nome e dá um bônus. |
+| 🌀 **Fim de jogo** | **Fenda Infinita** (a partir do nível 60): andares sem fim, cada vez mais fortes, com chefe a cada 5 andares, recorde salvo e baús com equipamentos únicos. Depois do 99, a EXP vira **Nível Lenda** (+0,4% de ATQ, ATQ mágico e HP por nível). |
+| 💾 **Save portátil** | Exporte o progresso (arquivo ou código) e importe em outro aparelho. |
+| 🎮 **Controle** | Funciona com controle de Xbox, PlayStation ou genérico, no PC e no celular. |
 | 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém, quadro de caçadas e a Cronista (história). |
-| 🎵 **Som** | Trilha procedural por bioma e efeitos sintetizados com WebAudio. |
+| 🎵 **Som** | Trilha procedural por região (incluindo temas para Sakura, Jade, mar, Bosque Lunar, Abismo, Terra dos Gigantes e a Fenda) e **música de chefe**, mais efeitos sintetizados com WebAudio. |
 
 | | |
 |---|---|
@@ -53,6 +60,8 @@ Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no a
 | ![Mapa-múndi](docs/img/mapa-mundi.jpg) | ![Combate](docs/img/combate.jpg) |
 | ![Criação com origem e dificuldade](docs/img/criacao.jpg) | ![Floresta das Cerejeiras](docs/img/sakura.jpg) |
 | ![História com escolhas](docs/img/historia.jpg) | ![Recife Abissal e o Kraken](docs/img/abissal.jpg) |
+| ![Tutorial guiado](docs/img/tutorial.jpg) | ![Conquistas e títulos](docs/img/conquistas.jpg) |
+| ![Fenda Infinita](docs/img/fenda.jpg) | ![No celular](docs/img/celular.jpg) |
 
 ## Controles
 
@@ -63,7 +72,8 @@ Depois de instalado, o jogo abre mesmo sem internet. O progresso fica salvo no a
 | Câmera | Botão direito + arrastar ou **Q/E** · roda do mouse para zoom |
 | Habilidades e itens | **1–9** (arraste para a barra) |
 | Sentar | **X** |
-| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **O** opções |
+| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **H** conquistas · **O** opções |
+| Controle | Analógico esquerdo anda, direito gira a câmera · **A** ataca/conversa · **B** cancela/fecha · **X/Y/LB/RB/LT/RT** atalhos 1–6 · direcional ↑←→ atalhos 7–9, ↓ senta · **Start** personagem · **Select** mapa |
 
 ## Documentação
 

@@ -49,6 +49,8 @@ const STATUS = {
 // chance de o ataque de um monstro aplicar status, por elemento
 const ELEM_STATUS = { veneno: ['veneno', 15], fogo: ['queimadura', 8], agua: ['congelado', 4], sombrio: ['cego', 7], fantasma: ['silencio', 6], morto: ['veneno', 6] };
 const BASE_MAX = 99;
+// EXP por Nível Lenda (depois do 99)
+const legendNeed = (l) => Math.round(400000 * (1 + l * 0.06));
 const expNeed = (lv) => Math.round(14 * Math.pow(lv, 2.15) + 30);
 const jobNeed = (lv, tier) => Math.round((tier === 0 ? 10 : tier === 1 ? 18 : 26) * Math.pow(lv, 2.05) + 20);
 const statCost = (v) => Math.floor((v - 1) / 10) + 2;
