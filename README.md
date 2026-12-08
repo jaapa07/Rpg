@@ -1,6 +1,6 @@
 # Ecos de Aurora — RPG 2.5D offline
 
-RPG de ação em 2.5D (sprites chibi sobre cenário 3D low-poly) feito com **three.js**, **100% offline** e com conteúdo original. É inspirado no gênero dos MMORPGs isométricos clássicos: você evolui o personagem, troca de classe, coleta equipamentos e cartas e caça monstros num continente enorme.
+RPG de ação em 3D (personagens, monstros e cenário modelados e animados no **Blender**, com visual cartoon; sprites 2D clássicos opcionais) feito com **three.js**, **100% offline** e com conteúdo original. É inspirado no gênero dos MMORPGs isométricos clássicos: você evolui o personagem, troca de classe, coleta equipamentos e cartas e caça monstros num continente enorme.
 
 ![Título](docs/img/titulo.jpg)
 
@@ -62,6 +62,8 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | ![História com escolhas](docs/img/historia.jpg) | ![Recife Abissal e o Kraken](docs/img/abissal.jpg) |
 | ![Tutorial guiado](docs/img/tutorial.jpg) | ![Conquistas e títulos](docs/img/conquistas.jpg) |
 | ![Fenda Infinita](docs/img/fenda.jpg) | ![No celular](docs/img/celular.jpg) |
+| ![Heróis 3D modelados no Blender](docs/img/herois-3d.jpg) | ![Monstros 3D animados](docs/img/monstros-3d.jpg) |
+| ![Cenário 3D (árvores, pedras, casas)](docs/img/cenario-3d.jpg) | |
 
 ## Controles
 
@@ -88,7 +90,29 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 
 O código fica em `src/` (os arquivos são carregados na ordem numérica). Para editar, abra `dev.html` e recarregue a página.
 
+### Modelos 3D (Blender)
+
+Personagens, monstros e cenário são modelados, articulados (esqueleto) e animados por scripts do **Blender** em `tools/blender/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `hero.py` | herói: corpo, rostos, 8 cabelos, 34 chapéus, 11 armas, escudo, capa; animações parado, andar, atacar, atirar, conjurar, dano, morte, sentar |
+| `monsters.py` | 53 monstros em 8 tipos de corpo (gelatina, bípede, quadrúpede, voador, flutuante, muitas pernas, planta, corrente), cada um com parado, mover e atacar |
+| `props.py` | 17 objetos de cenário: árvores, pinheiros, palmeiras, cactos, cogumelos, corais, pedras, cristais, pilares, tochas, postes, casas, fonte |
+| `eam.py` / `common.py` | geometria, esqueleto, exportador compacto (posições int16, ossos, quadros a 15 fps) |
+
+```bash
+pip install bpy                  # Blender como módulo Python (sem interface)
+python tools/blender/build.py    # gera src/22-modeldata.js (todos os modelos)
+python tools/blender/build.py mob_cat prop_house   # refaz só alguns
+python tools/blender/build.py --blend              # também salva .blend em tools/blender/out/
+./build.sh
+```
+
+No jogo, os modelos usam sombreamento cartoon (toon) com contorno preto e cores por parte (cabelo, roupa, chapéu e arma mudam com o equipamento). Em **Opções → Visual** dá para voltar ao **2D clássico** (sprites). Na qualidade *Baixa*, contornos e sombras são desligados; na *Média*, só o cenário fica sem contorno.
+
 ## Licenças
 
 - Código e conteúdo do jogo: originais deste repositório.
+- [Blender](https://www.blender.org/) (bpy), usado só para gerar os modelos: licença GPL; os modelos gerados são conteúdo original do projeto.
 - [three.js](https://threejs.org/) r149, em `vendor/three.min.js`: licença MIT.

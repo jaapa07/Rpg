@@ -44,13 +44,22 @@ const G = {
   start(p) {
     this.p = migratePlayer(p); this.buffs = []; this.cooldowns = {}; this.pstatus = {};
     if (this.hero) this.hero.dispose();
-    this.hero = new HeroEntity(this.scene, this.heroLook());
+    this.hero = makeHero(this.scene, this.heroLook());
     this.recalc();
     Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx);
     this.loadMap(p.map, { x: p.x, z: p.z });
     this.running = true;
     UI.onStart();
     if (p.statPts > 0 && p.baseLv === 1 && p.exp === 0) UI.log('Dica: você tem pontos de atributo para distribuir. Abra a janela de Status (tecla C).', 'tip');
+  },
+  // alterna entre modelos 3D (Blender) e sprites 2D clássicos
+  setVisual(on) {
+    VIS3D = !!on; try { localStorage.setItem('ecosAurora.vis', on ? '3d' : '2d'); } catch (e) { }
+    if (!this.running || !this.map) return;
+    const at = { x: this.hero.pos.x, z: this.hero.pos.z };
+    this.hero.dispose(); this.hero = makeHero(this.scene, this.heroLook());
+    this.loadMap(this.map.id, at);
+    UI.log(on ? 'Visual 3D: modelos e cenário feitos no Blender.' : 'Visual 2D clássico (sprites).', 'sys');
   },
   heroLook() {
     const p = this.p, w = p.equip.weapon ? ITEMS[p.equip.weapon.id] : null, h = p.equip.head ? ITEMS[p.equip.head.id] : null;
@@ -100,7 +109,7 @@ const G = {
     this.save();
   },
   after(sec, fn) { this.timers.push({ t: this.now + sec, fn }); },
-  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const o = this.map && this.map.def.endless ? Endless.mobOpts(id) : {}; const m = new MobEntity(this.scene, id, x, z, Object.assign(o, { elite })); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
+  spawnMob(id, x, z, canElite) { const elite = canElite && !MONSTERS[id].boss && Math.random() < 0.03; const o = this.map && this.map.def.endless ? Endless.mobOpts(id) : {}; const m = makeMob(this.scene, id, x, z, Object.assign(o, { elite })); this.mobs.push(m); m.update(0, this.map, this.now); return m; },
   spawnNpcs() {
     const cx = this.map.W / 2, cz = this.map.H / 2;
     const list = [
@@ -115,7 +124,7 @@ const G = {
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
     for (const n of list) {
-      const ent = new HeroEntity(this.scene, n.look, true); ent.pos.set(n.x, 0, n.z);
+      const ent = makeHero(this.scene, n.look, true); ent.pos.set(n.x, 0, n.z);
       this.map.block[this.map.ti(Math.floor(n.x), Math.floor(n.z))] = 1;
       this.npcs.push({ ...n, ent });
     }
@@ -317,7 +326,7 @@ const G = {
     if (a.target && a.target.dead && sk.type !== 'aoeTarget') { this.endCast(); return; }
     if (sk.zeny) { const z = sk.zeny(lv); if (p.zeny < z) { this.endCast(); return; } p.zeny -= z; }
     p.sp -= sk.sp(lv); this.cooldowns[a.id] = this.now + (sk.cd || 0.3);
-    this.hero.atkT = 0.3;
+    this.hero.act(sk.magic || sk.type === 'buff' || sk.type === 'heal' ? 'cast' : D.wtype === 'arco' ? 'shoot' : 'attack');
     const wasHidden = this.hidden(); if (sk.type !== 'buff') this.unhide();
     const from = new THREE.Vector3(hp.x, hp.y + 1.1, hp.z);
     const elem = sk.elem, col = elem ? ELEM[elem].c : '#ffffff';
@@ -503,7 +512,7 @@ const G = {
   applyPlayerDamage(dmg) {
     const p = this.p; if (p.dead) return;
     const top = this.hero.pos.clone(); top.y += 2;
-    p.hp -= dmg; this.hero.flash = 0.15; UI.float(top, fmt(dmg), 'hurt'); Audio.fx('hurt');
+    p.hp -= dmg; this.hero.flash = 0.15; if (!this.hero.moving) this.hero.hurt(); UI.float(top, fmt(dmg), 'hurt'); Audio.fx('hurt');
     if (this.hero.sitting) this.hero.sitting = false;
     this.lastHurt = this.now;
     if (p.hp <= 0) this.die();
@@ -578,7 +587,7 @@ const G = {
   setPet(id) {
     const p = this.p; if (this.petEnt) { this.petEnt.dispose(); this.petEnt = null; }
     p.pet = id && PETS[id] ? id : null;
-    if (p.pet && this.map) { const h = this.hero.pos; this.petEnt = new MobEntity(this.scene, p.pet, h.x + 1, h.z + 1, { pet: true }); this.petEnt.update(0, this.map, this.now); }
+    if (p.pet && this.map) { const h = this.hero.pos; this.petEnt = makeMob(this.scene, p.pet, h.x + 1, h.z + 1, { pet: true }); this.petEnt.update(0, this.map, this.now); }
     this.recalc();
   },
   canEquip(e) {
@@ -782,7 +791,7 @@ const G = {
     // mascote
     if (this.petEnt) { const pe = this.petEnt, dx = h.pos.x - pe.pos.x, dz = h.pos.z - pe.pos.z, dd = Math.hypot(dx, dz); pe.moving = false; if (dd > 14) { pe.pos.x = h.pos.x - 1; pe.pos.z = h.pos.z - 1; } else if (dd > 2.2) { const st = Math.min(dd - 2, D.moveSpd * 1.05 * dt); pe.pos.x += dx / dd * st; pe.pos.z += dz / dd * st; pe.left = dx > 0; pe.moving = true; } pe.update(dt, map, this.now); }
     // NPCs
-    for (const n of this.npcs) { const dx = h.pos.x - n.x, dz = h.pos.z - n.z; if (Math.hypot(dx, dz) < 6) n.ent.face(dx, dz, this.yaw); else n.ent.view = 'front'; n.ent.update(dt, map); }
+    for (const n of this.npcs) { const dx = h.pos.x - n.x, dz = h.pos.z - n.z; if (Math.hypot(dx, dz) < 6) n.ent.face(dx, dz, this.yaw); else if (n.ent.is3d) n.ent.tyaw = this.yaw; else n.ent.view = 'front'; n.ent.update(dt, map); }
     // efeitos
     this.fx.update(dt);
     map.update(this.now, dt, h.pos);
@@ -799,7 +808,7 @@ const G = {
   },
   basicAttack(t) {
     const h = this.hero, D = this.D;
-    h.atkT = 0.25; this.unhide();
+    h.act(D.wtype === 'arco' ? 'shoot' : 'attack'); this.unhide();
     if (D.wtype === 'arco') {
       Audio.fx('arrow');
       this.fx.projectile(new THREE.Vector3(h.pos.x, h.pos.y + 1.1, h.pos.z), t, D.welem !== 'neutro' ? ELEM[D.welem].c : '#ffffff', 'arrow', 22, () => { if (!t.dead) { const r = physDamage(D, t, 1); this.hitMob(t, r, null, 0); if (!r.miss) Audio.fx(r.crit ? 'crit' : 'hit'); } });
@@ -847,7 +856,7 @@ const G = {
         if (p.dead || dist > 18 || (hidden && !d.boss)) { m.state = 'idle'; m.home = { x: m.pos.x, z: m.pos.z }; m.path = null; continue; }
         const reach = d.range + 0.3;
         if (dist <= reach) {
-          m.left = dx > 0; m.atkCd -= dt;
+          m.left = dx > 0; m.dir = Math.atan2(dx, dz); m.atkCd -= dt;
           if (m.atkCd <= 0) {
             m.atkCd = d.aspd * (m.enraged ? 0.7 : 1); m.atkAnim = 0.2;
             if (d.caster && dist > 2) {
@@ -879,7 +888,7 @@ const G = {
     const step = Math.min(dd, spd * dt); const nx = m.pos.x + dx / dd * step, nz = m.pos.z + dz / dd * step;
     if (!this.map.blocked(nx, nz) || m.def.fly) { m.pos.x = nx; m.pos.z = nz; }
     else if (!this.map.blocked(nx, m.pos.z)) m.pos.x = nx; else if (!this.map.blocked(m.pos.x, nz)) m.pos.z = nz;
-    m.left = dx > 0; m.moving = true;
+    m.left = dx > 0; m.moving = true; m.dir = Math.atan2(dx, dz);
   },
   chaseMove(m, spd, dt) {
     const h = this.hero.pos, map = this.map;

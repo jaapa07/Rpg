@@ -1,0 +1,44 @@
+# Gera src/22-modeldata.js com todos os modelos 3D (herói, monstros, cenário)
+# Uso: pip install bpy && python tools/blender/build.py [--blend saida.blend]
+import sys, os, json, time, gzip, base64
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, eam
+from hero import build_hero
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+
+def main():
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
+    builders = [('hero', build_hero)]
+    try:
+        from monsters import all_monsters
+        builders += all_monsters()
+    except ImportError:
+        pass
+    try:
+        from props import all_props
+        builders += all_props()
+    except ImportError:
+        pass
+    out = {}
+    for name, fn in builders:
+        if only and name not in only: continue
+        t = time.time()
+        eam.clear_scene()
+        m = fn()
+        m.build_blender()
+        out[name] = m.export()
+        nv = sum(p['n'] for p in out[name]['parts'].values())
+        print(f'{name:14s} {nv:6d} vértices  {len(m.anims)} animações  {time.time() - t:.1f}s', flush=True)
+        if '--blend' in sys.argv:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'tools', 'blender', 'out', name + '.blend'))
+    path = os.path.join(ROOT, 'src', '22-modeldata.js')
+    if only and os.path.exists(path):
+        old = json.loads(gzip.decompress(base64.b64decode(open(path, encoding='utf-8').read().split("'")[1])))
+        old.update(out); out = old
+    raw = json.dumps(out, separators=(',', ':')).encode('utf-8')
+    gz = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode('ascii')
+    js = '// Gerado por tools/blender/build.py (Blender + bpy) — não editar à mão. JSON compactado (gzip + base64).\nconst MODEL_GZ = \'' + gz + '\';\n'
+    open(path, 'w', encoding='utf-8').write(js)
+    print('src/22-modeldata.js', len(js) // 1024, 'KB')
+
+main()

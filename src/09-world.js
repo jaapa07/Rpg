@@ -68,6 +68,7 @@ class Batcher {
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.castShadow = shadows; im.receiveShadow = true;
       group.add(im);
+      if (mat.userData.ol && !GFX_LOW && TouchUI.quality === 'alta') { const o = new THREE.InstancedMesh(geo, mat.userData.ol, list.length); list.forEach((it, i) => o.setMatrixAt(i, it.m)); group.add(o); }
     }
   }
 }
@@ -316,6 +317,7 @@ class GameMap {
     const trunk = lam('#8a5a32'), trunkD = lam('#5a3a22');
     for (const o of this.decor) {
       const y = this.heightAt(o.x, o.z), s = o.s || 1, ry = rr() * TAU;
+      if (VIS3D && PROP3D[o.k] && PROP3D[o.k](B, o, y, s, ry, d, this)) continue;
       switch (o.k) {
         case 'round': {
           const lp = d.leaf || ['#5ab84a', '#6cc85a', '#4aa84a', '#7ad06a'], leaf = lp[Math.floor(o.c * lp.length)];

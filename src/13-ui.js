@@ -322,12 +322,14 @@ const UI = {
     b.innerHTML = ck('music', 'Música') + ck('sfx', 'Efeitos sonoros') + ck('autoLoot', 'Coletar itens automaticamente') + ck('showNames', 'Mostrar nomes dos monstros') +
       `<label class="ck"><input type="checkbox" id="o-touch" ${TouchUI.on ? 'checked' : ''}> Controles de toque (joystick)</label>
       <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
+      <div class="crow2">Visual: <button class="mini ${VIS3D ? 'on' : ''}" data-vis="3d">3D (Blender)</button> <button class="mini ${VIS3D ? '' : 'on'}" data-vis="2d">2D clássico</button></div>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
       `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">📥 Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
     b.querySelectorAll('input[data-k]').forEach((i) => (i.onchange = () => { p.opts[i.dataset.k] = i.checked; Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx); }));
     $('#o-fps').onchange = (e) => TouchUI.setFps30(e.target.checked);
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
+    b.querySelectorAll('button[data-vis]').forEach((x) => (x.onclick = () => { G.setVisual(x.dataset.vis === '3d'); this.render('options'); }));
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { G.save(); this.log('Jogo salvo.', 'sys'); };
     $('#o-exp').onclick = () => SaveIO.exportDialog();
