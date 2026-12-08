@@ -41,7 +41,7 @@ const MATERIALS = [
   { k: 'celestial', n: 'Celestial', lv: 90, c: '#ffe27a' },
 ];
 const ELEM_ADJ = { fogo: 'Flamejante', agua: 'Glacial', terra: 'Telúric*', vento: 'Tempestuos*', sagrado: 'Sagrad*', sombrio: 'Sombri*', veneno: 'Peçonhent*', fantasma: 'Espectral', morto: 'Macabr*' };
-const FEM = ['Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
+const FEM = ['Soqueira', 'Harpa', 'Lira', 'Flauta', 'Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
 // concorda adjetivo com o substantivo: 'Rúnic*' → Rúnico/Rúnica/Rúnicos/Rúnicas
 function agree(word, noun) {
   const first = noun.split(' ')[0], f = FEM.includes(first), pl = /s$/.test(first);
@@ -58,6 +58,7 @@ const tierOf = (lv) => { let t = 0; for (let i = 0; i < MATERIALS.length; i++) i
 const WTYPE_GEN = {
   adaga: { mul: 0.75, n: 'Adaga', crit: 3 }, espada: { mul: 1, n: 'Espada' }, lanca: { mul: 1.1, n: 'Lança' }, machado: { mul: 1.22, n: 'Machado' },
   maca: { mul: 1, n: 'Maça' }, cajado: { mul: 0.45, n: 'Cajado', matk: 0.95 }, arco: { mul: 0.95, n: 'Arco' }, katar: { mul: 1.05, n: 'Katar', crit: 6 },
+  soqueira: { mul: 0.86, n: 'Soqueira', crit: 2 }, instrumento: { mul: 0.62, n: 'Alaúde', matk: 0.6 }, livro: { mul: 0.3, n: 'Grimório', matk: 1.05 },
 };
 const ELEM_ROT = ['fogo', 'agua', 'vento', 'terra', 'sagrado', 'sombrio', 'veneno'];
 const wPrice = (t) => Math.round(60 * Math.pow(t + 1, 2.7));
@@ -101,6 +102,18 @@ UQ('arcoSerafim', 'Arco do Serafim', 'arco', 310, 95, 1, { elem: 'sagrado', bonu
 UQ('katarEscorpiao', 'Katar do Imperador', 'katar', 190, 54, 1, { elem: 'veneno', bonus: { crit: 12, agi: 3 }, c: '#d8342a' });
 UQ('katarSombras', 'Katar das Sombras', 'katar', 290, 86, 2, { elem: 'sombrio', bonus: { crit: 15, agi: 6 }, c: '#4a2a6a' });
 UQ('lancaLeviata', 'Lança do Leviatã', 'lanca', 250, 64, 1, { elem: 'agua', bonus: { for: 4, des: 4 }, c: '#3a8ad8' });
+UQ('soqueiraDragao', 'Garras do Dragão de Jade', 'soqueira', 260, 78, 1, { elem: 'vento', bonus: { agi: 5, for: 3, aspdPct: 5 }, c: '#5ad8a0' });
+UQ('soqueiraUrso', 'Punhos do Rei Urso', 'soqueira', 90, 26, 1, { bonus: { for: 3, vit: 2 }, c: '#8a5a3a' });
+UQ('harpaSereia', 'Harpa da Sereia', 'instrumento', 140, 56, 2, { matk: 110, elem: 'agua', bonus: { int: 3, des: 3 }, c: '#7fe0ff' });
+UQ('alaudeKitsune', 'Alaúde da Kitsune', 'instrumento', 120, 54, 1, { matk: 90, elem: 'fogo', bonus: { sor: 5, agi: 3 }, c: '#ff8ab8' });
+UQ('grimorioSombras', 'Grimório do Capitão', 'livro', 40, 66, 1, { matk: 230, elem: 'sombrio', bonus: { int: 5, maxSpPct: 8 }, c: '#4a2a6a' });
+UQ('grimorioEstelar', 'Grimório Estelar', 'livro', 60, 97, 2, { matk: 380, bonus: { int: 10, castPct: 12, matkPct: 5 }, c: '#c8a8ff' });
+UQ('lancaGigante', 'Lança do Rei Gigante', 'lanca', 330, 88, 1, { elem: 'terra', bonus: { for: 6, vit: 4, maxHpPct: 5 }, c: '#a8a8b8' });
+UQ('arcoLunar', 'Arco Lunar', 'arco', 270, 82, 2, { elem: 'sagrado', bonus: { des: 6, agi: 4, crit: 5 }, c: '#d8e0ff' });
+UQ('espadaCoral', 'Sabre do Kraken', 'espada', 220, 66, 1, { elem: 'agua', bonus: { for: 4, agi: 3, hpRegenPct: 20 }, c: '#ff8a8a' });
+UQ('machadoCogumelo', 'Machado Fúngico', 'machado', 120, 34, 1, { elem: 'veneno', bonus: { vit: 3, poisonChance: 8 }, c: '#c84a3a' });
+UQ('cajadoTempestade', 'Cetro da Tempestade', 'cajado', 70, 62, 2, { matk: 210, elem: 'vento', bonus: { int: 5, des: 3, castPct: 6 }, c: '#ffe04a' });
+UQ('katarGigante', 'Katar Ciclópico', 'katar', 300, 84, 1, { bonus: { crit: 10, for: 5 }, c: '#c8b090' });
 UQ('adagaFatuo', 'Punhal Fátuo', 'adaga', 120, 40, 1, { elem: 'fantasma', bonus: { int: 3, matk: 40 }, c: '#8affd0' });
 
 // ---------- Armaduras, escudos, capas, calçados (gerados) ----------
@@ -137,6 +150,14 @@ AU('escudoDragao', 'Escudo Dracônico', 'shield', 34, 62, 1, { mdef: 10, resist:
 AU('capaFenix', 'Capa da Fênix', 'garment', 18, 90, 1, { mdef: 10, bonus: { hpRegenPct: 60, agi: 3 }, resist: { fogo: 25 }, icon: { t: 'cape', c: '#ff8a3a' } });
 AU('capaGrifo', 'Capa de Penas', 'garment', 10, 56, 1, { bonus: { flee: 25, moveSpd: 8 }, icon: { t: 'cape', c: '#e8d0a0' } });
 AU('botasVento', 'Botas do Vento', 'shoes', 8, 40, 1, { bonus: { agi: 3, moveSpd: 12 }, icon: { t: 'boots', c: '#7be38f' } });
+AU('armaduraJade', 'Armadura de Jade', 'armor', 50, 76, 1, { mdef: 16, bonus: { vit: 4, agi: 3, maxHpPct: 6 }, resist: { vento: 20 }, icon: { t: 'armor', c: '#5ad8a0' } });
+AU('vesteEstelar', 'Manto Estelar', 'armor', 44, 97, 2, { mdef: 44, bonus: { int: 6, des: 4, castPct: 6 }, icon: { t: 'armor', c: '#b8a0ff' } });
+AU('escudoConcha', 'Escudo de Concha', 'shield', 12, 18, 1, { mdef: 6, bonus: { maxHp: 150 }, resist: { agua: 15 }, icon: { t: 'shield', c: '#ffd0c0' } });
+AU('escudoGigante', 'Escudo da Fortaleza', 'shield', 42, 88, 1, { mdef: 14, bonus: { vit: 5, maxHpPct: 6 }, icon: { t: 'shield', c: '#a8a8b8' } });
+AU('capaKraken', 'Capa de Tinta', 'garment', 14, 66, 1, { bonus: { flee: 18, agi: 3 }, resist: { agua: 20 }, icon: { t: 'cape', c: '#4a2a6a' } });
+AU('capaCervo', 'Manto de Musgo', 'garment', 5, 16, 1, { bonus: { hpRegenPct: 30, vit: 1 }, icon: { t: 'cape', c: '#6ac84a' } });
+AU('botasNavio', 'Botas do Marujo', 'shoes', 14, 62, 1, { bonus: { agi: 3, sor: 3, moveSpd: 6 }, icon: { t: 'boots', c: '#6a4a2a' } });
+AU('botasTempestade', 'Botas da Tempestade', 'shoes', 18, 62, 1, { bonus: { agi: 5, moveSpd: 10, aspdPct: 3 }, icon: { t: 'boots', c: '#ffe04a' } });
 AU('botasAbismo', 'Botas do Abismo', 'shoes', 22, 85, 1, { bonus: { maxHpPct: 8, flee: 10 }, icon: { t: 'boots', c: '#4a2a6a' } });
 
 // ---------- Chapéus (aparecem no personagem!) ----------
@@ -166,6 +187,14 @@ H('chifresSombrios', 'Chifres Sombrios', 'chifres', 7, 60, 1, 0, { for: 3, int: 
 H('tiaraGelo', 'Tiara da Rainha', 'tiaraGelo', 6, 66, 1, 0, { int: 5, des: 2 });
 H('aureola', 'Auréola', 'aureola', 6, 80, 1, 0, { int: 4, vit: 4 }, { resist: { sombrio: 15 } });
 H('coroaSolar', 'Coroa Solar', 'coroaSolar', 9, 90, 1, 0, { for: 4, int: 4, des: 4, maxHpPct: 5 });
+H('flordeSakura', 'Flor de Sakura', 'sakura', 2, 40, 1, 12000, { sor: 2, agi: 2 });
+H('chapeuBardo', 'Chapéu de Trovador', 'bardo', 3, 30, 1, 11000, { des: 2, int: 2 });
+H('faixaMonge', 'Faixa do Monge', 'faixa', 3, 30, 1, 9000, { for: 2, agi: 2 });
+H('orelhasUrso', 'Orelhas de Urso', 'urso', 3, 22, 0, 0, { vit: 3, maxHp: 120 });
+H('chifresCervo', 'Galhada do Cervo', 'cervo', 4, 16, 1, 0, { vit: 2, int: 2 });
+H('mascaraKitsune', 'Máscara de Kitsune', 'kitsune', 5, 54, 1, 0, { agi: 3, sor: 3, crit: 4 });
+H('chapeuCapitao', 'Tricórnio do Capitão', 'capitao', 6, 66, 1, 0, { for: 3, sor: 4, zenyPct: 8 });
+H('coroaEstelar', 'Coroa Estelar', 'estelar', 10, 97, 1, 0, { for: 4, agi: 4, vit: 4, int: 4, des: 4, sor: 4 });
 H('elmoDraconico', 'Elmo Dracônico', 'elmoDragao', 12, 82, 1, 0, { for: 5, vit: 3 });
 
 // ---------- Acessórios ----------
@@ -185,6 +214,12 @@ AC('cinturaoTita', 'Cinturão do Titã', 88, 1, 0, { for: 6, vit: 6 }, '#ff6a2a'
 AC('plumaFenix', 'Pluma da Fênix', 92, 1, 0, { agi: 5, int: 5, hpRegenPct: 40 }, '#ff8a3a');
 AC('seloSerafim', 'Selo do Serafim', 99, 1, 0, { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 }, '#ffffff');
 AC('coroaInseto', 'Broche da Rainha Vespa', 36, 1, 0, { agi: 3, aspdPct: 5 }, '#ffd04a');
+AC('olhoAbissal', 'Olho Abissal', 92, 1, 0, { int: 6, des: 4, matkPct: 5 }, '#4a2a8a');
+AC('selagemJade', 'Selo de Jade', 78, 1, 0, { for: 4, agi: 4, hit: 10 }, '#5ad8a0');
+AC('dentesKraken', 'Colar do Kraken', 66, 1, 0, { vit: 4, for: 3, hpRegenPct: 25 }, '#ff8a8a');
+AC('chocalhoCogumelo', 'Esporo Dourado', 36, 1, 0, { vit: 3, int: 2, spRegenPct: 20 }, '#ffd04a');
+AC('sininhoEspantalho', 'Sininho de Palha', 9, 1, 0, { sor: 2, dropPct: 5 }, '#e8c06a');
+AC('anelTempestade', 'Anel da Tempestade', 62, 1, 0, { agi: 4, des: 4 }, '#ffe04a', { resist: { vento: 15 } });
 AC('pedraEsqueleto', 'Osso do Rei', 45, 1, 0, { for: 3, vit: 3 }, '#f0ead8');
 
 // ---------- Itens de domesticação (mascotes) ----------
@@ -199,6 +234,12 @@ const PETS = {
   querubim: { item: 'harpaMinuscula', n: 'Harpa Minúscula', bonus: { int: 4, spRegenPct: 25 }, d: '+4 INT e +25% regeneração de SP' },
   javali: { item: 'trufaSelvagem', n: 'Trufa Selvagem', bonus: { for: 2, def: 4 }, d: '+2 FOR e +4 DEF' },
   fogoFatuo: { item: 'lanternaVazia', n: 'Lanterna Vazia', bonus: { matkPct: 4, sor: 2 }, d: '+4% ATQ mágico e +2 SOR' },
+  cervinho: { item: 'brotoDoce', n: 'Broto Doce', bonus: { vit: 2, hpRegenPct: 15 }, d: '+2 VIT e +15% regeneração de HP' },
+  ursinho: { item: 'favoMel', n: 'Favo de Mel', bonus: { for: 3, maxHp: 100 }, d: '+3 FOR e +100 HP' },
+  gatoSakura: { item: 'bolinhoSakura', n: 'Bolinho de Sakura', bonus: { agi: 3, sor: 3 }, d: '+3 AGI e +3 SOR' },
+  macaquinho: { item: 'bananaDourada', n: 'Banana Dourada', bonus: { agi: 2, dropPct: 5 }, d: '+2 AGI e +5% de drop' },
+  mimico: { item: 'moedaFalsa', n: 'Moeda Falsa', bonus: { zenyPct: 15, sor: 3 }, d: '+15% zeny e +3 SOR' },
+  gatoLunar: { item: 'leiteLunar', n: 'Leite Lunar', bonus: { int: 4, matkPct: 5 }, d: '+4 INT e +5% ATQ mágico' },
 };
 for (const mob in PETS) { const pt = PETS[mob]; defItem(pt.item, { n: pt.n, type: 'use', price: 2500, tame: mob, icon: { t: 'food', c: '#ffd76b' }, d: `Use perto de um monstro desta espécie (enfraquecido) para tentar domesticá-lo. Mascote dá: ${pt.d}.` }); }
 

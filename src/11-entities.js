@@ -65,7 +65,8 @@ class MobEntity {
     this.sprite.scale.set(this.w, this.h, 1);
     this.shadow = makeShadow(Math.max(0.7, this.w * 0.75));
     scene.add(this.sprite); scene.add(this.shadow);
-    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1));
+    const dfm = typeof G !== 'undefined' && G.p && DIFFICULTY[G.p.diff] ? DIFFICULTY[G.p.diff].mobHp : 1;
+    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1) * (opts.pet ? 1 : dfm));
     this.dot = null; this.stolen = false; this.status = {};
     if (this.elite) { this.aura = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 32), new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.aura.rotation.x = -Math.PI / 2; this.aura.scale.setScalar(Math.max(1, this.w * 0.8)); scene.add(this.aura); }
     this.state = 'idle'; this.t = Math.random() * 5; this.wanderT = rand(1, 4); this.dest = null; this.path = null; this.pathT = 0;

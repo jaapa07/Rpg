@@ -1,4 +1,4 @@
-// ===== Mundo: biomas, grade do continente (6×5), cidades e masmorras com andares =====
+// ===== Mundo: biomas, grade do continente (8×6), cidades e masmorras com andares =====
 const L_DAY = { hemi: ['#ffffff', '#7a8a5a', 0.6], sun: ['#fff4dc', 0.62] };
 const BIOMES = {
   town: { pal: { g1: '#8fd16a', g2: '#6cbf52', path: '#e8d3a0', cliff: '#a7845a', sand: '#e9d69a' }, sky: '#a8dcff', fog: [40, 95], amp: 0.6, particles: 'petals', music: 'vila', town: true },
@@ -27,6 +27,29 @@ const BIOMES = {
   sombrio: { pal: { g1: '#5a4a6a', g2: '#3e3050', path: '#7a6a7a', cliff: '#2a2030', sand: '#6a5a6a' }, sky: '#2a1a3a', fog: [20, 60], amp: 2, particles: 'embers', trees: 'deadtree', treeDensity: 0.04, ruins: true, pillarC: '#6a5a7a', ground: '#5a4a5a', music: 'ruinas', light: { hemi: ['#b89ad8', '#2a1a3a', 0.5], sun: ['#ff9ac8', 0.42], playerLight: 0.8 } },
   jardim: { pal: { g1: '#a8e08a', g2: '#7ac87a', path: '#f0e8d0', cliff: '#c8b8a8', sand: '#f0e8c8', flowers: ['#ff8fb8', '#ffffff', '#ffd04a', '#c59bff', '#8fe8ff'] }, sky: '#d0e8ff', fog: [40, 100], amp: 2.4, particles: 'motes', trees: ['round', 'bush'], leaf: ['#ffb3d0', '#ff8ab8', '#f0f0ff', '#8ad08a'], treeDensity: 0.04, obelisks: true, glow: '#ffd04a', pillarC: '#f0e8d8', lakes: true, music: 'campo', light: { hemi: ['#ffffff', '#8a9a7a', 0.65], sun: ['#fffbe0', 0.6] } },
   celeste: { pal: { g1: '#f0f4ff', g2: '#d8e0f8', path: '#fff8e0', cliff: '#b8c0d8', sand: '#f8f0e0', flowers: ['#ffd04a', '#ffffff'] }, sky: '#e0ecff', fog: [40, 100], amp: 2.6, particles: 'motes', trees: ['crystal', 'round'], leaf: ['#ffffff', '#f0f0ff', '#ffe8a8'], crystalC: ['#ffe27a', '#ffffff', '#ffd0f0'], treeDensity: 0.025, obelisks: true, glow: '#ffe27a', pillarC: '#f0f0ff', ruins: true, music: 'pico', light: { hemi: ['#ffffff', '#a8b0c8', 0.7], sun: ['#fffbe8', 0.6] } },
+  pomar: { pal: { g1: '#a8e07a', g2: '#7ac85a', path: '#ead8a0', cliff: '#a8845a', sand: '#e9d69a', flowers: ['#ffffff', '#ff8a8a', '#ffd04a'] }, sky: '#a8e0ff', fog: [40, 100], amp: 1.6, particles: 'butterflies', trees: ['round', 'round', 'bush'], leaf: ['#5ab84a', '#7ac85a', '#4aa84a'], fruit: true, treeDensity: 0.035, music: 'campo' },
+  cervos: { pal: { g1: '#7ac86a', g2: '#5aa850', path: '#d0b888', cliff: '#7a6a4a', sand: '#c9b07a', flowers: ['#ffffff', '#ffe27a', '#c59bff'] }, sky: '#9ad8b0', fog: [28, 80], amp: 2.4, particles: 'fireflies', trees: ['tall', 'round', 'tall'], leaf2: ['#3a8a42', '#4a9a4a', '#2a7a3a'], treeDensity: 0.07, lakes: true, glowFlowers: true, music: 'bosque', light: { hemi: ['#e8ffe0', '#3a4a2a', 0.6], sun: ['#fff0c0', 0.56] } },
+  mangue: { pal: { g1: '#6a9a5a', g2: '#4a7a4a', path: '#a8986a', cliff: '#4a5a3a', sand: '#9a8a6a', flowers: ['#ffffff', '#ff8ab8'] }, sky: '#8ac8b0', fog: [24, 70], amp: 1.2, particles: 'fireflies', trees: ['tall', 'deadtree', 'tall'], deadC: '#5a4a3a', leaf2: ['#3a6a3a', '#4a7a3a'], treeDensity: 0.06, lakes: true, lakeAmt: 0.62, waterC: '#5a8a6a', music: 'bosque', light: { hemi: ['#e0f0d8', '#2a3a2a', 0.58], sun: ['#f0f0c0', 0.5] } },
+  arquipelago: { pal: { g1: '#c8e08a', g2: '#9ac86a', path: '#f0e0b0', cliff: '#b89a6a', sand: '#f6e8b8', grass: '#7ac85a' }, sky: '#7ad8ff', fog: [40, 100], amp: 2.2, particles: 'bubbles', trees: ['palm', 'round'], treeDensity: 0.025, lakes: true, lakeAmt: 0.66, waterC: '#2ab8e0', ground: '#f4ecd8', music: 'praia' },
+  fungos: { pal: { g1: '#6a8a7a', g2: '#4a6a6a', path: '#9a9a8a', cliff: '#3a4a4a', sand: '#7a8a7a', flowers: ['#5ad8c8', '#ff8ad8', '#ffd04a'] }, sky: '#6a8a9a', fog: [22, 64], amp: 2.2, particles: 'spores', trees: ['bigshroom', 'bigshroom', 'tall'], shroomC: ['#5ad8c8', '#ff6a8a', '#c59bff', '#ffd04a', '#ff8a3a'], leaf2: ['#3a6a5a'], treeDensity: 0.06, glowFlowers: true, lakes: true, music: 'bosque', light: { hemi: ['#d8f0f0', '#2a3a3a', 0.55], sun: ['#e0d8ff', 0.45] } },
+  sal: { pal: { g1: '#f4f4f8', g2: '#e0e4ec', path: '#fff8f0', cliff: '#b8b8c8', sand: '#f4f4f8' }, sky: '#e0ecff', fog: [40, 100], amp: 1.4, particles: 'salt', trees: ['crystal', 'rock'], crystalC: ['#ffffff', '#e8f4ff', '#ffd8e8'], treeDensity: 0.012, ground: '#ffffff', rockC: '#d8d8e8', lakes: true, lakeAmt: 0.66, waterC: '#8fd8e8', music: 'dunas', light: { hemi: ['#ffffff', '#a8a8b8', 0.7], sun: ['#fffbe8', 0.66] } },
+  naufragios: { pal: { g1: '#d8c890', g2: '#c0b078', path: '#e8dcb0', cliff: '#8a7a5a', sand: '#e8dcb0', grass: '#8aa86a' }, sky: '#8ab8d0', fog: [30, 85], amp: 1.8, particles: 'bubbles', trees: ['deadtree', 'palm', 'rock'], deadC: '#6a5a4a', treeDensity: 0.02, water: true, ruins: true, pillarC: '#8a6a4a', ground: '#f0e8d0', rockC: '#7a7a7a', music: 'praia', light: { hemi: ['#e8f0f8', '#4a4a5a', 0.58], sun: ['#e8e8d8', 0.5] } },
+  abissal: { pal: { g1: '#3a4a6a', g2: '#2a3a5a', path: '#5a6a8a', cliff: '#1a2030', sand: '#4a5a7a', grass: '#2a6a7a' }, sky: '#14203a', fog: [18, 60], amp: 1.6, particles: 'bubbles', trees: ['coral', 'coral', 'bigshroom'], shroomC: ['#5ae0c8', '#c59bff'], treeDensity: 0.04, water: true, waterC: '#1a4a7a', glowFlowers: true, music: 'caverna', light: { hemi: ['#8ab8ff', '#0a1a2a', 0.5], sun: ['#8afff0', 0.35], playerLight: 1 } },
+  tempestade: { pal: { g1: '#7a9a7a', g2: '#5a7a6a', path: '#a8a898', cliff: '#4a5a5a', sand: '#9a9a8a' }, sky: '#5a6a7a', fog: [24, 75], amp: 2.4, particles: 'rain', trees: ['bush', 'deadtree', 'rock'], deadC: '#4a4a4a', leaf: ['#5a7a5a', '#6a8a5a'], treeDensity: 0.015, obelisks: true, glow: '#ffe04a', pillarC: '#5a6a7a', ground: 'pebble', music: 'pico', light: { hemi: ['#c8d0e0', '#2a3a3a', 0.5], sun: ['#d8e0ff', 0.38] } },
+  sakura: { pal: { g1: '#a8d88a', g2: '#88c070', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8', flowers: ['#ffb3d0', '#ffffff', '#ff8ab8'] }, sky: '#ffe0f0', fog: [34, 92], amp: 2.6, particles: 'sakura', trees: ['round', 'round', 'tall'], leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8', '#ffe0ec'], leaf2: ['#ff9ac8', '#ffb3d0'], treeDensity: 0.05, lakes: true, waterC: '#7ad0e8', music: 'campo', light: { hemi: ['#fff0f8', '#7a6a6a', 0.65], sun: ['#fff0e8', 0.6] } },
+  jade: { pal: { g1: '#5aa880', g2: '#3a8a6a', path: '#c8d8b8', cliff: '#3a6a5a', sand: '#a8c8a8' }, sky: '#b0e0d0', fog: [28, 85], amp: 4.4, particles: 'motes', trees: ['pine', 'crystal', 'tall'], crystalC: ['#5ad8a0', '#8affc8', '#3ac88a'], leaf2: ['#2a7a5a', '#3a8a6a'], treeDensity: 0.03, obelisks: true, glow: '#5ad8a0', pillarC: '#3aa880', rockC: '#5a8a7a', music: 'pico' },
+  petrificada: { pal: { g1: '#9a9a90', g2: '#7a7a74', path: '#b8b4a8', cliff: '#5a5a58', sand: '#a8a49a', flowers: ['#d8d8d0'] }, sky: '#b8b8b0', fog: [24, 72], amp: 2.6, particles: 'sand', trees: ['deadtree', 'rock', 'tall'], deadC: '#8a8a88', leaf2: ['#8a8a84', '#9a9a90'], treeDensity: 0.05, ruins: true, pillarC: '#9a9a90', rockC: '#8a8a88', music: 'ruinas', light: { hemi: ['#e8e8e0', '#4a4a48', 0.58], sun: ['#f0f0e8', 0.5] } },
+  gigantes: { pal: { g1: '#a8a06a', g2: '#8a8050', path: '#d0c098', cliff: '#6a5a4a', sand: '#c8b890' }, sky: '#c8d8e8', fog: [36, 100], amp: 5, particles: 'leaves', trees: ['rock', 'pine', 'rock'], leaf: ['#a8a06a', '#8a8a5a'], treeDensity: 0.025, ruins: true, pillarC: '#a8a090', rockC: '#8a8478', ground: 'pebble', music: 'pico' },
+  lunar: { pal: { g1: '#4a5a8a', g2: '#3a4a7a', path: '#7a8ab0', cliff: '#2a3050', sand: '#5a6a90', flowers: ['#8fe8ff', '#ffffff', '#c8a8ff'] }, sky: '#1a2040', fog: [20, 64], amp: 2.2, particles: 'fireflies', trees: ['tall', 'crystal', 'round'], leaf: ['#5a6aa8', '#6a7ab8'], leaf2: ['#3a4a8a', '#4a5a9a'], crystalC: ['#8fe8ff', '#c8a8ff'], treeDensity: 0.05, glowFlowers: true, lakes: true, waterC: '#3a5aa8', music: 'bosque', light: { hemi: ['#a8b8ff', '#1a1a3a', 0.5], sun: ['#c8d8ff', 0.38], playerLight: 0.8 } },
+  cristalPantano: { pal: { g1: '#5a7a8a', g2: '#4a6a7a', path: '#8aa0b0', cliff: '#2a3a4a', sand: '#6a8a9a', flowers: ['#8fe8ff', '#ff9ad6'] }, sky: '#3a4a6a', fog: [20, 60], amp: 1.6, particles: 'sparkles', trees: ['crystal', 'deadtree', 'crystal'], deadC: '#4a5a6a', crystalC: ['#8fe8ff', '#ff9ad6', '#c59bff'], treeDensity: 0.04, lakes: true, lakeAmt: 0.6, waterC: '#4a8aa8', glowFlowers: true, music: 'ruinas', light: { hemi: ['#c8e0ff', '#1a2a3a', 0.5], sun: ['#d8c8ff', 0.4] } },
+  fiorde: { pal: { g1: '#e0eaf4', g2: '#c0d0e0', path: '#d0d8e4', cliff: '#6a7a90', sand: '#d8e4ee' }, sky: '#a8c8e8', fog: [28, 85], amp: 3.4, particles: 'snow', trees: ['pine', 'pine', 'crystal'], crystalC: ['#bff3ff', '#ffffff'], treeDensity: 0.03, water: true, waterC: '#3a6aa8', ground: 'snow', rockC: '#8a9ab0', music: 'pico' },
+  estelar: { pal: { g1: '#2a2050', g2: '#1a1440', path: '#4a3a7a', cliff: '#0a0820', sand: '#3a2a6a', flowers: ['#ffe27a', '#ffffff', '#c8a8ff'] }, sky: '#06041a', fog: [24, 80], amp: 2.6, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a', '#8fe8ff'], treeDensity: 0.03, obelisks: true, glow: '#c8a8ff', pillarC: '#3a2a6a', glowFlowers: true, music: 'ruinas', light: { hemi: ['#b8a8ff', '#0a0820', 0.5], sun: ['#e0d0ff', 0.4], playerLight: 1 } },
+  // ---- masmorras ----
+  fungica: { pal: { g1: '#4a5a5a', g2: '#3a4a4a', path: '#6a7a7a', cliff: '#1a2424', sand: '#5a6a6a' }, sky: '#0a1212', fog: [14, 46], amp: 1.2, particles: 'spores', trees: 'bigshroom', shroomC: ['#5ad8c8', '#ff6a8a', '#ffd04a'], treeDensity: 0.05, cave: true, music: 'caverna', light: { hemi: ['#8ac8c0', '#1a2a2a', 0.45], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
+  navio: { pal: { g1: '#6a5040', g2: '#5a4030', path: '#8a6a50', cliff: '#2a1a10', sand: '#7a5a44' }, sky: '#0a0e14', fog: [14, 46], amp: 0.5, particles: 'bubbles', trees: ['pillar', 'rock'], pillarC: '#5a3a22', rockC: '#6a5a4a', treeDensity: 0.02, cave: true, torches: true, music: 'caverna', light: { hemi: ['#a8c0c8', '#1a1a1a', 0.42], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
+  temploJade: { pal: { g1: '#3a6a5a', g2: '#2a5a4a', path: '#6a9a88', cliff: '#10281e', sand: '#4a7a6a' }, sky: '#06140e', fog: [14, 48], amp: 0.8, particles: 'motes', trees: ['pillar', 'crystal'], crystalC: ['#5ad8a0', '#ffd04a'], pillarC: '#5aa880', treeDensity: 0.025, cave: true, torches: true, obelisks: true, glow: '#5ad8a0', music: 'ruinas', light: { hemi: ['#a8ffd8', '#0a2a1a', 0.44], sun: ['#8affc8', 0.24], playerLight: 1.3 } },
+  fortaleza: { pal: { g1: '#6a6a6a', g2: '#5a5a5a', path: '#8a8a88', cliff: '#1a1a1a', sand: '#7a7a78' }, sky: '#0e0e10', fog: [14, 50], amp: 0.8, particles: 'embers', trees: ['pillar', 'rock'], pillarC: '#8a8a8a', rockC: '#6a6a6a', treeDensity: 0.02, cave: true, torches: true, music: 'ruinas', light: { hemi: ['#d8c8b8', '#2a1a1a', 0.42], sun: ['#ffb87a', 0.24], playerLight: 1.4 } },
+  observatorio: { pal: { g1: '#2a2a4a', g2: '#1a1a3a', path: '#4a4a7a', cliff: '#05050f', sand: '#3a3a5a' }, sky: '#04020c', fog: [14, 52], amp: 1, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ffe27a', pillarC: '#3a3a6a', music: 'ruinas', light: { hemi: ['#c8b8ff', '#0a0a1a', 0.42], sun: ['#ffe8a8', 0.25], playerLight: 1.3 } },
   // ---- masmorras ----
   toca: { pal: { g1: '#4a6a8a', g2: '#3a5070', path: '#6a8aa8', cliff: '#2a3a50', sand: '#5a7a98' }, sky: '#0d1420', fog: [14, 46], amp: 1.2, particles: 'bubbles', trees: 'bigshroom', shroomC: ['#5ab8ff', '#8affd0'], treeDensity: 0.03, cave: true, lakes: true, music: 'caverna', light: { hemi: ['#7a9aca', '#1a2a3a', 0.45], sun: ['#8ab0ff', 0.25], playerLight: 1.3 } },
   mina: { pal: { g1: '#7a6a5a', g2: '#5a4a3a', path: '#9a8a6a', cliff: '#3a2a20', sand: '#8a7a60' }, sky: '#140e0a', fog: [14, 46], amp: 1.2, particles: 'sand', trees: 'rock', treeDensity: 0.02, cave: true, torches: true, rockC: '#7a6a5a', music: 'caverna', light: { hemi: ['#c8a888', '#2a1a10', 0.42], sun: ['#ffb87a', 0.22], playerLight: 1.4 } },
@@ -38,7 +61,7 @@ const BIOMES = {
   abismo: { pal: { g1: '#3a2a4a', g2: '#2a1a3a', path: '#5a4a6a', cliff: '#0a0510', sand: '#4a3a5a' }, sky: '#08040e', fog: [14, 50], amp: 1.2, particles: 'embers', trees: ['crystal', 'obelisk'], crystalC: ['#b07cff', '#ff4a8a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ff4aff', pillarC: '#4a3a5a', music: 'ruinas', light: { hemi: ['#c89aff', '#1a0a2a', 0.42], sun: ['#ff9aff', 0.25], playerLight: 1.3 } },
 };
 // grade do continente [x][y]: id, nome, bioma, níveis, monstros, chefe
-const WORLD_W = 6, WORLD_H = 5;
+const WORLD_W = 8, WORLD_H = 6;
 const GRID = [
   ['geleira', 'Geleira Eterna', 'geleira', '68–78', ['yetiAncestral', 'golemGelo', 'cavaleiroGelo', 'flordeGelo'], 'rainha', 0, 0],
   ['tundra', 'Tundra Uivante', 'tundra', '56–66', ['raposaNeve', 'lebreNeve', 'pinguim', 'pinguimImperador', 'loboGelido'], null, 1, 0],
@@ -55,7 +78,7 @@ const GRID = [
   ['pantano', 'Pântano Sombrio', 'pantano', '32–40', ['brotoLodo', 'sapoVenenoso', 'cogumeloVenenoso', 'espiritoPantano', 'fogoFatuo', 'tocoPodre'], 'hidra', 0, 2],
   ['outonal', 'Bosque Outonal', 'outonal', '16–24', ['raposaOutono', 'loboCinza', 'tocoOutonal', 'minhocao', 'cobraVerde', 'brotoEspinho'], null, 1, 2],
   ['bosque', 'Bosque Sussurrante', 'bosque', '9–17', ['cogumelo', 'raposaBrasa', 'coruja', 'tocoVivo', 'aranhaBosque'], 'anciao', 2, 2],
-  ['selva', 'Selva Esmeralda', 'selva', '24–32', ['papagaio', 'aranhaSelva', 'vespaSelva', 'lagartoVerde', 'cobraVerde'], 'rainhaVespa', 3, 2],
+  ['selva', 'Selva Esmeralda', 'selva', '24–32', ['papagaio', 'aranhaSelva', 'vespaSelva', 'lagartoVerde', 'macaquinho', 'cobraVerde'], 'rainhaVespa', 3, 2],
   ['vulcao', 'Terras Vulcânicas', 'vulcao', '64–76', ['gotaMagma', 'cogumeloBrasa', 'salamandraLava', 'tartarugaLava', 'besouroRubi', 'fatuoChama'], null, 4, 2],
   ['ruinas', 'Ruínas Sombrias', 'sombrio', '70–84', ['diabrete', 'gargula', 'cavaleiroSombrio', 'loboSombrio', 'gotaSombria', 'corvoSombrio'], 'senhorSombras', 5, 2],
   ['recife', 'Recife Cintilante', 'recife', '26–38', ['caranguejoRecife', 'medusaEletrica', 'tartarugaRecife', 'polvinho'], 'polvo', 0, 3],
@@ -70,6 +93,26 @@ const GRID = [
   ['campos', 'Campos Dourados', 'dourado', '3–10', ['coelhopa', 'javali', 'gotaMel', 'joaninha', 'zangao'], 'javaliAnciao', 3, 4],
   ['savana', 'Savana Rubra', 'savana', '18–28', ['javaliEspinho', 'besouroChifre', 'minhocao', 'lagartoVerde'], null, 4, 4],
   ['canion', 'Cânion Escarlate', 'canion', '42–56', ['escorpiaoRubro', 'lagartoAreia', 'javaliFerro', 'naja', 'orcGuerreiro'], 'escorpiaoImperador', 5, 4],
+  // ---- novas regiões: leste ----
+  ['fiorde', 'Fiorde Congelado', 'fiorde', '86–96', ['ursoPolar', 'loboFiorde', 'yetiFiorde', 'pinguimFiorde', 'elementalGelo'], null, 6, 0],
+  ['estelar', 'Abismo Estelar', 'estelar', '94–99', ['olhoEstelar', 'automatoEstelar', 'cristalEstelar', 'anjoEstelar', 'gotaEstelar'], null, 7, 0],
+  ['lunar', 'Bosque Lunar', 'lunar', '78–88', ['cervoLunar', 'gatoLunar', 'mariposaLunar', 'loboLunar', 'corujaLunar', 'gotaLunar'], null, 6, 1],
+  ['cristalPantano', 'Pântano Cristalino', 'cristalPantano', '82–92', ['caracolCristal', 'olhoAbissal', 'aranhaCristal', 'rosaVampira', 'gotaLunar'], 'grandeOlho', 7, 1],
+  ['petrificada', 'Floresta Petrificada', 'petrificada', '66–76', ['golemPetrificado', 'elementalTerra', 'basilisco', 'olhoVigia', 'tocoPetrificado'], null, 6, 2],
+  ['gigantes', 'Terra dos Gigantes', 'gigantes', '74–84', ['ogro', 'gigantePedra', 'ciclope', 'basilisco', 'elementalTerra'], null, 7, 2],
+  ['sakura', 'Floresta das Cerejeiras', 'sakura', '44–54', ['gatoSakura', 'raposaSakura', 'abelhaSakura', 'brotoSakura', 'mariposaSakura'], 'kitsune', 6, 3],
+  ['jade', 'Montanhas de Jade', 'jade', '58–68', ['sentinelaJade', 'serpenteJade', 'gorilaJade', 'gargulaJade', 'macacoLadrao'], null, 7, 3],
+  ['tempestade', 'Planície Tempestuosa', 'tempestade', '52–62', ['elementalVento', 'corvoTrovao', 'serpeTempestade', 'harpia', 'loboEstepe'], 'elementalTempestade', 6, 4],
+  ['aldeia', 'Aldeia Sakura', 'town', null, [], null, 7, 4, { pal: { g1: '#b8e09a', g2: '#98c880', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8' }, sky: '#ffe0f0', particles: 'sakura', leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8'], wallC: '#fff0e8', music: 'vila' }],
+  // ---- novas regiões: sul ----
+  ['arquipelago', 'Arquipélago das Tartarugas', 'arquipelago', '22–32', ['peixeSaltador', 'tartarugaGigante', 'caranguejoRecife', 'elementalAgua', 'albatroz'], 'tartarugaAncestral', 0, 5],
+  ['mangue', 'Mangue Sussurrante', 'mangue', '12–22', ['raMangue', 'cobraMangue', 'garcaMangue', 'caranguejo', 'piranha'], 'reiUrso', 1, 5],
+  ['pomar', 'Pomar Encantado', 'pomar', '2–9', ['brotoPomar', 'coelhoPomar', 'caracol', 'espantalho', 'mariposa'], 'espantalhoRei', 2, 5],
+  ['cervos', 'Bosque dos Cervos', 'cervos', '8–16', ['cervinho', 'ursinho', 'cervoMusgo', 'mariposa', 'cogumelo'], 'cervoAnciao', 3, 5],
+  ['fungos', 'Vale dos Cogumelos Gigantes', 'fungos', '20–30', ['cogumeloLumino', 'plantaCarnivora', 'mariposaEsporo', 'macaquinho', 'ursoPardo', 'cogumeloAzul'], null, 4, 5],
+  ['sal', 'Deserto de Sal', 'sal', '36–46', ['caracolSal', 'golemSal', 'gotaSal', 'vermeSal', 'caranguejoSal'], null, 5, 5],
+  ['naufragios', 'Costa dos Naufrágios', 'naufragios', '46–56', ['marujoAfogado', 'esqueletoPirata', 'tubarao', 'caranguejoRei', 'mimico'], null, 6, 5],
+  ['abissal', 'Recife Abissal', 'abissal', '58–68', ['peixeAbissal', 'aguaVivaAbissal', 'tubarao', 'serpenteMarinha', 'dioneia'], 'kraken', 7, 5],
 ];
 // masmorras: [id, nome, bioma, mapa de entrada, posição da entrada, andares: [níveis, monstros, chefe]]
 const DUNGEONS = [
@@ -80,10 +123,15 @@ const DUNGEONS = [
   ['cripta', 'Cripta Sombria', 'cripta', 'pantano', [0.3, 0.7], [['54–64', ['esqueletoArqueiro', 'morcegoVampiro', 'cavaleiroOssos', 'almaPenada']], ['62–72', ['esqueletoSoldado', 'esqueletoMago', 'viuvaSombria', 'cavaleiroOssos'], 'lich']]],
   ['templo', 'Templo Submerso', 'templo', 'recife', [0.3, 0.3], [['50–58', ['serpenteMarinha', 'medusaAbissal', 'caranguejoRei', 'polvinho']], ['56–66', ['serpenteMarinha', 'medusaAbissal', 'caranguejoRei', 'almaPenada'], 'leviata']]],
   ['coracaoVulcao', 'Coração do Vulcão', 'magma', 'vulcao', [0.5, 0.25], [['74–82', ['vermeLava', 'golemMagma', 'morcegoMagma', 'diabreteFogo']], ['80–90', ['serpeFogo', 'golemMagma', 'morcegoMagma', 'salamandraLava'], 'titaMagma']]],
+  ['cavernaFungica', 'Caverna Fúngica', 'fungica', 'fungos', [0.7, 0.68], [['26–34', ['cogumeloLumino', 'plantaCarnivora', 'mariposaEsporo', 'morcego']], ['32–40', ['cogumeloGigante', 'plantaCarnivora', 'caracolMusgo', 'cogumeloVenenoso'], 'reiCogumelo']]],
+  ['navio', 'Navio Fantasma', 'navio', 'naufragios', [0.3, 0.32], [['56–64', ['marujoAfogado', 'esqueletoPirata', 'mimico', 'bonecoAmaldicoado']], ['62–70', ['pirataFantasma', 'esqueletoPirata', 'mimicoDourado', 'bonecoAmaldicoado'], 'capitaoFantasma']]],
+  ['temploJade', 'Templo de Jade', 'temploJade', 'jade', [0.6, 0.3], [['66–72', ['sentinelaJade', 'guardiaoJade', 'serpenteJade', 'gargulaJade']], ['70–76', ['guardiaoJade', 'serpeJade', 'mimicoDourado', 'elementalTerra']], ['74–80', ['guardiaoJade', 'serpeJade', 'gorilaJade'], 'dragaoJade']]],
+  ['fortaleza', 'Fortaleza dos Gigantes', 'fortaleza', 'gigantes', [0.5, 0.3], [['82–88', ['ogro', 'gigantePedra', 'ciclope', 'olhoVigia']], ['86–92', ['ciclope', 'gigantePedra', 'ogroXama'], 'reiGigante']]],
+  ['observatorio', 'Observatório Estelar', 'observatorio', 'estelar', [0.5, 0.4], [['96–99', ['olhoEstelar', 'automatoEstelar', 'anjoEstelar', 'cristalEstelar']], ['98–99', ['automatoEstelar', 'anjoEstelar', 'olhoEstelar'], 'devorador']]],
   ['torre', 'Torre do Abismo', 'abismo', 'ruinasCelestes', [0.5, 0.3], [['88–94', ['gargulaObsidiana', 'cristalSombrio', 'fatuoAstral', 'anjoCaido']], ['92–97', ['anjoCaido', 'arcanjo', 'cavaleiroCeleste']], ['96–99', ['anjoCaido', 'arcanjo', 'gargulaObsidiana'], 'serafimCaido']]],
 ];
 const MAPS = {};
-const TOWNS = ['vila', 'porto', 'floco', 'celestina'];
+const TOWNS = ['vila', 'porto', 'floco', 'celestina', 'aldeia'];
 const gridAt = (x, y) => GRID.find((g) => g[6] === x && g[7] === y);
 function spawnCounts(list, size) {
   const total = Math.round(size * size / 165);
@@ -110,9 +158,10 @@ const MAP_ORDER = Object.keys(MAPS);
 // loja de cada cidade (sobe de nível conforme a região)
 const SHOP_BASE = ['pocaoVermelha', 'pocaoLaranja', 'pocaoAmarela', 'pocaoBranca', 'pocaoAzul', 'ervaVerde', 'ervaAzul', 'panaceia', 'asaRetorno', 'asaVento', 'oridecon', 'pergaminhoProtecao', 'mel', 'cenoura'];
 const SHOPS = {
-  vila: { tiers: [0, 1, 2], extra: ['bandana', 'laco', 'chapeuPalha', 'capuz', 'boina', 'chapeuPontudo', 'elmoFerro', ...ACC_GEN.map((a) => `acc_${a[0]}_0`), 'rosarioCura', 'aneisGemeos', 'cenouraDourada', 'docinhoGelatina', 'ossoAssado', 'ratoPelucia', 'trufaSelvagem'] },
-  porto: { tiers: [1, 2, 3, 4], extra: ['oculos', 'cartola', 'chapeuPirata', 'pocaoAnil', ...FOODS.map((f) => f[0]), 'moscaCristal', 'lanternaVazia'] },
+  vila: { tiers: [0, 1, 2], extra: ['bandana', 'laco', 'chapeuPalha', 'capuz', 'boina', 'chapeuPontudo', 'elmoFerro', ...ACC_GEN.map((a) => `acc_${a[0]}_0`), 'rosarioCura', 'aneisGemeos', 'cenouraDourada', 'docinhoGelatina', 'ossoAssado', 'ratoPelucia', 'trufaSelvagem', 'brotoDoce', 'favoMel'] },
+  porto: { tiers: [1, 2, 3, 4], extra: ['bananaDourada', 'chapeuBardo', 'oculos', 'cartola', 'chapeuPirata', 'pocaoAnil', ...FOODS.map((f) => f[0]), 'moscaCristal', 'lanternaVazia'] },
   floco: { tiers: [3, 4, 5, 6], extra: ['elmoAlado', 'gorroLa', 'pocaoDivina', 'pocaoAnil', 'elixirMana', ...ACC_GEN.map((a) => `acc_${a[0]}_1`), 'peixeGelado', 'pimentaInfernal', ...FOODS.map((f) => f[0])] },
+  aldeia: { tiers: [4, 5, 6, 7], extra: ['flordeSakura', 'chapeuBardo', 'faixaMonge', 'pocaoBranca', 'pocaoAnil', 'elixirMana', 'bolinhoSakura', 'leiteLunar', 'bananaDourada', 'moedaFalsa', ...FOODS.map((f) => f[0]), ...ACC_GEN.map((a) => `acc_${a[0]}_1`)] },
   celestina: { tiers: [5, 6, 7], extra: ['pocaoDivina', 'elixirVida', 'elixirMana', 'banquete', 'harpaMinuscula', ...FOODS.map((f) => f[0])] },
 };
 function shopList(town) {

@@ -15,15 +15,18 @@ Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salv
 
 | | |
 |---|---|
-| 🗺️ **Mundo** | Continente em grade 6×5: **4 cidades**, **26 campos** de 92–110 tiles e **8 masmorras** com 19 andares. São 49 mapas e cerca de 30 biomas. |
-| 👾 **Monstros** | **147 espécies** (37 famílias), **21 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
-| ⚔️ **Itens** | **781 itens**: 167 armas (9 tipos, 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 26 chapéus visíveis, acessórios e consumíveis. |
-| 🃏 **Essências (cartas)** | Uma por monstro (147), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
-| 🔨 **Ferreiro** | Refino até +10 com risco de quebra, e **forja** com 190 receitas a partir de minérios. |
-| 🧙 **Classes** | Aprendiz → 6 classes → 6 classes avançadas, com **69 habilidades** (projéteis, áreas, buffs, furtividade, roubo, cura e status). |
+| 🗺️ **Mundo** | Continente em grade 8×6: **5 cidades**, **43 campos** de 92–110 tiles e **13 masmorras** com 30 andares. São 78 mapas e cerca de 50 biomas (cerejeiras, jade, fiorde, recife abissal, terra dos gigantes, abismo estelar…). |
+| 👾 **Monstros** | **242 espécies** (52 famílias), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
+| ⚔️ **Itens** | **1.160 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
+| 🃏 **Essências (cartas)** | Uma por monstro (242), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
+| 🔨 **Ferreiro** | Refino até +10 com risco de quebra, e **forja** com 241 receitas a partir de minérios. |
+| 🧙 **Classes** | Aprendiz → 6 classes → **2 caminhos avançados para cada uma** (12 classes avançadas, como Paladino, Necromante, Domador de Feras, Monge, Trovador e Alquimista), com **99 habilidades**. |
+| 📖 **História com escolhas** | *A Canção da Aurora*: 12 capítulos contados pela Cronista. Cada capítulo termina numa decisão entre **Coração** e **Ambição** que dá recompensas diferentes e libera finais distintos. |
+| 🌟 **Talentos** | A cada 10 níveis você escolhe 1 entre 3 talentos (27 no total) que definem o seu estilo. |
+| 🎭 **Criação** | 8 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
 | 🧪 **Status** | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio. 10 elementos, 10 raças e 3 tamanhos. |
-| 🐾 **Mascotes** | 10 mascotes domesticáveis com bônus. |
-| 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém e quadro de caçadas. |
+| 🐾 **Mascotes** | 16 mascotes domesticáveis com bônus. |
+| 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém, quadro de caçadas e a Cronista (história). |
 | 🎵 **Som** | Trilha procedural por bioma e efeitos sintetizados com WebAudio. |
 
 | | |
@@ -31,6 +34,8 @@ Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salv
 | ![Vila](docs/img/vila.jpg) | ![Selva](docs/img/selva.jpg) |
 | ![Vulcão](docs/img/vulcao.jpg) | ![Masmorra](docs/img/masmorra.jpg) |
 | ![Mapa-múndi](docs/img/mapa-mundi.jpg) | ![Combate](docs/img/combate.jpg) |
+| ![Criação com origem e dificuldade](docs/img/criacao.jpg) | ![Floresta das Cerejeiras](docs/img/sakura.jpg) |
+| ![História com escolhas](docs/img/historia.jpg) | ![Recife Abissal e o Kraken](docs/img/abissal.jpg) |
 
 ## Controles
 
@@ -40,7 +45,7 @@ Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salv
 | Câmera | Botão direito + arrastar ou **Q/E** · roda do mouse para zoom |
 | Habilidades e itens | **1–9** (arraste para a barra) |
 | Sentar | **X** |
-| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **O** opções |
+| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **O** opções |
 
 ## Documentação
 

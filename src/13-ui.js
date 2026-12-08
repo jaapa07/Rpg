@@ -46,7 +46,7 @@ const UI = {
       const c = makeMonsterCanvas(MONSTERS[id].sprite, MONSTERS[id].boss); c.className = 'tmob'; c.style.left = (6 + i * 12) + '%'; c.style.animationDelay = (i * 0.35) + 's'; c.style.width = (MONSTERS[id].boss ? 130 : 80) + 'px'; deco.appendChild(c);
     });
     const save = G.loadSave();
-    if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}`; }
+    if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}${save.diff ? ` — ${DIFFICULTY[save.diff].n}` : ''}`; }
     $('#btn-continue').onclick = () => { Audio.init(); Audio.fx('click'); const s = G.loadSave(); if (s) this.begin(s); };
     $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Começar um novo jogo vai apagar o progresso salvo. Continuar?')) return; this.openCreate(); };
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
@@ -54,7 +54,7 @@ const UI = {
   openCreate() {
     $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex';
     const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a' };
-    const EYES = ['#3a5a9a', '#4a8a4a', '#8a4a2a', '#8a3aa8', '#c83a3a'];
+    const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
     let f = 0;
     const draw = () => { ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][f % 4]); ctx.restore(); };
@@ -64,13 +64,18 @@ const UI = {
     row('#opt-hair', HAIR_COLORS, (v) => (look.hair = v), (b, v) => { b.classList.add('sw'); b.style.background = v; }, 1);
     row('#opt-skin', SKIN_TONES, (v) => (look.skin = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
     row('#opt-eye', EYES, (v) => (look.eye = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
+    const desc = () => { const o = ORIGINS[origin], dd = DIFFICULTY[diff]; $('#origin-d').innerHTML = `<i>${o.d}</i> <span class="g">${Object.entries(o.fx).map(([k, v]) => `+${v} ${STAT_NAMES[k] || k}`).join(', ')}${o.zeny ? `, +${o.zeny} z` : ''}</span>`; $('#diff-d').innerHTML = `<i>${dd.d}</i>`; };
+    row('#opt-origin', Object.keys(ORIGINS), (v) => { origin = v; desc(); }, (b, v) => (b.textContent = ORIGINS[v].n));
+    row('#opt-diff', Object.keys(DIFFICULTY), (v) => { diff = v; desc(); }, (b, v) => { b.textContent = DIFFICULTY[v].n; b.style.color = DIFFICULTY[v].c; }, 1);
+    desc();
     $('#turn').onclick = () => { this._view = this._view === 'back' ? 'front' : 'back'; draw(); };
     $('#rand-name').onclick = () => { const a = ['Lu', 'Ka', 'Mi', 'Ra', 'Te', 'Jo', 'Ni', 'Sa', 'Bel', 'Dan', 'Iri', 'Yu']; const b = ['na', 'ro', 'ka', 'el', 'ris', 'mi', 'tô', 'lia', 'zen', 'dor', 'ane', 'kai']; $('#cname').value = pick(a) + pick(b) + (Math.random() < 0.3 ? pick(b) : ''); };
     $('#btn-create').onclick = () => {
       const name = ($('#cname').value || '').trim().slice(0, 16);
       if (name.length < 2) { $('#cname').focus(); $('#cname').classList.add('err'); return; }
       clearInterval(this._ci);
-      const p = newPlayer(name, look); starterKit(p); p.hp = 999; p.sp = 999;
+      const p = newPlayer(name, look); starterKit(p); p.origin = origin; p.diff = diff;
+      for (const [id, q] of ORIGINS[origin].items) addItem(p, id, q); p.zeny += ORIGINS[origin].zeny || 0; p.hp = 999; p.sp = 999;
       this.begin(p, true);
     };
     $('#btn-back').onclick = () => { clearInterval(this._ci); $('#create').style.display = 'none'; $('#title-menu').style.display = ''; };
@@ -89,8 +94,9 @@ const UI = {
       <p><b>Clique no chão</b> para andar (segure o botão para andar seguindo o mouse). <b>Clique em um monstro</b> para atacar sem parar.</p>
       <p><b>Botão direito + arrastar</b> gira a câmera; <b>roda do mouse</b> dá zoom. <b>Q/E</b> também giram.</p>
       <p><b>1–9</b>: atalhos (arraste habilidades e itens para a barra). <b>Espaço</b>: atacar o monstro mais próximo. <b>X</b>: sentar e regenerar mais rápido.</p>
-      <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> caçadas · <b>O</b> opções.</p>
-      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> para virar Guardião, Arcanista, Patrulheiro ou Clérigo.</p>
+      <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> história e caçadas · <b>B</b> bestiário · <b>P</b> mascotes · <b>T</b> talentos · <b>O</b> opções.</p>
+      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> e escolha uma de 6 classes; depois cada uma tem <b>2 caminhos avançados</b>. A cada 10 níveis você escolhe um <b>talento</b>.</p>
+      <p>A <b>Cronista Aurélia</b>, em cada cidade, conta a história <i>A Canção da Aurora</i>: suas escolhas entre <b>Coração</b> e <b>Ambição</b> mudam as recompensas e o final.</p>
       <p>Monstros deixam <b>Essências</b> raras: encaixe-as nos equipamentos com espaço [1]. O jogo salva sozinho no navegador.</p>
       </div>`, [{ t: 'Vamos lá!' }]);
   },
@@ -257,7 +263,7 @@ const UI = {
   },
   // mapa-múndi
   r_worldmap() {
-    const p = G.p, w = this.win('worldmap', 'Mapa-múndi — Continente de Aurora', 760), b = w.querySelector('.wb');
+    const p = G.p, w = this.win('worldmap', 'Mapa-múndi — Continente de Aurora', 940), b = w.querySelector('.wb');
     const cur = MAPS[p.map], curField = cur.dungeon ? DUNGEONS.find((d) => d[0] === cur.dungeon)[3] : p.map;
     const cell = (id) => { const m = MAPS[id], v = p.visited.includes(id);
       const dun = m.portals.filter((q) => q.at).map((q) => q.label);
@@ -280,6 +286,15 @@ const UI = {
       this.showTip(`<div class="tn">${m.boss ? '👑 ' : ''}${m.n}</div><div class="tt">Nv. ${m.lv} · <span style="color:${ELEM[m.elem].c}">${ELEM[m.elem].n}</span> · ${RACES[m.race]} · ${SIZES[m.size]}</div>HP ${fmt(m.hp)} · ATQ ${m.atk[0]}–${m.atk[1]} · DEF ${m.def} · EXP ${fmt(m.exp)}<br>Derrotados: <b>${k}</b><br><span class="m">Onde: ${where.join(', ') || '—'}</span><br><span class="small">Drops: ${m.drops.slice(0, 10).map(([id, ch]) => `${ITEMS[id].n} (${ch >= 0.1 ? Math.round(ch * 100) : (ch * 100).toFixed(1)}%)`).join(', ')}</span><br><span class="g">Essência: ${describeFx(ITEMS['ess_' + m.id].fx)} (${SLOT_NAMES[ITEMS['ess_' + m.id].slot]})</span>`); };
       c.onmouseleave = () => this.hideTip(); });
   },
+  // talentos
+  openTalents() { this.open.talents = true; this.render('talents'); },
+  r_talents() {
+    const p = G.p, w = this.win('talents', 'Talentos', 560), b = w.querySelector('.wb'), pend = G.pendingTalent();
+    b.innerHTML = `<div class="small">A cada <b>10 níveis de base</b> você escolhe <b>1 talento entre 3</b>. A escolha é permanente e define seu estilo.</div>
+      <div class="tgrid">${TALENT_TIERS.map(([lv, ts]) => { const got = ts.find((t) => p.talents.includes(t)); const can = pend && pend[0] === lv;
+        return `<div class="trow ${p.baseLv < lv ? 'lock' : ''}"><div class="tlv">Nv. ${lv}</div>${ts.map((t) => `<button class="tal ${got === t ? 'on' : ''} ${got && got !== t ? 'off' : ''}" data-t="${t}" ${can ? '' : 'disabled'}><b>${TALENTS[t].n}</b><small>${TALENTS[t].d}</small></button>`).join('')}</div>`; }).join('')}</div>`;
+    b.querySelectorAll('.tal').forEach((x) => (x.onclick = () => { G.pickTalent(x.dataset.t); this.render('talents'); this.dirty = true; }));
+  },
   // mascotes
   r_pets() {
     const p = G.p, w = this.win('pets', 'Mascotes', 440), b = w.querySelector('.wb');
@@ -289,8 +304,10 @@ const UI = {
   },
   // missões
   r_quests() {
-    const p = G.p, w = this.win('quests', 'Caçadas ativas', 360), b = w.querySelector('.wb');
-    b.innerHTML = p.quests.length ? p.quests.map((q, i) => `<div class="qrow"><b>${MONSTERS[q.mob].n}</b> <span>${q.count}/${q.need}</span><div class="small m">Recompensa: ${fmt(q.exp)} EXP · ${fmt(q.zeny)} z</div><button class="mini" data-i="${i}">Desistir</button></div>`).join('') : '<div class="m">Nenhuma caçada ativa. Visite o Quadro de Caçadas em qualquer cidade.</div>';
+    const p = G.p, w = this.win('quests', 'História e caçadas', 400), b = w.querySelector('.wb'), s = p.story;
+    const hist = STORY.slice(0, s.ch).map((c, i) => { const ch = c.choices[s.choices[i]]; return `<div class="small">✔ <b>${i + 1}. ${c.t}</b>${ch ? ` — <span class="${ch.side === 'luz' ? 'g' : ch.side === 'sombra' ? 'r' : 'm'}">${ch.t}</span>` : ''}</div>`; }).join('');
+    const story = `<div class="storybox"><div class="skh">📖 A Canção da Aurora</div><div><b>${Story.tracker() || 'História concluída!'}</b></div><div class="small m">Coração ${s.light} · Ambição ${s.shadow}. As escolhas mudam as recompensas e o final.</div>${hist ? `<details><summary class="small">Capítulos anteriores</summary>${hist}</details>` : ''}</div><div class="skh">Caçadas</div>`;
+    b.innerHTML = story + (p.quests.length ? p.quests.map((q, i) => `<div class="qrow"><b>${MONSTERS[q.mob].n}</b> <span>${q.count}/${q.need}</span><div class="small m">Recompensa: ${fmt(q.exp)} EXP · ${fmt(q.zeny)} z</div><button class="mini" data-i="${i}">Desistir</button></div>`).join('') : '<div class="m">Nenhuma caçada ativa. Visite o Quadro de Caçadas em qualquer cidade.</div>');
     b.querySelectorAll('button[data-i]').forEach((x) => (x.onclick = () => { p.quests.splice(+x.dataset.i, 1); this.dirty = true; }));
   },
   r_options() {
@@ -314,6 +331,7 @@ const UI = {
     if (n.id === 'portais') return this.openPortals();
     if (n.id === 'quadro') return this.openBoard();
     if (n.id === 'armazem') return this.openStorage();
+    if (n.id === 'cronista') return Story.talk();
     if (n.id === 'cura') {
       p.hp = G.D.maxHp; p.sp = G.D.maxSp; G.pstatus = {}; G.fx.pillar(G.hero.pos, '#9bffb0', 4, 1, 0.8); Audio.fx('heal');
       G.buffs = G.buffs.filter((b) => b.id !== 'bencaoVila'); G.buffs.push({ id: 'bencaoVila', n: 'Bênção da Cidade', until: G.now + 300, fx: { for: 3, agi: 3, des: 3, int: 3 } }); G.recalc();
@@ -323,7 +341,7 @@ const UI = {
       const c = CLASSES[p.cls];
       if (!c.next.length) return this.dialog('Mestre Orion', `Saudações, ${c.n} ${p.name}! Você chegou ao ápice da sua linhagem. Os maiores desafios estão na <b>Torre do Abismo</b>, nas Ruínas Celestes...`, [{ t: 'Até mais' }]);
       if (c.tier === 0 && p.jobLv < 10) return this.dialog('Mestre Orion', `Bem-vindo(a), aprendiz! Quando chegar ao <b>nível de classe 10</b> (você está no ${p.jobLv}), volte e escolha entre 6 caminhos. Dica: o Prado das Flores, ao norte da Vila Aurora, é ótimo para treinar.`, [{ t: 'Entendi' }]);
-      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, seu próximo passo é <b>${CLASSES[c.next[0]].n}</b>. Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).<br><br><i>${CLASSES[c.next[0]].desc}</i>`, [{ t: 'Vou treinar!' }]);
+      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, você terá <b>dois caminhos</b> à frente:<br>${c.next.map((n) => `<br>• <b>${CLASSES[n].n}</b> — <i>${CLASSES[n].desc}</i>`).join('')}<br><br>Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).`, [{ t: 'Vou treinar!' }]);
       return this.openClasses();
     }
   },
@@ -455,7 +473,7 @@ const UI = {
     this.refreshT -= dt;
     if (this.dirty && this.refreshT <= 0) {
       this.refreshT = 0.15; this.dirty = false;
-      for (const id of ['status', 'inv', 'skills', 'quests']) if (this.open[id]) this.render(id);
+      for (const id of ['status', 'inv', 'skills', 'quests', 'talents']) if (this.open[id]) this.render(id);
       if (this.open.storage && this.storageDirty) { this.storageDirty = false; }
       this.renderHotbar(); this.renderTracker();
       $('#c-name').textContent = p.name; $('#c-cls').textContent = `${CLASSES[p.cls].n}`;

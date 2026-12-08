@@ -32,7 +32,7 @@ button.danger { border-color: #d88a8a; background: linear-gradient(#fff, #fbe0e0
 #title-menu button:hover, #create .big:hover { transform: translateY(-1px); background: linear-gradient(#fffbe8, #ffdca0); }
 #save-info { color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; min-height: 16px; }
 .credits { position: absolute; bottom: 8px; right: 12px; color: rgba(255,255,255,.7); font-size: 11px; z-index: 3; }
-#create { display: none; position: relative; z-index: 3; background: var(--panel); border-radius: 16px; padding: 22px 26px; gap: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 2px solid #fff; align-items: center; }
+#create { display: none; position: relative; z-index: 3; background: var(--panel); border-radius: 16px; padding: 22px 26px; gap: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 2px solid #fff; align-items: center; max-height: 94vh; overflow-y: auto; }
 #create h2 { margin: 0 0 12px; font-family: Georgia, serif; color: #4a66c0; }
 .prevbox { width: 220px; height: 300px; border-radius: 14px; background: radial-gradient(circle at 50% 75%, #c8f0b0, #8fd16a 60%, #5aa84a); display: flex; align-items: flex-end; justify-content: center; position: relative; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); }
 .prevbox canvas { width: 200px; height: 280px; image-rendering: auto; }
@@ -139,7 +139,21 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 #tip .tn { font-weight: bold; font-size: 14px; color: #ffe8a0; } #tip .tt { color: #a8b0d8; font-size: 11px; margin-bottom: 2px; } #tip .g { color: #8affa8; } #tip .m { color: #a8a8c8; } #tip .r { color: #ff8a8a; }
 @media (max-width: 1100px) { #chat { width: 300px; height: 110px; } #menu button { min-width: 34px; padding: 4px; } }
 .scroll { max-height: 56vh; overflow-y: auto; }
-.wgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+.cdesc { font-size: 12px; color: #5a5a7a; margin-top: 4px; max-width: 420px; min-height: 16px; }
+#create .opt { font-size: 12px; }
+.schoice { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border-radius: 8px; border: 2px solid #c8c0e8; background: #fff; cursor: pointer; }
+.schoice:hover { border-color: #7a8ae8; background: #f4f6ff; }
+.schoice.luz { border-left: 6px solid #f0b030; } .schoice.sombra { border-left: 6px solid #7a3ac8; }
+.schoice.locked { opacity: .5; cursor: not-allowed; }
+.storybox { background: #f6f2ff; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+.tgrid { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.trow { display: grid; grid-template-columns: 54px repeat(3, 1fr); gap: 6px; align-items: stretch; }
+.trow.lock { opacity: .45; } .tlv { font-weight: bold; color: #4a66c0; align-self: center; }
+.tal { text-align: left; padding: 6px; border-radius: 8px; border: 2px solid #d8d0f0; background: #fff; font-size: 12px; }
+.tal small { display: block; color: #6a6a8a; } .tal:not([disabled]) { border-color: #f0b030; cursor: pointer; animation: pulse 1.2s infinite alternate; }
+.tal.on, .tal.on[disabled] { border-color: #3ab05a; background: #eaffef; opacity: 1; } .tal.off { opacity: .5; }
+@keyframes pulse { to { box-shadow: 0 0 10px #f0b030; } }
+.wgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 6px; }
 .wg { background: linear-gradient(135deg, var(--c), var(--c2)); border: 2px solid rgba(0,0,0,.25); border-radius: 8px; padding: 5px; min-height: 64px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; font-size: 12px; display: flex; flex-direction: column; gap: 1px; cursor: default; }
 .wg small { font-size: 10px; } .wg .dn { color: #ffd6f0; } .wg .r { color: #ffb0b0; }
 .wg.town { border-color: #ffe08a; } .wg.here { outline: 3px solid #fff; box-shadow: 0 0 12px #fff; } .wg.unk { filter: grayscale(.55) brightness(.85); opacity: .85; }
@@ -181,6 +195,7 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
     <button data-open="quests" title="Caçadas (J)"><b>📜</b>J</button>
     <button data-open="bestiary" title="Bestiário (B)"><b>📖</b>B</button>
     <button data-open="pets" title="Mascotes (P)"><b>🐾</b>P</button>
+    <button data-open="talents" title="Talentos (T)"><b>🌟</b>T</button>
     <button data-open="options" title="Opções (O)"><b>⚙️</b>O</button>
   </div>
 </div>
@@ -207,6 +222,8 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
       <div class="crow"><label>Cor do cabelo</label><div class="opts" id="opt-hair"></div></div>
       <div class="crow"><label>Tom de pele</label><div class="opts" id="opt-skin"></div></div>
       <div class="crow"><label>Cor dos olhos</label><div class="opts" id="opt-eye"></div></div>
+      <div class="crow"><label>Origem</label><div class="opts" id="opt-origin"></div><div class="cdesc" id="origin-d"></div></div>
+      <div class="crow"><label>Dificuldade</label><div class="opts" id="opt-diff"></div><div class="cdesc" id="diff-d"></div></div>
       <div class="btnrow" style="justify-content:flex-start"><button id="btn-back">Voltar</button><button id="btn-create" class="big" style="min-width:200px">Começar aventura</button></div>
     </div>
   </div>
@@ -227,6 +244,7 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 <script src="src/12-game.js"></script>
 <script src="src/13-ui.js"></script>
 <script src="src/14-main.js"></script>
+<script src="src/15-story.js"></script>
 
 </body>
 </html>

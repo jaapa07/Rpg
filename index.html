@@ -32,7 +32,7 @@ button.danger { border-color: #d88a8a; background: linear-gradient(#fff, #fbe0e0
 #title-menu button:hover, #create .big:hover { transform: translateY(-1px); background: linear-gradient(#fffbe8, #ffdca0); }
 #save-info { color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; min-height: 16px; }
 .credits { position: absolute; bottom: 8px; right: 12px; color: rgba(255,255,255,.7); font-size: 11px; z-index: 3; }
-#create { display: none; position: relative; z-index: 3; background: var(--panel); border-radius: 16px; padding: 22px 26px; gap: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 2px solid #fff; align-items: center; }
+#create { display: none; position: relative; z-index: 3; background: var(--panel); border-radius: 16px; padding: 22px 26px; gap: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 2px solid #fff; align-items: center; max-height: 94vh; overflow-y: auto; }
 #create h2 { margin: 0 0 12px; font-family: Georgia, serif; color: #4a66c0; }
 .prevbox { width: 220px; height: 300px; border-radius: 14px; background: radial-gradient(circle at 50% 75%, #c8f0b0, #8fd16a 60%, #5aa84a); display: flex; align-items: flex-end; justify-content: center; position: relative; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); }
 .prevbox canvas { width: 200px; height: 280px; image-rendering: auto; }
@@ -139,7 +139,21 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
 #tip .tn { font-weight: bold; font-size: 14px; color: #ffe8a0; } #tip .tt { color: #a8b0d8; font-size: 11px; margin-bottom: 2px; } #tip .g { color: #8affa8; } #tip .m { color: #a8a8c8; } #tip .r { color: #ff8a8a; }
 @media (max-width: 1100px) { #chat { width: 300px; height: 110px; } #menu button { min-width: 34px; padding: 4px; } }
 .scroll { max-height: 56vh; overflow-y: auto; }
-.wgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+.cdesc { font-size: 12px; color: #5a5a7a; margin-top: 4px; max-width: 420px; min-height: 16px; }
+#create .opt { font-size: 12px; }
+.schoice { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border-radius: 8px; border: 2px solid #c8c0e8; background: #fff; cursor: pointer; }
+.schoice:hover { border-color: #7a8ae8; background: #f4f6ff; }
+.schoice.luz { border-left: 6px solid #f0b030; } .schoice.sombra { border-left: 6px solid #7a3ac8; }
+.schoice.locked { opacity: .5; cursor: not-allowed; }
+.storybox { background: #f6f2ff; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+.tgrid { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.trow { display: grid; grid-template-columns: 54px repeat(3, 1fr); gap: 6px; align-items: stretch; }
+.trow.lock { opacity: .45; } .tlv { font-weight: bold; color: #4a66c0; align-self: center; }
+.tal { text-align: left; padding: 6px; border-radius: 8px; border: 2px solid #d8d0f0; background: #fff; font-size: 12px; }
+.tal small { display: block; color: #6a6a8a; } .tal:not([disabled]) { border-color: #f0b030; cursor: pointer; animation: pulse 1.2s infinite alternate; }
+.tal.on, .tal.on[disabled] { border-color: #3ab05a; background: #eaffef; opacity: 1; } .tal.off { opacity: .5; }
+@keyframes pulse { to { box-shadow: 0 0 10px #f0b030; } }
+.wgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 6px; }
 .wg { background: linear-gradient(135deg, var(--c), var(--c2)); border: 2px solid rgba(0,0,0,.25); border-radius: 8px; padding: 5px; min-height: 64px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; font-size: 12px; display: flex; flex-direction: column; gap: 1px; cursor: default; }
 .wg small { font-size: 10px; } .wg .dn { color: #ffd6f0; } .wg .r { color: #ffb0b0; }
 .wg.town { border-color: #ffe08a; } .wg.here { outline: 3px solid #fff; box-shadow: 0 0 12px #fff; } .wg.unk { filter: grayscale(.55) brightness(.85); opacity: .85; }
@@ -181,6 +195,7 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
     <button data-open="quests" title="Caçadas (J)"><b>📜</b>J</button>
     <button data-open="bestiary" title="Bestiário (B)"><b>📖</b>B</button>
     <button data-open="pets" title="Mascotes (P)"><b>🐾</b>P</button>
+    <button data-open="talents" title="Talentos (T)"><b>🌟</b>T</button>
     <button data-open="options" title="Opções (O)"><b>⚙️</b>O</button>
   </div>
 </div>
@@ -207,6 +222,8 @@ button.mini { padding: 2px 8px; font-size: 12px; } button.wide { width: 100%; ma
       <div class="crow"><label>Cor do cabelo</label><div class="opts" id="opt-hair"></div></div>
       <div class="crow"><label>Tom de pele</label><div class="opts" id="opt-skin"></div></div>
       <div class="crow"><label>Cor dos olhos</label><div class="opts" id="opt-eye"></div></div>
+      <div class="crow"><label>Origem</label><div class="opts" id="opt-origin"></div><div class="cdesc" id="origin-d"></div></div>
+      <div class="crow"><label>Dificuldade</label><div class="opts" id="opt-diff"></div><div class="cdesc" id="diff-d"></div></div>
       <div class="btnrow" style="justify-content:flex-start"><button id="btn-back">Voltar</button><button id="btn-create" class="big" style="min-width:200px">Começar aventura</button></div>
     </div>
   </div>
@@ -304,13 +321,14 @@ const ELEM_TABLE = {
 function elemMod(atk, def) { return ELEM_TABLE[atk || 'neutro'][ELEM_LIST.indexOf(def || 'neutro')]; }
 const RACES = { fera: 'Fera', planta: 'Planta', inseto: 'Inseto', amorfo: 'Amorfo', morto: 'Morto-vivo', demonio: 'Demônio', elemental: 'Elemental', peixe: 'Aquático', dragao: 'Dragão', humano: 'Humanoide', anjo: 'Anjo' };
 const SIZES = { P: 'Pequeno', M: 'Médio', G: 'Grande' };
-const WTYPES = ['punho', 'adaga', 'espada', 'lanca', 'machado', 'maca', 'cajado', 'arco', 'katar'];
-const WEAPON_NAMES = { punho: 'Punhos', adaga: 'Adaga', espada: 'Espada', lanca: 'Lança', machado: 'Machado', maca: 'Maça', cajado: 'Cajado', arco: 'Arco', katar: 'Katar' };
+const WTYPES = ['punho', 'adaga', 'espada', 'lanca', 'machado', 'maca', 'cajado', 'arco', 'katar', 'soqueira', 'instrumento', 'livro'];
+const WEAPON_NAMES = { punho: 'Punhos', adaga: 'Adaga', espada: 'Espada', lanca: 'Lança', machado: 'Machado', maca: 'Maça', cajado: 'Cajado', arco: 'Arco', katar: 'Katar', soqueira: 'Soqueira', instrumento: 'Instrumento', livro: 'Grimório' };
 const WEAPON_SIZE = {
   punho: { P: 1, M: 1, G: 1 }, adaga: { P: 1, M: 0.75, G: 0.5 }, espada: { P: 0.75, M: 1, G: 0.75 }, lanca: { P: 0.75, M: 0.75, G: 1 },
   machado: { P: 0.5, M: 0.75, G: 1 }, maca: { P: 0.75, M: 1, G: 1 }, cajado: { P: 1, M: 1, G: 1 }, arco: { P: 1, M: 1, G: 0.75 }, katar: { P: 0.75, M: 1, G: 0.75 },
+  soqueira: { P: 1, M: 1, G: 0.75 }, instrumento: { P: 0.75, M: 1, G: 0.75 }, livro: { P: 1, M: 1, G: 1 },
 };
-const WEAPON_ASPD = { punho: 1.05, adaga: 1.15, espada: 1, lanca: 0.92, machado: 0.85, maca: 0.95, cajado: 0.9, arco: 0.95, katar: 1.1 };
+const WEAPON_ASPD = { punho: 1.05, adaga: 1.15, espada: 1, lanca: 0.92, machado: 0.85, maca: 0.95, cajado: 0.9, arco: 0.95, katar: 1.1, soqueira: 1.14, instrumento: 0.95, livro: 0.88 };
 const TWO_HANDED = ['arco', 'katar', 'machado', 'lanca'];
 const STATS = ['for', 'agi', 'vit', 'int', 'des', 'sor'];
 const STAT_NAMES = { for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR' };
@@ -334,34 +352,89 @@ const BASE_MAX = 99;
 const expNeed = (lv) => Math.round(14 * Math.pow(lv, 2.15) + 30);
 const jobNeed = (lv, tier) => Math.round((tier === 0 ? 10 : tier === 1 ? 18 : 26) * Math.pow(lv, 2.05) + 20);
 const statCost = (v) => Math.floor((v - 1) / 10) + 2;
-const HAIR_COLORS = ['#3a2a22', '#8a4a2a', '#e8c06a', '#d84a3a', '#5a7ad6', '#f0f0f0', '#e88ab8', '#4aa86a', '#8a5ad8', '#1a1a2a'];
-const SKIN_TONES = ['#ffe0c8', '#f2c8a0', '#d8a078', '#a8704a', '#7a4a30'];
-const HAIR_STYLES = ['Curto', 'Espetado', 'Longo', 'Rabo de cavalo', 'Tranças'];
+const HAIR_COLORS = ['#3a2a22', '#8a4a2a', '#e8c06a', '#d84a3a', '#5a7ad6', '#f0f0f0', '#e88ab8', '#4aa86a', '#8a5ad8', '#1a1a2a', '#ff8a3a', '#7fe0ff', '#c8c8d8', '#a83a5a'];
+const SKIN_TONES = ['#ffe0c8', '#f2c8a0', '#d8a078', '#a8704a', '#7a4a30', '#5a3422'];
+const EYE_COLORS = ['#3a5a9a', '#4a8a4a', '#8a4a2a', '#8a3aa8', '#c83a3a', '#d8a02a', '#2a2a2a', '#3ab8c8'];
+const HAIR_STYLES = ['Curto', 'Espetado', 'Longo', 'Rabo de cavalo', 'Tranças', 'Coque', 'Dois coques', 'Moicano'];
+
+// ===== Escolhas do personagem =====
+// Origem: bônus permanente pequeno + itens iniciais
+const ORIGINS = {
+  campones: { n: 'Filho(a) do Campo', d: 'Cresceu arando a terra da Vila Aurora. Resistente e forte.', fx: { vit: 2, for: 1 }, items: [['macaVerde', 20], ['cenoura', 10]], zeny: 0 },
+  erudito: { n: 'Aprendiz da Biblioteca', d: 'Passou a infância entre livros de magia. Mente afiada.', fx: { int: 2, des: 1 }, items: [['pocaoAzul', 4], ['w_livro_0', 1]], zeny: 0 },
+  cacador: { n: 'Caçador(a) da Floresta', d: 'Aprendeu a caçar no Bosque Sussurrante. Olhos de águia.', fx: { des: 2, agi: 1 }, items: [['w_arco_0', 1], ['ervaVerde', 5]], zeny: 0 },
+  nobre: { n: 'Herdeiro(a) Nobre', d: 'Família rica de Porto Maré. Sorte e bolsos cheios.', fx: { sor: 2, int: 1 }, items: [['boina', 1], ['pocaoLaranja', 5]], zeny: 1500 },
+  orfao: { n: 'Órfão(ã) do Porto', d: 'Sobreviveu nas docas sendo rápido(a) e esperto(a).', fx: { agi: 2, sor: 1 }, items: [['asaVento', 5], ['w_soqueira_0', 1]], zeny: 0 },
+  forja: { n: 'Filho(a) do Ferreiro', d: 'Martelou aço desde pequeno(a). Braços fortes.', fx: { for: 2, vit: 1 }, items: [['oridecon', 3], ['w_maca_0', 1]], zeny: 0 },
+  bardo: { n: 'Artista Itinerante', d: 'Viajou o continente cantando por moedas.', fx: { des: 1, int: 1, sor: 1 }, items: [['w_instrumento_0', 1], ['biscoitoSorte', 1]], zeny: 300 },
+};
+// Dificuldade
+const DIFFICULTY = {
+  facil: { n: 'Tranquilo', d: 'Monstros causam 35% menos dano e têm menos vida. Sem perda de EXP ao desmaiar.', mobDmg: 0.65, mobHp: 0.8, exp: 1, drop: 1, deathLoss: 0, c: '#6ac84a' },
+  normal: { n: 'Aventura', d: 'A experiência pensada para o jogo.', mobDmg: 1, mobHp: 1, exp: 1, drop: 1, deathLoss: 0.01, c: '#4a66c0' },
+  dificil: { n: 'Desafio', d: 'Monstros +35% de dano e +40% de vida. Recompensas: +40% EXP e +25% drops.', mobDmg: 1.35, mobHp: 1.4, exp: 1.4, drop: 1.25, deathLoss: 0.02, c: '#e0802a' },
+  pesadelo: { n: 'Pesadelo', d: 'Monstros +80% de dano e vida dobrada. +90% EXP e +50% drops. Desmaiar custa 4% da EXP.', mobDmg: 1.8, mobHp: 2, exp: 1.9, drop: 1.5, deathLoss: 0.04, c: '#c83a4a' },
+};
+// Talentos: a cada 10 níveis de base, escolha 1 entre 3
+const TALENTS = {
+  vigor: { n: 'Vigor', d: '+8% HP máximo e +20% de regeneração de HP.', fx: { maxHpPct: 8, hpRegenPct: 20 } },
+  reflexos: { n: 'Reflexos', d: '+6% de velocidade de ataque e +6 de esquiva.', fx: { aspdPct: 6, flee: 6 } },
+  estudioso: { n: 'Estudioso', d: '+8% de EXP ganha.', fx: { expPct: 8 } },
+  laminaAfiada: { n: 'Lâmina Afiada', d: '+5% de ATQ e +3% de crítico.', fx: { atkPct: 5, crit: 3 } },
+  menteClara: { n: 'Mente Clara', d: '+6% de ATQ mágico e +8% de SP máximo.', fx: { matkPct: 6, maxSpPct: 8 } },
+  sortudo: { n: 'Sortudo', d: '+12% de chance de drop e +12% de zeny.', fx: { dropPct: 12, zenyPct: 12 } },
+  pelePedra: { n: 'Pele de Pedra', d: '+10 DEF e +8 DEF mágica.', fx: { def: 10, mdef: 8 } },
+  passoVeloz: { n: 'Passo Veloz', d: '+12% de velocidade de movimento e +8 de esquiva.', fx: { moveSpd: 12, flee: 8 } },
+  conjurador: { n: 'Conjurador', d: 'Conjuração 8% mais rápida e +15% de regeneração de SP.', fx: { castPct: 8, spRegenPct: 15 } },
+  cacadorFeras: { n: 'Caçador de Feras', d: '+12% de dano contra Feras, Insetos e Plantas.', fx: { race: { fera: 12, inseto: 12, planta: 12 } } },
+  exorcista: { n: 'Exorcista', d: '+12% de dano contra Mortos-vivos, Demônios e Anjos.', fx: { race: { morto: 12, demonio: 12, anjo: 12 } } },
+  matadorDragoes: { n: 'Matador de Colossos', d: '+12% de dano contra Dragões, Elementais e Aquáticos.', fx: { race: { dragao: 12, elemental: 12, peixe: 12 } } },
+  resiliencia: { n: 'Resiliência', d: '+8% de resistência a todos os elementos.', fx: { resistAll: 8 } },
+  furiaInterior: { n: 'Fúria Interior', d: '+8% de ATQ e +5% de velocidade de ataque.', fx: { atkPct: 8, aspdPct: 5 } },
+  arcanoProfundo: { n: 'Arcano Profundo', d: '+10% de ATQ mágico e +4 INT.', fx: { matkPct: 10, int: 4 } },
+  golpeDuplo: { n: 'Golpe Duplo', d: '+10% de chance de atacar duas vezes (adagas, espadas, katares, soqueiras e punhos).', fx: { double: 10 } },
+  olhoAfiado: { n: 'Olho Afiado', d: '+15 de precisão e +5% de crítico.', fx: { hit: 15, crit: 5 } },
+  colosso: { n: 'Colosso', d: '+12% HP máximo e +5 VIT.', fx: { maxHpPct: 12, vit: 5 } },
+  mestreArmas: { n: 'Mestre de Armas', d: 'Sua arma ignora a penalidade de tamanho do alvo e +5 ATQ.', fx: { sizeFix: 1, atk: 5 } },
+  sabio: { n: 'Sábio', d: '+12% de EXP e +8% de SP máximo.', fx: { expPct: 12, maxSpPct: 8 } },
+  negociante: { n: 'Negociante', d: 'Compra 10% mais barato, vende 15% mais caro e +15% de zeny.', fx: { discount: 10, sellPct: 15, zenyPct: 15 } },
+  lenda: { n: 'Lenda Viva', d: '+3 em todos os atributos.', fx: { for: 3, agi: 3, vit: 3, int: 3, des: 3, sor: 3 } },
+  tempestade: { n: 'Tempestade de Golpes', d: '+10% de velocidade de ataque e +4% de crítico.', fx: { aspdPct: 10, crit: 4 } },
+  sangueAntigo: { n: 'Sangue Antigo', d: '+10% de ATQ e +10% de ATQ mágico.', fx: { atkPct: 10, matkPct: 10 } },
+  imortal: { n: 'Imortal', d: '+15% HP máximo e +10% de resistência elemental.', fx: { maxHpPct: 15, resistAll: 10 } },
+  executor: { n: 'Executor', d: '+15% de ATQ e +6% de crítico.', fx: { atkPct: 15, crit: 6 } },
+  arquimestre: { n: 'Arquimestre', d: '+15% de ATQ mágico e conjuração 10% mais rápida.', fx: { matkPct: 15, castPct: 10 } },
+};
+const TALENT_TIERS = [
+  [10, ['vigor', 'reflexos', 'estudioso']], [20, ['laminaAfiada', 'menteClara', 'sortudo']], [30, ['pelePedra', 'passoVeloz', 'conjurador']],
+  [40, ['cacadorFeras', 'exorcista', 'matadorDragoes']], [50, ['resiliencia', 'furiaInterior', 'arcanoProfundo']], [60, ['golpeDuplo', 'olhoAfiado', 'colosso']],
+  [70, ['mestreArmas', 'sabio', 'negociante']], [80, ['lenda', 'tempestade', 'sangueAntigo']], [90, ['imortal', 'executor', 'arquimestre']],
+];
 
 </script>
 <script>
-// ===== Classes (3 tiers, 13 classes) e habilidades =====
-// tier 0: Aprendiz → tier 1 (nível de classe 10) → tier 2 (nível de classe 40)
+// ===== Classes (3 tiers, 19 classes) e habilidades =====
+// tier 0: Aprendiz → tier 1 (nível de classe 10) → tier 2 (nível de classe 40, duas opções por classe)
 const CLASSES = {
   aprendiz: { n: 'Aprendiz', tier: 0, hp: 6, sp: 2, aspd: 0.95, maxJob: 10, color: '#c8a36b', color2: '#7a5a34', next: ['guardiao', 'arcanista', 'patrulheiro', 'clerigo', 'ladino', 'mercador'],
-    weapons: ['punho', 'adaga', 'espada', 'cajado', 'arco', 'maca'], skills: ['primeirosSocorros', 'golpeFirme', 'focoBasico'],
+    weapons: ['punho', 'adaga', 'espada', 'cajado', 'arco', 'maca', 'soqueira', 'instrumento', 'livro'], skills: ['primeirosSocorros', 'golpeFirme', 'focoBasico'],
     desc: 'Todo herói começa aqui. Chegue ao nível de classe 10 e fale com um Mestre de Classes.' },
-  guardiao: { n: 'Guardião', tier: 1, hp: 13, sp: 3, aspd: 0.9, maxJob: 50, color: '#4f7bd6', color2: '#d6b45a', next: ['cavaleiroRunico'],
+  guardiao: { n: 'Guardião', tier: 1, hp: 13, sp: 3, aspd: 0.9, maxJob: 50, color: '#4f7bd6', color2: '#d6b45a', next: ['cavaleiroRunico', 'paladino'],
     weapons: ['punho', 'adaga', 'espada', 'maca', 'lanca'], skills: ['golpeVigoroso', 'bradoSismico', 'peleDeFerro', 'furia', 'investida', 'provocar'],
     desc: 'Combatente corpo a corpo resistente. Usa escudos. Atributos: FOR, VIT, AGI.' },
-  arcanista: { n: 'Arcanista', tier: 1, hp: 5, sp: 9, aspd: 0.75, maxJob: 50, color: '#8a4fd6', color2: '#ffd36b', next: ['arquimago'],
-    weapons: ['punho', 'adaga', 'cajado'], skills: ['setaFogo', 'lancaGelo', 'relampago', 'meditacao', 'chuvaMeteoros', 'pedraAfiada'],
+  arcanista: { n: 'Arcanista', tier: 1, hp: 5, sp: 9, aspd: 0.75, maxJob: 50, color: '#8a4fd6', color2: '#ffd36b', next: ['arquimago', 'necromante'],
+    weapons: ['punho', 'adaga', 'cajado', 'livro'], skills: ['setaFogo', 'lancaGelo', 'relampago', 'meditacao', 'chuvaMeteoros', 'pedraAfiada'],
     desc: 'Mestre dos elementos. Magias poderosas à distância. Atributos: INT, DES.' },
-  patrulheiro: { n: 'Patrulheiro', tier: 1, hp: 8, sp: 4, aspd: 1.0, maxJob: 50, color: '#3e9a5a', color2: '#c98b4a', next: ['atiradorElite'],
+  patrulheiro: { n: 'Patrulheiro', tier: 1, hp: 8, sp: 4, aspd: 1.0, maxJob: 50, color: '#3e9a5a', color2: '#c98b4a', next: ['atiradorElite', 'domador'],
     weapons: ['punho', 'adaga', 'arco'], skills: ['tiroDuplo', 'chuvaFlechas', 'olhoAguia', 'disparoPerfurante', 'passoLeve', 'flechaGelida'],
     desc: 'Atirador(a) ágil que ataca de longe com arcos. Atributos: DES, AGI.' },
-  clerigo: { n: 'Clérigo', tier: 1, hp: 9, sp: 7, aspd: 0.85, maxJob: 50, color: '#f2f2f2', color2: '#e0b542', next: ['sumoSacerdote'],
-    weapons: ['punho', 'maca', 'cajado'], skills: ['cura', 'bencao', 'luzSagrada', 'agilidadeDivina', 'julgamento', 'exorcismo'],
+  clerigo: { n: 'Clérigo', tier: 1, hp: 9, sp: 7, aspd: 0.85, maxJob: 50, color: '#f2f2f2', color2: '#e0b542', next: ['sumoSacerdote', 'monge'],
+    weapons: ['punho', 'maca', 'cajado', 'soqueira'], skills: ['cura', 'bencao', 'luzSagrada', 'agilidadeDivina', 'julgamento', 'exorcismo'],
     desc: 'Suporte sagrado: cura, bênçãos e luz contra trevas e mortos-vivos. Atributos: INT, VIT, FOR.' },
-  ladino: { n: 'Ladino', tier: 1, hp: 8, sp: 4, aspd: 1.05, maxJob: 50, color: '#5a5a6a', color2: '#c83a4a', next: ['sombra'],
-    weapons: ['punho', 'adaga', 'espada', 'katar', 'arco'], skills: ['golpeDuplo', 'furto', 'laminaVenenosa', 'sumir', 'passoFantasma', 'dancaLaminas'],
+  ladino: { n: 'Ladino', tier: 1, hp: 8, sp: 4, aspd: 1.05, maxJob: 50, color: '#5a5a6a', color2: '#c83a4a', next: ['sombra', 'trovador'],
+    weapons: ['punho', 'adaga', 'espada', 'katar', 'arco', 'instrumento'], skills: ['golpeDuplo', 'furto', 'laminaVenenosa', 'sumir', 'passoFantasma', 'dancaLaminas'],
     desc: 'Ágil e traiçoeiro(a): ataques duplos, venenos, furtos e invisibilidade. Atributos: AGI, FOR, SOR.' },
-  mercador: { n: 'Mercador', tier: 1, hp: 10, sp: 4, aspd: 0.9, maxJob: 50, color: '#d89a3a', color2: '#6a4a2a', next: ['artifice'],
+  mercador: { n: 'Mercador', tier: 1, hp: 10, sp: 4, aspd: 0.9, maxJob: 50, color: '#d89a3a', color2: '#6a4a2a', next: ['artifice', 'alquimista'],
     weapons: ['punho', 'adaga', 'espada', 'machado', 'maca', 'lanca'], skills: ['descontoNato', 'chuvaMoedas', 'forcaBruta', 'gritoVendas', 'olhoClinico', 'atropelo'],
     desc: 'Comerciante robusto(a): compra barato, vende caro, acha mais tesouros e bate com machados. Atributos: FOR, VIT, SOR.' },
   cavaleiroRunico: { n: 'Cavaleiro Rúnico', tier: 2, hp: 17, sp: 4, aspd: 0.95, maxJob: 70, color: '#2a4a9a', color2: '#8fe8ff', parent: 'guardiao', next: [],
@@ -382,6 +455,24 @@ const CLASSES = {
   artifice: { n: 'Artífice', tier: 2, hp: 14, sp: 5, aspd: 0.95, maxJob: 70, color: '#8a5a2a', color2: '#ffb43b', parent: 'mercador', next: [],
     weapons: ['punho', 'adaga', 'espada', 'machado', 'maca', 'lanca'], skills: ['marteloTitanico', 'canhaoMoedas', 'forjaPerfeita', 'maestriaMachado', 'bombaAlquimica'],
     desc: 'Mestre ferreiro(a) e alquimista: martelos titânicos, bombas e canhões de moedas.' },
+  paladino: { n: 'Paladino', tier: 2, hp: 18, sp: 6, aspd: 0.9, maxJob: 70, color: '#f0f0ff', color2: '#ffd04a', parent: 'guardiao', next: [],
+    weapons: ['punho', 'adaga', 'espada', 'maca', 'lanca'], skills: ['escudoSagrado', 'cruzDivina', 'devocao', 'fe', 'granCruz'],
+    desc: 'Guardião abençoado pela luz. Escudo sagrado, cruzes divinas e a defesa mais alta do jogo.' },
+  necromante: { n: 'Necromante', tier: 2, hp: 7, sp: 13, aspd: 0.8, maxJob: 70, color: '#3a2a4a', color2: '#8affb0', parent: 'arcanista', next: [],
+    weapons: ['punho', 'adaga', 'cajado', 'livro'], skills: ['drenoVital', 'nevoaToxica', 'maldicao', 'pactoSombrio', 'buracoNegro'],
+    desc: 'Arcanista das trevas. Drena vida, espalha venenos e maldições e abre buracos negros.' },
+  domador: { n: 'Domador de Feras', tier: 2, hp: 12, sp: 6, aspd: 1.05, maxJob: 70, color: '#6a8a3a', color2: '#c87a3a', parent: 'patrulheiro', next: [],
+    weapons: ['punho', 'adaga', 'arco'], skills: ['ataqueFalcao', 'armadilhaExplosiva', 'armadilhaGelo', 'lacoSelvagem', 'revoada'],
+    desc: 'Patrulheiro(a) com um falcão fiel e armadilhas. Ótimo contra grupos e com mascotes.' },
+  monge: { n: 'Monge', tier: 2, hp: 15, sp: 7, aspd: 1.0, maxJob: 70, color: '#e8a04a', color2: '#8a3a2a', parent: 'clerigo', next: [],
+    weapons: ['punho', 'maca', 'soqueira'], skills: ['punhoFerro', 'comboCeleste', 'explosaoChi', 'corpoDiamante', 'asura'],
+    desc: 'Clérigo(a) que trocou o cajado pelos punhos. Combos rápidos e o devastador Punho de Asura.' },
+  trovador: { n: 'Trovador', tier: 2, hp: 10, sp: 8, aspd: 1.05, maxJob: 70, color: '#c84a8a', color2: '#ffd04a', parent: 'ladino', next: [],
+    weapons: ['punho', 'adaga', 'arco', 'instrumento'], skills: ['notaCortante', 'cancaoBravura', 'baladaRestauradora', 'sinfoniaCaos', 'virtuoso'],
+    desc: 'Ladino(a) que encanta com música: canções que fortalecem, notas cortantes e a Sinfonia do Caos.' },
+  alquimista: { n: 'Alquimista', tier: 2, hp: 13, sp: 8, aspd: 0.92, maxJob: 70, color: '#4a8a6a', color2: '#e8d04a', parent: 'mercador', next: [],
+    weapons: ['punho', 'adaga', 'espada', 'machado', 'maca', 'livro'], skills: ['lancaAcido', 'chuvaAcida', 'bombaGelo', 'elixirForca', 'pesquisaPocoes'],
+    desc: 'Mercador(a) cientista. Ácidos, bombas de gelo e elixires que dobram sua força.' },
 };
 for (const id in CLASSES) CLASSES[id].id = id;
 for (const id in CLASSES) for (const n of CLASSES[id].next) CLASSES[n].parent = CLASSES[n].parent || id;
@@ -475,6 +566,42 @@ const SKILLS = {
   forjaPerfeita: { n: 'Forja Perfeita', max: 10, type: 'buff', sp: (l) => 30 + l * 3, cast: () => 0.5, cd: 6, icon: 'hammer', dur: (l) => 60 + l * 10, buff: (l) => ({ atkPct: l * 3, hit: l * 3, sizeFix: 1 }), desc: (l) => `Por ${60 + l * 10}s: +${l * 3}% ATQ, +${l * 3} precisão e sua arma ignora penalidade de tamanho.` },
   maestriaMachado: { n: 'Maestria de Machado', max: 10, type: 'passive', icon: 'hammer', passive: (l) => ({ wmast: { machado: l * 4, maca: l * 3 }, atk: l * 5, def: l * 2 }), desc: (l) => `+${l * 4}% de dano com machados, +${l * 3}% com maças, +${l * 5} ATQ e +${l * 2} DEF.` },
   bombaAlquimica: { n: 'Bomba Alquímica', max: 10, type: 'aoeTarget', physical: true, elem: 'fogo', sp: (l) => 25 + l * 3, cast: () => 0.5, cd: 1.8, icon: 'fire', radius: () => 3, mult: (l) => 1.8 + 0.45 * l, hits: () => 2, range: 8, status: ['queimadura', () => 25], req: 10, desc: (l) => `Arremessa uma bomba: 2 explosões de ${pct(1.8 + 0.45 * l)} de Fogo em área.` },
+  // --- Paladino ---
+  escudoSagrado: { n: 'Escudo Sagrado', max: 10, type: 'melee', elem: 'sagrado', sp: (l) => 16 + l * 2, cast: () => 0, cd: 1, icon: 'shield', mult: (l) => 2.4 + 0.4 * l, stun: 1.5, desc: (l) => `Golpe Sagrado com o escudo: ${pct(2.4 + 0.4 * l)} e atordoa por 1,5s.` },
+  cruzDivina: { n: 'Cruz Divina', max: 10, type: 'aoeSelf', elem: 'sagrado', sp: (l) => 24 + l * 3, cast: () => 0.3, cd: 2, icon: 'holy', radius: () => 3.4, mult: (l) => 1.6 + 0.35 * l, hits: () => 2, status: ['cego', () => 15], desc: (l) => `Cruz de luz ao redor: 2 golpes de ${pct(1.6 + 0.35 * l)} Sagrado. Pode cegar.` },
+  devocao: { n: 'Devoção', max: 10, type: 'buff', sp: (l) => 30 + l * 3, cast: () => 0, cd: 6, icon: 'shield', dur: (l) => 50 + l * 6, buff: (l) => ({ def: l * 5, mdef: l * 3, resistAll: l * 2, raceRes: { morto: l * 3, demonio: l * 3 } }), desc: (l) => `Por ${50 + l * 6}s: +${l * 5} DEF, +${l * 3} DEF mágica, ${l * 2}% resistência elemental e −${l * 3}% de dano de Mortos-vivos e Demônios.` },
+  fe: { n: 'Fé Inabalável', max: 10, type: 'passive', icon: 'bless', passive: (l) => ({ maxHpPct: l * 2, resist: { sagrado: l * 3, sombrio: l * 2 }, race: { morto: l * 2, demonio: l * 2 } }), desc: (l) => `+${l * 2}% HP, resistência a Sagrado e Sombrio e +${l * 2}% de dano contra Mortos-vivos e Demônios.` },
+  granCruz: { n: 'Grã-Cruz', max: 10, type: 'aoeSelf', elem: 'sagrado', sp: (l) => 50 + l * 5, cast: () => 0.8, cd: 4, icon: 'holy', radius: () => 4.6, mult: (l) => 2.6 + 0.6 * l, hits: () => 2, req: 20, desc: (l) => `Cruz gigante de luz: 2 golpes de ${pct(2.6 + 0.6 * l)} Sagrado em área enorme. Requer nível de classe 20.` },
+  // --- Necromante ---
+  drenoVital: { n: 'Dreno Vital', max: 10, type: 'bolt', elem: 'sombrio', magic: true, sp: (l) => 14 + l * 2, cast: (l) => 0.6 + l * 0.06, cd: 0.6, icon: 'shadow', hits: () => 1, mult: (l) => 1.8 + 0.3 * l, range: 9, lifesteal: (l) => 0.1 + l * 0.02, desc: (l) => `Rouba a vida: ${pct(1.8 + 0.3 * l)} Sombrio e recupera ${10 + l * 2}% do dano como HP.` },
+  nevoaToxica: { n: 'Névoa Tóxica', max: 10, type: 'aoeTarget', elem: 'veneno', magic: true, sp: (l) => 26 + l * 3, cast: (l) => 1 + l * 0.08, cd: 2, icon: 'poison', radius: () => 3.4, mult: (l) => 0.9 + 0.22 * l, hits: () => 3, range: 9, status: ['veneno', (l) => 30 + l * 4], desc: (l) => `Nuvem venenosa: 3 golpes de ${pct(0.9 + 0.22 * l)} de Veneno, ${30 + l * 4}% de chance de envenenar.` },
+  maldicao: { n: 'Maldição', max: 10, type: 'aoeTarget', elem: 'sombrio', magic: true, sp: (l) => 22 + l * 2, cast: () => 0.6, cd: 3, icon: 'eye', radius: () => 3.2, mult: (l) => 0.8 + 0.2 * l, hits: () => 1, range: 9, status: ['lento', (l) => 40 + l * 5], desc: (l) => `Amaldiçoa a área: ${pct(0.8 + 0.2 * l)} Sombrio e ${40 + l * 5}% de chance de deixar os monstros lentos.` },
+  pactoSombrio: { n: 'Pacto Sombrio', max: 10, type: 'buff', sp: (l) => 35 + l * 3, cast: () => 0, cd: 8, icon: 'shadow', dur: (l) => 40 + l * 5, buff: (l) => ({ matkPct: l * 4, castPct: l * 1.5 }), desc: (l) => `Por ${40 + l * 5}s: +${l * 4}% ATQ mágico e conjuração ${l * 1.5}% mais rápida.` },
+  buracoNegro: { n: 'Buraco Negro', max: 10, type: 'aoeTarget', elem: 'sombrio', magic: true, sp: (l) => 70 + l * 6, cast: (l) => 2.4 + l * 0.12, cd: 8, icon: 'shadow', radius: () => 4.6, mult: (l) => 1.4 + 0.35 * l, hits: () => 4, range: 10, req: 25, status: ['atordoado', () => 20], desc: (l) => `Abre um buraco negro: 4 golpes de ${pct(1.4 + 0.35 * l)} Sombrio em área enorme. Requer nível de classe 25.` },
+  // --- Domador de Feras ---
+  ataqueFalcao: { n: 'Ataque do Falcão', max: 10, type: 'bolt', elem: 'vento', physical: true, sp: (l) => 12 + l * 2, cast: () => 0, cd: 0.8, icon: 'wind', hits: () => 2, mult: (l) => 1.2 + 0.25 * l, range: 9, sure: true, desc: (l) => `Seu falcão mergulha 2 vezes: ${pct(1.2 + 0.25 * l)} de Vento cada, sem errar.` },
+  armadilhaExplosiva: { n: 'Armadilha Explosiva', max: 10, type: 'aoeTarget', physical: true, elem: 'fogo', sp: (l) => 18 + l * 2, cast: () => 0.3, cd: 1.5, icon: 'fire', radius: () => 2.8, mult: (l) => 2 + 0.4 * l, hits: () => 1, range: 7, stun: 1, desc: (l) => `Armadilha que explode: ${pct(2 + 0.4 * l)} de Fogo em área e atordoa.` },
+  armadilhaGelo: { n: 'Armadilha de Gelo', max: 10, type: 'aoeTarget', physical: true, elem: 'agua', vis: 'ice', sp: (l) => 18 + l * 2, cast: () => 0.3, cd: 2, icon: 'ice', radius: () => 3, mult: (l) => 1.4 + 0.3 * l, hits: () => 1, range: 7, status: ['congelado', (l) => 25 + l * 4], desc: (l) => `Armadilha gélida: ${pct(1.4 + 0.3 * l)} de Água e ${25 + l * 4}% de chance de congelar.` },
+  lacoSelvagem: { n: 'Laço Selvagem', max: 10, type: 'passive', icon: 'eye', passive: (l) => ({ des: l, agi: Math.ceil(l / 2), race: { fera: l * 3 }, petPct: l * 10 }), desc: (l) => `+${l} DES, +${Math.ceil(l / 2)} AGI, +${l * 3}% de dano contra Feras e bônus do mascote +${l * 10}%.` },
+  revoada: { n: 'Revoada', max: 10, type: 'aoeTarget', physical: true, elem: 'vento', vis: 'arrows', sp: (l) => 40 + l * 4, cast: () => 0.6, cd: 3, icon: 'wind', radius: () => 4, mult: (l) => 1.2 + 0.3 * l, hits: () => 3, range: 9, req: 20, desc: (l) => `Um bando de falcões ataca a área: 3 golpes de ${pct(1.2 + 0.3 * l)} de Vento. Requer nível de classe 20.` },
+  // --- Monge ---
+  punhoFerro: { n: 'Punho de Ferro', max: 10, type: 'passive', icon: 'fury', passive: (l) => ({ wmast: { soqueira: l * 4, punho: l * 6 }, atk: l * 4, aspdPct: l }), desc: (l) => `+${l * 4}% de dano com soqueiras, +${l * 6}% de mãos vazias, +${l * 4} ATQ e +${l}% velocidade de ataque.` },
+  comboCeleste: { n: 'Combo Celeste', max: 10, type: 'melee', sp: (l) => 12 + l * 2, cast: () => 0, cd: 0.6, icon: 'fury', hits: () => 3, mult: (l) => 0.9 + 0.2 * l, desc: (l) => `Sequência de 3 golpes de ${pct(0.9 + 0.2 * l)} cada.` },
+  explosaoChi: { n: 'Explosão de Chi', max: 10, type: 'line', elem: 'sagrado', sp: (l) => 22 + l * 3, cast: () => 0.4, cd: 1.6, icon: 'bless', mult: (l) => 2 + 0.45 * l, length: 7, desc: (l) => `Onda de energia vital em linha: ${pct(2 + 0.45 * l)} Sagrado.` },
+  corpoDiamante: { n: 'Corpo de Diamante', max: 10, type: 'buff', sp: (l) => 30 + l * 2, cast: () => 0, cd: 6, icon: 'shield', dur: (l) => 40 + l * 6, buff: (l) => ({ def: l * 4, flee: l * 3, hpRegenPct: l * 15, aspdPct: l }), desc: (l) => `Por ${40 + l * 6}s: +${l * 4} DEF, +${l * 3} esquiva, +${l * 15}% regeneração e +${l}% velocidade de ataque.` },
+  asura: { n: 'Punho de Asura', max: 10, type: 'dash', sp: (l) => 60 + l * 8, cast: () => 0.6, cd: 6, icon: 'fury', range: (l) => 6, mult: (l) => 7 + 1.4 * l, stun: 2, req: 25, desc: (l) => `Avança e desfere um golpe colossal de ${pct(7 + 1.4 * l)} que nunca erra. Requer nível de classe 25.` },
+  // --- Trovador ---
+  notaCortante: { n: 'Nota Cortante', max: 10, type: 'bolt', elem: 'vento', magic: true, sp: (l) => 10 + l * 2, cast: () => 0.3, cd: 0.5, icon: 'wind', hits: (l) => 1 + Math.floor(l / 4), mult: (l) => 1.3 + 0.2 * l, range: 9, desc: (l) => `Dispara ${1 + Math.floor(l / 4)} nota(s) afiada(s) de ${pct(1.3 + 0.2 * l)} de ATQ mágico de Vento.` },
+  cancaoBravura: { n: 'Canção da Bravura', max: 10, type: 'buff', sp: (l) => 30 + l * 3, cast: () => 0.5, cd: 6, icon: 'star', dur: (l) => 60 + l * 8, buff: (l) => ({ atkPct: l * 3, matkPct: l * 3, aspdPct: l * 1.5 }), desc: (l) => `Por ${60 + l * 8}s: +${l * 3}% ATQ e ATQ mágico e +${l * 1.5}% velocidade de ataque.` },
+  baladaRestauradora: { n: 'Balada Restauradora', max: 10, type: 'heal', sp: (l) => 25 + l * 3, cast: () => 0.8, cd: 2, icon: 'heal', heal: (l, p) => Math.floor((p.baseLv + p.st.int + p.st.des) / 6) * (6 + l * 8) + 60, cure: true, desc: (l) => `Canção que cura (nível ${l}) e remove efeitos negativos.` },
+  sinfoniaCaos: { n: 'Sinfonia do Caos', max: 10, type: 'aoeSelf', elem: 'fantasma', sp: (l) => 40 + l * 4, cast: () => 0.6, cd: 3, icon: 'bolt', radius: () => 4.2, mult: (l) => 1.2 + 0.3 * l, hits: () => 3, req: 20, status: ['atordoado', (l) => 10 + l * 2], desc: (l) => `Acordes caóticos: 3 golpes de ${pct(1.2 + 0.3 * l)} Fantasma ao redor, podem atordoar. Requer nível de classe 20.` },
+  virtuoso: { n: 'Virtuoso', max: 10, type: 'passive', icon: 'star', passive: (l) => ({ wmast: { instrumento: l * 4, arco: l * 2 }, des: l, sor: Math.ceil(l / 2), matk: l * 5 }), desc: (l) => `+${l * 4}% de dano com instrumentos, +${l} DES, +${Math.ceil(l / 2)} SOR e +${l * 5} ATQ mágico.` },
+  // --- Alquimista ---
+  lancaAcido: { n: 'Lança-Ácido', max: 10, type: 'bolt', elem: 'veneno', physical: true, sp: (l) => 14 + l * 2, cast: () => 0.3, cd: 0.7, icon: 'poison', hits: () => 1, mult: (l) => 2.2 + 0.4 * l, range: 8, sure: true, status: ['veneno', (l) => 20 + l * 2], desc: (l) => `Frasco de ácido: ${pct(2.2 + 0.4 * l)} de Veneno que nunca erra e pode envenenar.` },
+  chuvaAcida: { n: 'Chuva Ácida', max: 10, type: 'aoeTarget', elem: 'veneno', physical: true, sp: (l) => 30 + l * 3, cast: () => 0.6, cd: 2.5, icon: 'rain', radius: () => 3.6, mult: (l) => 1 + 0.25 * l, hits: () => 3, range: 8, status: ['veneno', () => 25], desc: (l) => `Chuva corrosiva: 3 golpes de ${pct(1 + 0.25 * l)} de Veneno em área.` },
+  bombaGelo: { n: 'Bomba de Gelo', max: 10, type: 'aoeTarget', elem: 'agua', physical: true, vis: 'ice', sp: (l) => 25 + l * 3, cast: () => 0.5, cd: 2, icon: 'ice', radius: () => 3, mult: (l) => 1.8 + 0.4 * l, hits: () => 1, range: 8, status: ['congelado', (l) => 20 + l * 3], desc: (l) => `Explosão gélida: ${pct(1.8 + 0.4 * l)} de Água e ${20 + l * 3}% de chance de congelar.` },
+  elixirForca: { n: 'Elixir de Força', max: 10, type: 'buff', sp: (l) => 30 + l * 3, cast: () => 0.3, cd: 8, icon: 'fury', dur: (l) => 60 + l * 8, buff: (l) => ({ for: l * 2, vit: l, atkPct: l * 3, maxHpPct: l * 2 }), desc: (l) => `Por ${60 + l * 8}s: +${l * 2} FOR, +${l} VIT, +${l * 3}% ATQ e +${l * 2}% HP.` },
+  pesquisaPocoes: { n: 'Pesquisa de Poções', max: 10, type: 'passive', icon: 'heal', passive: (l) => ({ potionPct: l * 6, int: l, matk: l * 4, resist: { veneno: l * 4 } }), desc: (l) => `Poções curam +${l * 6}% e +${l} INT, +${l * 4} ATQ mágico e ${l * 4}% resistência a Veneno.` },
 };
 for (const id in SKILLS) SKILLS[id].id = id;
 
@@ -523,7 +650,7 @@ const MATERIALS = [
   { k: 'celestial', n: 'Celestial', lv: 90, c: '#ffe27a' },
 ];
 const ELEM_ADJ = { fogo: 'Flamejante', agua: 'Glacial', terra: 'Telúric*', vento: 'Tempestuos*', sagrado: 'Sagrad*', sombrio: 'Sombri*', veneno: 'Peçonhent*', fantasma: 'Espectral', morto: 'Macabr*' };
-const FEM = ['Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
+const FEM = ['Soqueira', 'Harpa', 'Lira', 'Flauta', 'Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
 // concorda adjetivo com o substantivo: 'Rúnic*' → Rúnico/Rúnica/Rúnicos/Rúnicas
 function agree(word, noun) {
   const first = noun.split(' ')[0], f = FEM.includes(first), pl = /s$/.test(first);
@@ -540,6 +667,7 @@ const tierOf = (lv) => { let t = 0; for (let i = 0; i < MATERIALS.length; i++) i
 const WTYPE_GEN = {
   adaga: { mul: 0.75, n: 'Adaga', crit: 3 }, espada: { mul: 1, n: 'Espada' }, lanca: { mul: 1.1, n: 'Lança' }, machado: { mul: 1.22, n: 'Machado' },
   maca: { mul: 1, n: 'Maça' }, cajado: { mul: 0.45, n: 'Cajado', matk: 0.95 }, arco: { mul: 0.95, n: 'Arco' }, katar: { mul: 1.05, n: 'Katar', crit: 6 },
+  soqueira: { mul: 0.86, n: 'Soqueira', crit: 2 }, instrumento: { mul: 0.62, n: 'Alaúde', matk: 0.6 }, livro: { mul: 0.3, n: 'Grimório', matk: 1.05 },
 };
 const ELEM_ROT = ['fogo', 'agua', 'vento', 'terra', 'sagrado', 'sombrio', 'veneno'];
 const wPrice = (t) => Math.round(60 * Math.pow(t + 1, 2.7));
@@ -583,6 +711,18 @@ UQ('arcoSerafim', 'Arco do Serafim', 'arco', 310, 95, 1, { elem: 'sagrado', bonu
 UQ('katarEscorpiao', 'Katar do Imperador', 'katar', 190, 54, 1, { elem: 'veneno', bonus: { crit: 12, agi: 3 }, c: '#d8342a' });
 UQ('katarSombras', 'Katar das Sombras', 'katar', 290, 86, 2, { elem: 'sombrio', bonus: { crit: 15, agi: 6 }, c: '#4a2a6a' });
 UQ('lancaLeviata', 'Lança do Leviatã', 'lanca', 250, 64, 1, { elem: 'agua', bonus: { for: 4, des: 4 }, c: '#3a8ad8' });
+UQ('soqueiraDragao', 'Garras do Dragão de Jade', 'soqueira', 260, 78, 1, { elem: 'vento', bonus: { agi: 5, for: 3, aspdPct: 5 }, c: '#5ad8a0' });
+UQ('soqueiraUrso', 'Punhos do Rei Urso', 'soqueira', 90, 26, 1, { bonus: { for: 3, vit: 2 }, c: '#8a5a3a' });
+UQ('harpaSereia', 'Harpa da Sereia', 'instrumento', 140, 56, 2, { matk: 110, elem: 'agua', bonus: { int: 3, des: 3 }, c: '#7fe0ff' });
+UQ('alaudeKitsune', 'Alaúde da Kitsune', 'instrumento', 120, 54, 1, { matk: 90, elem: 'fogo', bonus: { sor: 5, agi: 3 }, c: '#ff8ab8' });
+UQ('grimorioSombras', 'Grimório do Capitão', 'livro', 40, 66, 1, { matk: 230, elem: 'sombrio', bonus: { int: 5, maxSpPct: 8 }, c: '#4a2a6a' });
+UQ('grimorioEstelar', 'Grimório Estelar', 'livro', 60, 97, 2, { matk: 380, bonus: { int: 10, castPct: 12, matkPct: 5 }, c: '#c8a8ff' });
+UQ('lancaGigante', 'Lança do Rei Gigante', 'lanca', 330, 88, 1, { elem: 'terra', bonus: { for: 6, vit: 4, maxHpPct: 5 }, c: '#a8a8b8' });
+UQ('arcoLunar', 'Arco Lunar', 'arco', 270, 82, 2, { elem: 'sagrado', bonus: { des: 6, agi: 4, crit: 5 }, c: '#d8e0ff' });
+UQ('espadaCoral', 'Sabre do Kraken', 'espada', 220, 66, 1, { elem: 'agua', bonus: { for: 4, agi: 3, hpRegenPct: 20 }, c: '#ff8a8a' });
+UQ('machadoCogumelo', 'Machado Fúngico', 'machado', 120, 34, 1, { elem: 'veneno', bonus: { vit: 3, poisonChance: 8 }, c: '#c84a3a' });
+UQ('cajadoTempestade', 'Cetro da Tempestade', 'cajado', 70, 62, 2, { matk: 210, elem: 'vento', bonus: { int: 5, des: 3, castPct: 6 }, c: '#ffe04a' });
+UQ('katarGigante', 'Katar Ciclópico', 'katar', 300, 84, 1, { bonus: { crit: 10, for: 5 }, c: '#c8b090' });
 UQ('adagaFatuo', 'Punhal Fátuo', 'adaga', 120, 40, 1, { elem: 'fantasma', bonus: { int: 3, matk: 40 }, c: '#8affd0' });
 
 // ---------- Armaduras, escudos, capas, calçados (gerados) ----------
@@ -619,6 +759,14 @@ AU('escudoDragao', 'Escudo Dracônico', 'shield', 34, 62, 1, { mdef: 10, resist:
 AU('capaFenix', 'Capa da Fênix', 'garment', 18, 90, 1, { mdef: 10, bonus: { hpRegenPct: 60, agi: 3 }, resist: { fogo: 25 }, icon: { t: 'cape', c: '#ff8a3a' } });
 AU('capaGrifo', 'Capa de Penas', 'garment', 10, 56, 1, { bonus: { flee: 25, moveSpd: 8 }, icon: { t: 'cape', c: '#e8d0a0' } });
 AU('botasVento', 'Botas do Vento', 'shoes', 8, 40, 1, { bonus: { agi: 3, moveSpd: 12 }, icon: { t: 'boots', c: '#7be38f' } });
+AU('armaduraJade', 'Armadura de Jade', 'armor', 50, 76, 1, { mdef: 16, bonus: { vit: 4, agi: 3, maxHpPct: 6 }, resist: { vento: 20 }, icon: { t: 'armor', c: '#5ad8a0' } });
+AU('vesteEstelar', 'Manto Estelar', 'armor', 44, 97, 2, { mdef: 44, bonus: { int: 6, des: 4, castPct: 6 }, icon: { t: 'armor', c: '#b8a0ff' } });
+AU('escudoConcha', 'Escudo de Concha', 'shield', 12, 18, 1, { mdef: 6, bonus: { maxHp: 150 }, resist: { agua: 15 }, icon: { t: 'shield', c: '#ffd0c0' } });
+AU('escudoGigante', 'Escudo da Fortaleza', 'shield', 42, 88, 1, { mdef: 14, bonus: { vit: 5, maxHpPct: 6 }, icon: { t: 'shield', c: '#a8a8b8' } });
+AU('capaKraken', 'Capa de Tinta', 'garment', 14, 66, 1, { bonus: { flee: 18, agi: 3 }, resist: { agua: 20 }, icon: { t: 'cape', c: '#4a2a6a' } });
+AU('capaCervo', 'Manto de Musgo', 'garment', 5, 16, 1, { bonus: { hpRegenPct: 30, vit: 1 }, icon: { t: 'cape', c: '#6ac84a' } });
+AU('botasNavio', 'Botas do Marujo', 'shoes', 14, 62, 1, { bonus: { agi: 3, sor: 3, moveSpd: 6 }, icon: { t: 'boots', c: '#6a4a2a' } });
+AU('botasTempestade', 'Botas da Tempestade', 'shoes', 18, 62, 1, { bonus: { agi: 5, moveSpd: 10, aspdPct: 3 }, icon: { t: 'boots', c: '#ffe04a' } });
 AU('botasAbismo', 'Botas do Abismo', 'shoes', 22, 85, 1, { bonus: { maxHpPct: 8, flee: 10 }, icon: { t: 'boots', c: '#4a2a6a' } });
 
 // ---------- Chapéus (aparecem no personagem!) ----------
@@ -648,6 +796,14 @@ H('chifresSombrios', 'Chifres Sombrios', 'chifres', 7, 60, 1, 0, { for: 3, int: 
 H('tiaraGelo', 'Tiara da Rainha', 'tiaraGelo', 6, 66, 1, 0, { int: 5, des: 2 });
 H('aureola', 'Auréola', 'aureola', 6, 80, 1, 0, { int: 4, vit: 4 }, { resist: { sombrio: 15 } });
 H('coroaSolar', 'Coroa Solar', 'coroaSolar', 9, 90, 1, 0, { for: 4, int: 4, des: 4, maxHpPct: 5 });
+H('flordeSakura', 'Flor de Sakura', 'sakura', 2, 40, 1, 12000, { sor: 2, agi: 2 });
+H('chapeuBardo', 'Chapéu de Trovador', 'bardo', 3, 30, 1, 11000, { des: 2, int: 2 });
+H('faixaMonge', 'Faixa do Monge', 'faixa', 3, 30, 1, 9000, { for: 2, agi: 2 });
+H('orelhasUrso', 'Orelhas de Urso', 'urso', 3, 22, 0, 0, { vit: 3, maxHp: 120 });
+H('chifresCervo', 'Galhada do Cervo', 'cervo', 4, 16, 1, 0, { vit: 2, int: 2 });
+H('mascaraKitsune', 'Máscara de Kitsune', 'kitsune', 5, 54, 1, 0, { agi: 3, sor: 3, crit: 4 });
+H('chapeuCapitao', 'Tricórnio do Capitão', 'capitao', 6, 66, 1, 0, { for: 3, sor: 4, zenyPct: 8 });
+H('coroaEstelar', 'Coroa Estelar', 'estelar', 10, 97, 1, 0, { for: 4, agi: 4, vit: 4, int: 4, des: 4, sor: 4 });
 H('elmoDraconico', 'Elmo Dracônico', 'elmoDragao', 12, 82, 1, 0, { for: 5, vit: 3 });
 
 // ---------- Acessórios ----------
@@ -667,6 +823,12 @@ AC('cinturaoTita', 'Cinturão do Titã', 88, 1, 0, { for: 6, vit: 6 }, '#ff6a2a'
 AC('plumaFenix', 'Pluma da Fênix', 92, 1, 0, { agi: 5, int: 5, hpRegenPct: 40 }, '#ff8a3a');
 AC('seloSerafim', 'Selo do Serafim', 99, 1, 0, { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 }, '#ffffff');
 AC('coroaInseto', 'Broche da Rainha Vespa', 36, 1, 0, { agi: 3, aspdPct: 5 }, '#ffd04a');
+AC('olhoAbissal', 'Olho Abissal', 92, 1, 0, { int: 6, des: 4, matkPct: 5 }, '#4a2a8a');
+AC('selagemJade', 'Selo de Jade', 78, 1, 0, { for: 4, agi: 4, hit: 10 }, '#5ad8a0');
+AC('dentesKraken', 'Colar do Kraken', 66, 1, 0, { vit: 4, for: 3, hpRegenPct: 25 }, '#ff8a8a');
+AC('chocalhoCogumelo', 'Esporo Dourado', 36, 1, 0, { vit: 3, int: 2, spRegenPct: 20 }, '#ffd04a');
+AC('sininhoEspantalho', 'Sininho de Palha', 9, 1, 0, { sor: 2, dropPct: 5 }, '#e8c06a');
+AC('anelTempestade', 'Anel da Tempestade', 62, 1, 0, { agi: 4, des: 4 }, '#ffe04a', { resist: { vento: 15 } });
 AC('pedraEsqueleto', 'Osso do Rei', 45, 1, 0, { for: 3, vit: 3 }, '#f0ead8');
 
 // ---------- Itens de domesticação (mascotes) ----------
@@ -681,6 +843,12 @@ const PETS = {
   querubim: { item: 'harpaMinuscula', n: 'Harpa Minúscula', bonus: { int: 4, spRegenPct: 25 }, d: '+4 INT e +25% regeneração de SP' },
   javali: { item: 'trufaSelvagem', n: 'Trufa Selvagem', bonus: { for: 2, def: 4 }, d: '+2 FOR e +4 DEF' },
   fogoFatuo: { item: 'lanternaVazia', n: 'Lanterna Vazia', bonus: { matkPct: 4, sor: 2 }, d: '+4% ATQ mágico e +2 SOR' },
+  cervinho: { item: 'brotoDoce', n: 'Broto Doce', bonus: { vit: 2, hpRegenPct: 15 }, d: '+2 VIT e +15% regeneração de HP' },
+  ursinho: { item: 'favoMel', n: 'Favo de Mel', bonus: { for: 3, maxHp: 100 }, d: '+3 FOR e +100 HP' },
+  gatoSakura: { item: 'bolinhoSakura', n: 'Bolinho de Sakura', bonus: { agi: 3, sor: 3 }, d: '+3 AGI e +3 SOR' },
+  macaquinho: { item: 'bananaDourada', n: 'Banana Dourada', bonus: { agi: 2, dropPct: 5 }, d: '+2 AGI e +5% de drop' },
+  mimico: { item: 'moedaFalsa', n: 'Moeda Falsa', bonus: { zenyPct: 15, sor: 3 }, d: '+15% zeny e +3 SOR' },
+  gatoLunar: { item: 'leiteLunar', n: 'Leite Lunar', bonus: { int: 4, matkPct: 5 }, d: '+4 INT e +5% ATQ mágico' },
 };
 for (const mob in PETS) { const pt = PETS[mob]; defItem(pt.item, { n: pt.n, type: 'use', price: 2500, tame: mob, icon: { t: 'food', c: '#ffd76b' }, d: `Use perto de um monstro desta espécie (enfraquecido) para tentar domesticá-lo. Mascote dá: ${pt.d}.` }); }
 
@@ -772,47 +940,51 @@ function defMob(id, o) {
 const FAMILIES = [
   ['blob', 'amorfo', 'P', { spd: 1.5 }, ['Gelatina', 'Núcleo Viscoso'], [
     ['gotinha', 'Gotinha', 1, 'agua', '#79cfff', '#d4f3ff'], ['gotaMel', 'Gota de Mel', 6, 'terra', '#ffc84a', '#fff0b0'], ['gotaVeneno', 'Gota Tóxica', 30, 'veneno', '#a0e04a', '#e8ffb0', { aggro: true }],
-    ['gotaMagma', 'Gota de Magma', 64, 'fogo', '#ff6a2a', '#ffd04a', { aggro: true }], ['gotaSombria', 'Gota Sombria', 74, 'sombrio', '#6a4aa8', '#c8a8ff', { aggro: true }], ['gotaCelestial', 'Gota Celestial', 86, 'sagrado', '#fff4b0', '#ffffff']]],
+    ['gotaMagma', 'Gota de Magma', 64, 'fogo', '#ff6a2a', '#ffd04a', { aggro: true }], ['gotaSombria', 'Gota Sombria', 74, 'sombrio', '#6a4aa8', '#c8a8ff', { aggro: true }], ['gotaCelestial', 'Gota Celestial', 86, 'sagrado', '#fff4b0', '#ffffff'],
+    ['gotaSal', 'Gota Salina', 38, 'agua', '#f4f4ff', '#c8d8e8'], ['gotaLunar', 'Gota Lunar', 84, 'sagrado', '#c8d8ff', '#ffffff'], ['gotaEstelar', 'Gota Estelar', 95, 'fantasma', '#4a3a8a', '#ffd0ff', { aggro: true }]]],
   ['sprout', 'planta', 'P', { spd: 1.2 }, ['Folha Macia', 'Semente'], [
     ['brotinho', 'Brotinho', 3, 'terra', '#7fd46a', '#ffd2e6', { drops: [['tiaraFlores', 0.01]] }], ['brotoEspinho', 'Broto Espinhento', 15, 'terra', '#4ab84a', '#ff6a8a', { aggro: true }],
-    ['brotoLodo', 'Broto do Lodo', 34, 'veneno', '#6a8a3a', '#c8a8ff'], ['flordeGelo', 'Flor de Gelo', 58, 'agua', '#bfe8ff', '#ffffff'], ['flordeCeu', 'Flor do Céu', 82, 'sagrado', '#ffe0f0', '#ffd04a']]],
+    ['brotoLodo', 'Broto do Lodo', 34, 'veneno', '#6a8a3a', '#c8a8ff'], ['flordeGelo', 'Flor de Gelo', 58, 'agua', '#bfe8ff', '#ffffff'], ['flordeCeu', 'Flor do Céu', 82, 'sagrado', '#ffe0f0', '#ffd04a'],
+    ['brotoPomar', 'Broto do Pomar', 2, 'terra', '#9ad85a', '#ff8a8a'], ['brotoSakura', 'Broto de Sakura', 45, 'vento', '#ffb3d0', '#ffffff']]],
   ['bunny', 'fera', 'P', { spd: 2.4 }, ['Pelo Fofo', 'Pata da Sorte'], [
     ['coelhopa', 'Coelhopa', 5, 'neutro', '#f6efe6', '#ffb3c6', { drops: [['laco', 0.01]] }], ['coelhoDourado', 'Coelho Dourado', 12, 'neutro', '#ffd84a', '#fff0b0', { expMul: 1.5 }],
-    ['lebreNeve', 'Lebre da Neve', 56, 'agua', '#ffffff', '#9be6ff'], ['coelhoLunar', 'Coelho Lunar', 84, 'sagrado', '#e8e0ff', '#b8a8ff']]],
+    ['lebreNeve', 'Lebre da Neve', 56, 'agua', '#ffffff', '#9be6ff'], ['coelhoLunar', 'Coelho Lunar', 84, 'sagrado', '#e8e0ff', '#b8a8ff'], ['coelhoPomar', 'Coelho do Pomar', 3, 'neutro', '#f0d8b0', '#ff8a8a']]],
   ['bug', 'inseto', 'P', { spd: 2 }, ['Casco Pintado', 'Antena'], [
     ['joaninha', 'Joaninha Gigante', 7, 'vento', '#e84a4a', '#2a2a2a'], ['besouroChifre', 'Besouro-Chifre', 18, 'terra', '#4a6a3a', '#2a2a2a', { aggro: true, defMul: 1.4 }],
     ['escaravelho', 'Escaravelho Âmbar', 38, 'terra', '#e8a22a', '#5a3a1a', { scarab: true, defMul: 1.5 }], ['besouroRubi', 'Besouro Rubi', 68, 'fogo', '#d83a5a', '#3a1a1a', { scarab: true, aggro: true }]]],
   ['mushroom', 'planta', 'P', { spd: 1.7 }, ['Esporo Brilhante', 'Chapéu de Fungo'], [
     ['cogumelo', 'Cogumelo Saltitante', 9, 'terra', '#e0563f', '#fff3dc', { drops: [['mel', 0.03], ['chapeuCogumelo', 0.008]] }], ['cogumeloAzul', 'Cogumelo Azul', 20, 'agua', '#4a8ad8', '#e0f0ff'],
-    ['cogumeloVenenoso', 'Cogumelo Venenoso', 35, 'veneno', '#9a4ad8', '#e0c8ff', { aggro: true }], ['cogumeloBrasa', 'Cogumelo Brasa', 70, 'fogo', '#ff5a2a', '#ffd04a', { aggro: true }]]],
+    ['cogumeloVenenoso', 'Cogumelo Venenoso', 35, 'veneno', '#9a4ad8', '#e0c8ff', { aggro: true }], ['cogumeloBrasa', 'Cogumelo Brasa', 70, 'fogo', '#ff5a2a', '#ffd04a', { aggro: true }],
+    ['cogumeloLumino', 'Cogumelo Luminoso', 22, 'terra', '#5ad8c8', '#e0fff8'], ['cogumeloGigante', 'Cogumelo Gigante', 36, 'terra', '#c84a8a', '#fff0e0', { size: 'M', hpMul: 1.6, aggro: true }]]],
   ['beast', 'fera', 'P', { aggro: true, spd: 2.8, tail: 'fox' }, ['Cauda Quente', 'Pelo Brilhante'], [
     ['raposaBrasa', 'Raposa Brasa', 12, 'fogo', '#ff8a3a', '#fff0dc', { drops: [['orelhasRaposa', 0.012]] }], ['raposaOutono', 'Raposa Outonal', 19, 'terra', '#c8602a', '#ffe0b0'],
-    ['raposaNeve', 'Raposa da Neve', 58, 'agua', '#f4f8ff', '#9ab8d8'], ['raposaCelestial', 'Raposa Celestial', 84, 'sagrado', '#fff0c0', '#ffd04a']]],
+    ['raposaNeve', 'Raposa da Neve', 58, 'agua', '#f4f8ff', '#9ab8d8'], ['raposaCelestial', 'Raposa Celestial', 84, 'sagrado', '#fff0c0', '#ffd04a'], ['raposaSakura', 'Raposa de Sakura', 48, 'vento', '#ffd0e4', '#ffffff']]],
   ['beast', 'fera', 'M', { aggro: true, spd: 3, tail: 'wolf' }, ['Presa', 'Pelagem'], [
     ['loboCinza', 'Lobo Cinzento', 17, 'neutro', '#8a8a8a', '#d8d8d8', { drops: [['presaLobo', 0.004]] }], ['loboEstepe', 'Lobo da Estepe', 42, 'vento', '#b89a6a', '#f0e0c0'],
-    ['loboGelido', 'Lobo Gélido', 62, 'agua', '#cfe6f6', '#6a8aa8'], ['loboSombrio', 'Lobo Sombrio', 76, 'sombrio', '#3a2a4a', '#ff4a6a']]],
+    ['loboGelido', 'Lobo Gélido', 62, 'agua', '#cfe6f6', '#6a8aa8'], ['loboSombrio', 'Lobo Sombrio', 76, 'sombrio', '#3a2a4a', '#ff4a6a'], ['loboLunar', 'Lobo Lunar', 84, 'sagrado', '#c8d0f0', '#5a6aa8'], ['loboFiorde', 'Lobo do Fiorde', 90, 'agua', '#a8c8e0', '#3a5a8a']]],
   ['bird', 'fera', 'P', { fly: true, spd: 2.2 }, ['Pena Macia', 'Bico'], [
     ['coruja', 'Coruja Noturna', 14, 'vento', '#8a6a4a', '#e8d5b0', { drops: [['asaVento', 0.1]] }], ['gaivota', 'Gaivota Ladra', 18, 'vento', '#f4f4f4', '#ffb84a', { gull: true, aggro: true, spd: 3, drops: [['chapeuPirata', 0.005]] }],
     ['papagaio', 'Papagaio Tagarela', 27, 'vento', '#3ac84a', '#ff4a3a'], ['harpia', 'Harpia da Estepe', 46, 'vento', '#c8a07a', '#fff0d0', { aggro: true, drops: [['penacho', 0.006]] }],
-    ['corvoSombrio', 'Corvo Agourento', 70, 'sombrio', '#2a2a3a', '#8a5aff', { aggro: true }]]],
+    ['corvoSombrio', 'Corvo Agourento', 70, 'sombrio', '#2a2a3a', '#8a5aff', { aggro: true }], ['garcaMangue', 'Garça do Mangue', 16, 'agua', '#f4f4f4', '#ffb84a'], ['albatroz', 'Albatroz', 30, 'vento', '#ffffff', '#5a6a8a'],
+    ['corvoTrovao', 'Corvo do Trovão', 56, 'vento', '#2a2a4a', '#ffe04a', { aggro: true }], ['corujaLunar', 'Coruja Lunar', 82, 'sagrado', '#d8d8f0', '#8fe8ff']]],
   ['bat', 'fera', 'P', { fly: true, aggro: true, spd: 3 }, ['Asa Translúcida', 'Presinha'], [
     ['morcego', 'Morcego da Mina', 22, 'vento', '#5a4a6a', '#c8a8d8'], ['morcegoCristal', 'Morcego Cristal', 44, 'vento', '#5a6aa8', '#9be6ff'],
     ['morcegoVampiro', 'Morcego Vampiro', 58, 'sombrio', '#6a1a2a', '#ff4a4a'], ['morcegoMagma', 'Morcego de Magma', 78, 'fogo', '#3a2a2a', '#ff8a2a']]],
   ['stump', 'planta', 'M', { spd: 1.4, hpMul: 1.4 }, ['Madeira Antiga', 'Seiva'], [
     ['tocoVivo', 'Toco Vivo', 16, 'terra', '#8a5a32', '#6cbf4a', { aggro: true }], ['tocoOutonal', 'Toco Outonal', 22, 'terra', '#8a4a2a', '#ff9a3a'],
-    ['tocoPodre', 'Toco Apodrecido', 38, 'veneno', '#4a3a2a', '#8ab84a', { aggro: true }], ['arvoreGelo', 'Árvore Congelada', 60, 'agua', '#6a7a8a', '#e0f4ff']]],
+    ['tocoPodre', 'Toco Apodrecido', 38, 'veneno', '#4a3a2a', '#8ab84a', { aggro: true }], ['arvoreGelo', 'Árvore Congelada', 60, 'agua', '#6a7a8a', '#e0f4ff'], ['tocoPetrificado', 'Toco Petrificado', 68, 'terra', '#9a9a9a', '#c8c8c8', { aggro: true, defMul: 2 }]]],
   ['crab', 'peixe', 'P', { spd: 1.6, defMul: 1.8 }, ['Pinça Afiada', 'Carapaça'], [
     ['caranguejo', 'Caranguejo Coral', 16, 'agua', '#ff6a5a', '#ffd2c8'], ['caranguejoRecife', 'Caranguejo do Recife', 30, 'agua', '#ff9a4a', '#fff0c0'],
-    ['caranguejoRei', 'Caranguejo Ermitão', 52, 'agua', '#c83a2a', '#e8d0a0', { size: 'M', hpMul: 1.5 }]]],
+    ['caranguejoRei', 'Caranguejo Ermitão', 52, 'agua', '#c83a2a', '#e8d0a0', { size: 'M', hpMul: 1.5 }], ['caranguejoSal', 'Caranguejo de Sal', 40, 'agua', '#f0e8e0', '#c8c0b8']]],
   ['jelly', 'peixe', 'P', { spd: 1.4, fly: true }, ['Tentáculo Gelatinoso', 'Bolha'], [
     ['medusinha', 'Medusinha', 19, 'agua', '#d59bff', '#ffe0ff'], ['medusaEletrica', 'Medusa Elétrica', 33, 'vento', '#ffe04a', '#fff8c0', { aggro: true }],
-    ['medusaAbissal', 'Medusa Abissal', 55, 'sombrio', '#4a2a8a', '#c8a8ff', { aggro: true, caster: 'sombrio', range: 6 }]]],
+    ['medusaAbissal', 'Medusa Abissal', 55, 'sombrio', '#4a2a8a', '#c8a8ff', { aggro: true, caster: 'sombrio', range: 6 }], ['aguaVivaAbissal', 'Água-viva Abissal', 62, 'sombrio', '#6a3aa8', '#ff8ad8', { aggro: true, caster: 'sombrio', range: 6 }]]],
   ['turtle', 'peixe', 'M', { spd: 1.0, hpMul: 1.6, defMul: 2.5 }, ['Casco Rochoso', 'Escama'], [
     ['tartaruga', 'Tartaruga Pedra', 24, 'terra', '#6fae5a', '#a89070', { drops: [['escudoTartaruga', 0.006]] }], ['tartarugaRecife', 'Tartaruga do Recife', 36, 'agua', '#4ab8a8', '#e8d0a0'],
-    ['tartarugaLava', 'Tartaruga de Lava', 72, 'fogo', '#6a3a2a', '#ff6a2a', { aggro: true }]]],
+    ['tartarugaLava', 'Tartaruga de Lava', 72, 'fogo', '#6a3a2a', '#ff6a2a', { aggro: true }], ['tartarugaGigante', 'Tartaruga Gigante', 28, 'agua', '#4a9a7a', '#d8c090', { size: 'G', hpMul: 2 }]]],
   ['lizard', 'fera', 'P', { aggro: true, spd: 2.4 }, ['Escama', 'Cauda'], [
     ['lagartoVerde', 'Lagarto Verde', 26, 'terra', '#6ac84a', '#f0e0a0'], ['salamandra', 'Salamandra', 37, 'fogo', '#ff5a2a', '#ffd34a'],
-    ['lagartoAreia', 'Lagarto das Areias', 44, 'terra', '#d8b06a', '#8a5a3a'], ['salamandraLava', 'Salamandra de Lava', 72, 'fogo', '#ff3a1a', '#ffd04a']]],
+    ['lagartoAreia', 'Lagarto das Areias', 44, 'terra', '#d8b06a', '#8a5a3a'], ['salamandraLava', 'Salamandra de Lava', 72, 'fogo', '#ff3a1a', '#ffd04a'], ['basilisco', 'Basilisco', 72, 'terra', '#6a7a4a', '#ffd04a', { size: 'M', hpMul: 1.4, status: 'lento' }]]],
   ['mummy', 'morto', 'M', { aggro: true, spd: 1.3, hpMul: 1.3 }, ['Faixa Antiga', 'Amuleto Partido'], [
     ['mumia', 'Múmia Errante', 50, 'morto', '#e8dcc0', '#5a4a3a'], ['mumiaReal', 'Múmia Real', 62, 'morto', '#f0e0b0', '#3a5ad6', { hpMul: 1.6 }], ['mumiaAnci', 'Múmia Anciã', 68, 'morto', '#c8b890', '#8a2a2a', { caster: 'sombrio', range: 6 }]]],
   ['ghost', 'morto', 'M', { aggro: true, fly: true, spd: 1.8, caster: 'sombrio', range: 6 }, ['Chama Fria', 'Ectoplasma'], [
@@ -820,35 +992,35 @@ const FAMILIES = [
     ['almaPenada', 'Alma Penada', 62, 'fantasma', '#c8d8ff', '#8a8aff'], ['espiritoNevasca', 'Espírito da Nevasca', 66, 'vento', '#bff3ff', '#ffffff', { snow: true, caster: 'agua', race: 'elemental' }]]],
   ['golem', 'elemental', 'G', { spd: 1.1, hpMul: 1.8, defMul: 2, atkMul: 1.3 }, ['Pedra Viva', 'Núcleo'], [
     ['golemPedra', 'Golem de Pedra', 32, 'terra', '#9a8a7a', '#ffd04a'], ['golemQuartzo', 'Golem de Quartzo', 48, 'terra', '#b8b0c8', '#ff9ad6'],
-    ['golemGelo', 'Golem de Gelo', 70, 'agua', '#bfe8ff', '#5ab8ff'], ['golemMagma', 'Golem de Magma', 78, 'fogo', '#4a3a3a', '#ff6a2a'], ['golemDourado', 'Golem Dourado', 90, 'sagrado', '#ffd84a', '#ffffff']]],
+    ['golemGelo', 'Golem de Gelo', 70, 'agua', '#bfe8ff', '#5ab8ff'], ['golemMagma', 'Golem de Magma', 78, 'fogo', '#4a3a3a', '#ff6a2a'], ['golemDourado', 'Golem Dourado', 90, 'sagrado', '#ffd84a', '#ffffff'], ['golemSal', 'Golem de Sal', 42, 'agua', '#f0f0f8', '#8fe8ff'], ['golemPetrificado', 'Golem Petrificado', 70, 'terra', '#8a8a8a', '#a8d8a0']]],
   ['crystal', 'elemental', 'M', { spd: 1.6, range: 6, caster: 'agua' }, ['Fragmento Cristalino', 'Prisma'], [
     ['cristalino', 'Cristalino', 52, 'agua', '#7fe0ff', '#e0fbff'], ['cristalRubro', 'Cristal Rubro', 56, 'fogo', '#ff5a7a', '#ffd0e0', { caster: 'fogo' }],
-    ['cristalSombrio', 'Cristal Sombrio', 80, 'sombrio', '#6a4aa8', '#e0c8ff', { caster: 'sombrio' }]]],
+    ['cristalSombrio', 'Cristal Sombrio', 80, 'sombrio', '#6a4aa8', '#e0c8ff', { caster: 'sombrio' }], ['cristalEstelar', 'Cristal Estelar', 97, 'sagrado', '#ffe0ff', '#ffffff', { caster: 'sagrado', aggro: true }]]],
   ['yeti', 'fera', 'G', { spd: 1.5, hpMul: 1.6, atkMul: 1.2 }, ['Pelo Nevado', 'Garra'], [
-    ['yetinho', 'Yetinho', 64, 'agua', '#f4f8ff', '#8ac4f0', { drops: [['gorroLa', 0.008]] }], ['yetiAncestral', 'Yeti Ancestral', 74, 'agua', '#e0e8ff', '#5a7ad6', { aggro: true }]]],
+    ['yetinho', 'Yetinho', 64, 'agua', '#f4f8ff', '#8ac4f0', { drops: [['gorroLa', 0.008]] }], ['yetiAncestral', 'Yeti Ancestral', 74, 'agua', '#e0e8ff', '#5a7ad6', { aggro: true }], ['yetiFiorde', 'Yeti do Fiorde', 92, 'agua', '#e8f0ff', '#3a5ad6', { aggro: true }]]],
   ['knight', 'morto', 'M', { aggro: true, spd: 1.9, hpMul: 1.4, atkMul: 1.25, defMul: 1.8 }, ['Placa Partida', 'Elmo Rachado'], [
     ['cavaleiroOssos', 'Cavaleiro de Ossos', 60, 'morto', '#d8d0b8', '#8a2a2a'], ['cavaleiroGelo', 'Cavaleiro de Gelo', 68, 'agua', '#9ad8ff', '#e0fbff'],
     ['cavaleiroSombrio', 'Cavaleiro Sombrio', 78, 'sombrio', '#5a4a7a', '#b07cff', { dark: true }], ['cavaleiroCeleste', 'Cavaleiro Celeste', 92, 'sagrado', '#f0f0ff', '#ffd04a', { race: 'anjo' }]]],
   ['imp', 'demonio', 'P', { aggro: true, fly: true, spd: 2.8 }, ['Chifre Pequeno', 'Rabo Pontudo'], [
     ['diabrete', 'Diabrete', 72, 'sombrio', '#d84a6a', '#3a1a2a'], ['diabreteFogo', 'Diabrete Ígneo', 76, 'fogo', '#ff5a2a', '#3a1a1a', { caster: 'fogo', range: 5 }]]],
   ['gargoyle', 'demonio', 'M', { aggro: true, fly: true, spd: 2.2, defMul: 2 }, ['Pedra Viva', 'Asa de Pedra'], [
-    ['gargula', 'Gárgula', 76, 'terra', '#8a8a9a', '#ff5a5a'], ['gargulaObsidiana', 'Gárgula de Obsidiana', 88, 'sombrio', '#2a2a3a', '#ff4aff']]],
+    ['gargula', 'Gárgula', 76, 'terra', '#8a8a9a', '#ff5a5a'], ['gargulaObsidiana', 'Gárgula de Obsidiana', 88, 'sombrio', '#2a2a3a', '#ff4aff'], ['gargulaJade', 'Gárgula de Jade', 68, 'terra', '#5aa880', '#ffd04a']]],
   ['scorpion', 'inseto', 'P', { aggro: true, spd: 2.2, atkMul: 1.2 }, ['Ferrão', 'Garra Quitinosa'], [
     ['escorpiaoAreia', 'Escorpião da Areia', 40, 'terra', '#d8b06a', '#8a6a3a'], ['escorpiaoRubro', 'Escorpião Rubro', 46, 'fogo', '#d8342a', '#ffb05a'], ['escorpiaoNegro', 'Escorpião Negro', 70, 'veneno', '#2a2a2a', '#b04ad8']]],
   ['spider', 'inseto', 'P', { aggro: true, spd: 2.4 }, ['Teia', 'Quelícera'], [
     ['aranhaBosque', 'Aranha do Bosque', 15, 'terra', '#5a4a3a', '#ff6a3a'], ['aranhaSelva', 'Aranha da Selva', 28, 'veneno', '#3a8a3a', '#ffd04a'],
-    ['aranhaCaverna', 'Aranha Cristalina', 45, 'terra', '#4a4a6a', '#9be6ff'], ['viuvaSombria', 'Viúva Sombria', 68, 'veneno', '#1a1a2a', '#ff2a4a', { size: 'M' }]]],
+    ['aranhaCaverna', 'Aranha Cristalina', 45, 'terra', '#4a4a6a', '#9be6ff'], ['viuvaSombria', 'Viúva Sombria', 68, 'veneno', '#1a1a2a', '#ff2a4a', { size: 'M' }], ['aranhaCristal', 'Aranha de Cristal', 86, 'agua', '#8fe8ff', '#ffffff']]],
   ['skeleton', 'morto', 'M', { aggro: true, spd: 1.8 }, ['Osso', 'Crânio'], [
     ['esqueleto', 'Esqueleto', 25, 'morto', '#f0ead8', '#8a8a8a'], ['esqueletoMineiro', 'Esqueleto Mineiro', 32, 'morto', '#e8dcc0', '#ffd04a', { pick: true }],
     ['esqueletoArqueiro', 'Esqueleto Arqueiro', 54, 'morto', '#e0d8c8', '#6a4a2a', { caster: 'neutro', range: 6, bow: true }], ['esqueletoSoldado', 'Esqueleto Soldado', 62, 'morto', '#d8d0c0', '#5a6a8a', { shield: true, defMul: 1.6 }],
     ['esqueletoMago', 'Esqueleto Feiticeiro', 66, 'morto', '#d0c8e0', '#8a4ad8', { caster: 'sombrio', range: 6, hat: true }]]],
   ['frog', 'peixe', 'P', { spd: 1.8 }, ['Pele Úmida', 'Língua Pegajosa'], [
-    ['sapinho', 'Sapinho', 11, 'agua', '#6ac84a', '#f0f8a0'], ['sapoVenenoso', 'Sapo Venenoso', 34, 'veneno', '#b04ad8', '#ffd04a', { aggro: true }], ['sapoTouro', 'Sapo-Touro', 42, 'agua', '#4a7a3a', '#e0e8a0', { size: 'M', hpMul: 1.3 }]]],
+    ['sapinho', 'Sapinho', 11, 'agua', '#6ac84a', '#f0f8a0'], ['sapoVenenoso', 'Sapo Venenoso', 34, 'veneno', '#b04ad8', '#ffd04a', { aggro: true }], ['sapoTouro', 'Sapo-Touro', 42, 'agua', '#4a7a3a', '#e0e8a0', { size: 'M', hpMul: 1.3 }], ['raMangue', 'Rã do Mangue', 14, 'agua', '#4a8a5a', '#d8e8a0']]],
   ['snake', 'fera', 'P', { aggro: true, spd: 2.1 }, ['Pele de Cobra', 'Presa Venenosa'], [
     ['cobraVerde', 'Cobra Verde', 20, 'veneno', '#5ab84a', '#f0e0a0'], ['cobraAreia', 'Cobra da Areia', 38, 'terra', '#d8b06a', '#8a5a3a'],
-    ['naja', 'Naja Real', 48, 'veneno', '#3a3a3a', '#ffd04a'], ['serpenteMarinha', 'Serpente Marinha', 54, 'agua', '#3a8ad8', '#bfe8ff', { size: 'M' }]]],
+    ['naja', 'Naja Real', 48, 'veneno', '#3a3a3a', '#ffd04a'], ['serpenteMarinha', 'Serpente Marinha', 54, 'agua', '#3a8ad8', '#bfe8ff', { size: 'M' }], ['cobraMangue', 'Cobra do Mangue', 18, 'veneno', '#4a6a3a', '#c8c870'], ['serpenteJade', 'Serpente de Jade', 64, 'vento', '#3ac88a', '#e0fff0', { size: 'M' }]]],
   ['bee', 'inseto', 'P', { fly: true, spd: 2.6 }, ['Ferrão', 'Favo'], [
-    ['zangao', 'Zangão', 10, 'vento', '#ffd04a', '#2a2a2a', { drops: [['mel', 0.06]] }], ['vespaSelva', 'Vespa da Selva', 28, 'veneno', '#ff8a2a', '#2a2a2a', { aggro: true }], ['vespaReal', 'Vespa Guardiã', 55, 'vento', '#ffe04a', '#6a3a8a', { aggro: true }]]],
+    ['zangao', 'Zangão', 10, 'vento', '#ffd04a', '#2a2a2a', { drops: [['mel', 0.06]] }], ['vespaSelva', 'Vespa da Selva', 28, 'veneno', '#ff8a2a', '#2a2a2a', { aggro: true }], ['vespaReal', 'Vespa Guardiã', 55, 'vento', '#ffe04a', '#6a3a8a', { aggro: true }], ['abelhaSakura', 'Abelha de Sakura', 44, 'vento', '#ffb3d0', '#3a2a2a']]],
   ['boar', 'fera', 'M', { spd: 2.4 }, ['Couro Grosso', 'Presa de Javali'], [
     ['javali', 'Javali', 8, 'terra', '#8a5a3a', '#f0e0c0'], ['javaliEspinho', 'Javali Espinhento', 24, 'terra', '#6a4a3a', '#e8d0a0', { aggro: true }], ['javaliFerro', 'Javali de Ferro', 50, 'terra', '#6a6a7a', '#d0d8e0', { aggro: true, defMul: 2 }]]],
   ['goblin', 'humano', 'P', { aggro: true, spd: 2.2 }, ['Trapo Goblin', 'Bugiganga'], [
@@ -857,27 +1029,66 @@ const FAMILIES = [
   ['wisp', 'elemental', 'P', { fly: true, spd: 1.8, caster: 'fantasma', range: 6 }, ['Brasa Etérea', 'Luz Engarrafada'], [
     ['fogoFatuo', 'Fogo-Fátuo', 32, 'fantasma', '#8affd0', '#ffffff', { aggro: false }], ['fatuoChama', 'Fátuo Flamejante', 72, 'fogo', '#ff8a2a', '#ffe0a0', { caster: 'fogo', aggro: true }], ['fatuoAstral', 'Fátuo Astral', 88, 'sagrado', '#ffe0ff', '#ffffff', { caster: 'sagrado', aggro: true }]]],
   ['penguin', 'fera', 'P', { spd: 1.6 }, ['Pena Gelada', 'Peixinho'], [
-    ['pinguim', 'Pinguim', 52, 'agua', '#2a2a3a', '#ffffff'], ['pinguimImperador', 'Pinguim Imperador', 60, 'agua', '#2a3a5a', '#ffd04a', { size: 'M', aggro: true }]]],
+    ['pinguim', 'Pinguim', 52, 'agua', '#2a2a3a', '#ffffff'], ['pinguimImperador', 'Pinguim Imperador', 60, 'agua', '#2a3a5a', '#ffd04a', { size: 'M', aggro: true }], ['pinguimFiorde', 'Pinguim Guerreiro', 86, 'agua', '#3a4a6a', '#bff3ff', { aggro: true }]]],
   ['worm', 'inseto', 'M', { spd: 1.3, hpMul: 1.5 }, ['Muco', 'Anel Quitinoso'], [
-    ['minhocao', 'Minhocão', 21, 'terra', '#d88a8a', '#f0c0a0'], ['vermeAreia', 'Verme da Areia', 44, 'terra', '#e8c07a', '#8a5a3a', { aggro: true, size: 'G' }], ['vermeLava', 'Verme de Lava', 74, 'fogo', '#ff5a2a', '#ffd04a', { aggro: true, size: 'G' }]]],
+    ['minhocao', 'Minhocão', 21, 'terra', '#d88a8a', '#f0c0a0'], ['vermeAreia', 'Verme da Areia', 44, 'terra', '#e8c07a', '#8a5a3a', { aggro: true, size: 'G' }], ['vermeLava', 'Verme de Lava', 74, 'fogo', '#ff5a2a', '#ffd04a', { aggro: true, size: 'G' }], ['vermeSal', 'Verme de Sal', 40, 'terra', '#f0e8e0', '#c8b8a8', { aggro: true, size: 'G' }]]],
   ['angel', 'anjo', 'M', { fly: true, spd: 2 }, ['Pena Alva', 'Halo Partido'], [
     ['querubim', 'Querubim', 86, 'sagrado', '#fff0f0', '#ffd04a', { size: 'P' }], ['arcanjo', 'Arcanjo', 94, 'sagrado', '#ffffff', '#8fe8ff', { aggro: true, caster: 'sagrado', range: 6 }],
-    ['anjoCaido', 'Anjo Caído', 96, 'sombrio', '#3a2a4a', '#ff4a8a', { aggro: true, race: 'demonio' }]]],
+    ['anjoCaido', 'Anjo Caído', 96, 'sombrio', '#3a2a4a', '#ff4a8a', { aggro: true, race: 'demonio' }], ['anjoEstelar', 'Anjo Estelar', 98, 'sagrado', '#e0e0ff', '#c8a8ff', { aggro: true, caster: 'sagrado', range: 6 }]]],
   ['dragon', 'dragao', 'M', { aggro: true, spd: 2, breath: true }, ['Escama', 'Garra de Dragão'], [
-    ['serpeVerde', 'Serpe Verde', 62, 'vento', '#6a9a5a', '#f0e0a0', { range: 2 }], ['serpeFogo', 'Serpe de Fogo', 80, 'fogo', '#c83a2a', '#ffb43b', { range: 2, size: 'G', scaleMul: 0.8 }]]],
+    ['serpeVerde', 'Serpe Verde', 62, 'vento', '#6a9a5a', '#f0e0a0', { range: 2 }], ['serpeFogo', 'Serpe de Fogo', 80, 'fogo', '#c83a2a', '#ffb43b', { range: 2, size: 'G', scaleMul: 0.8 }], ['serpeTempestade', 'Serpe da Tempestade', 60, 'vento', '#4a6aa8', '#ffe04a', { range: 2 }], ['serpeJade', 'Serpe de Jade', 74, 'vento', '#3ac88a', '#ffd04a', { range: 2 }]]],
   ['octopus', 'peixe', 'M', { spd: 1.5, range: 2 }, ['Tinta', 'Ventosa'], [['polvinho', 'Polvinho', 38, 'agua', '#ff8a8a', '#ffd0d0', { scaleMul: 0.8 }]]],
+  ['deer', 'fera', 'M', { spd: 2.6 }, ['Galhada', 'Pelo Malhado'], [
+    ['cervinho', 'Cervinho', 9, 'terra', '#c8905a', '#fff0d8'], ['cervoMusgo', 'Cervo Musgoso', 14, 'terra', '#8a6a3a', '#8ac84a', { glow: '#8ac84a' }], ['cervoLunar', 'Cervo Lunar', 80, 'sagrado', '#d8e0ff', '#8fe8ff', { glow: '#8fe8ff' }]]],
+  ['bear', 'fera', 'M', { spd: 2, hpMul: 1.4, atkMul: 1.1 }, ['Pelo Grosso', 'Garra de Urso'], [
+    ['ursinho', 'Ursinho do Mel', 12, 'terra', '#a8703a', '#f0d0a0', { pot: true, drops: [['mel', 0.08], ['orelhasUrso', 0.004]] }], ['ursoPardo', 'Urso Pardo', 28, 'terra', '#7a4a2a', '#d8a878', { angry: true, aggro: true }],
+    ['ursoPolar', 'Urso Polar', 88, 'agua', '#f4f8ff', '#c8d8e8', { angry: true, aggro: true, size: 'G' }]]],
+  ['fish', 'peixe', 'P', { spd: 2.2 }, ['Escama Brilhante', 'Barbatana'], [
+    ['peixeSaltador', 'Peixe Saltador', 24, 'agua', '#5ab8ff', '#e0f4ff'], ['piranha', 'Piranha', 20, 'agua', '#c83a4a', '#ffd0a0', { teeth: true, aggro: true }],
+    ['tubarao', 'Tubarão-Martelo', 52, 'agua', '#6a8aa8', '#e8f0f8', { teeth: true, fin: true, aggro: true, size: 'M', hpMul: 1.3 }], ['peixeAbissal', 'Peixe-Lanterna', 60, 'sombrio', '#2a2a4a', '#6a5aa8', { lure: '#8affd0', teeth: true, aggro: true }]]],
+  ['monkey', 'fera', 'P', { spd: 2.8 }, ['Pelo de Macaco', 'Casca de Banana'], [
+    ['macaquinho', 'Macaquinho', 22, 'neutro', '#a8703a', '#f0d0a0', { banana: true }], ['macacoLadrao', 'Macaco Ladrão', 27, 'vento', '#6a4a3a', '#e8c8a0', { aggro: true, angry: true }],
+    ['gorilaJade', 'Gorila de Jade', 66, 'terra', '#4a6a5a', '#a8d8b8', { big: true, angry: true, aggro: true, size: 'G', hpMul: 1.6, atkMul: 1.2 }]]],
+  ['flytrap', 'planta', 'M', { aggro: true, spd: 1.2, range: 1.8 }, ['Folha Serrilhada', 'Néctar'], [
+    ['plantaCarnivora', 'Planta Carnívora', 26, 'terra', '#5ab84a', '#ff6a8a'], ['dioneia', 'Dioneia Real', 50, 'veneno', '#8a4ad8', '#ffd04a'], ['rosaVampira', 'Rosa Vampira', 86, 'sombrio', '#a8203a', '#ffd0e0']]],
+  ['snail', 'amorfo', 'P', { spd: 0.9, defMul: 2.2, hpMul: 1.2 }, ['Concha Espiral', 'Gosma'], [
+    ['caracol', 'Caracolino', 4, 'terra', '#e8a04a', '#c8e8a0'], ['caracolMusgo', 'Caracol Musgoso', 34, 'terra', '#6a8a3a', '#d8e0a0'], ['caracolSal', 'Caracol de Sal', 38, 'agua', '#f0f0f8', '#c8d0e0'],
+    ['caracolCristal', 'Caracol Cristalino', 84, 'agua', '#8fe8ff', '#e0fbff', { crystal: true }]]],
+  ['eye', 'demonio', 'M', { fly: true, aggro: true, spd: 1.6, caster: 'sombrio', range: 6 }, ['Lente Ocular', 'Tentáculo'], [
+    ['olhoVigia', 'Olho Vigia', 68, 'terra', '#8a6a5a', '#ffd04a', { caster: 'terra' }], ['olhoAbissal', 'Olho Abissal', 90, 'sombrio', '#3a1a4a', '#ff4a8a'], ['olhoEstelar', 'Olho Estelar', 96, 'fantasma', '#2a2a6a', '#c8a8ff', { caster: 'fantasma' }]]],
+  ['scarecrow', 'planta', 'M', { spd: 1.6 }, ['Palha', 'Retalho'], [
+    ['espantalho', 'Espantalho', 6, 'neutro', '#a85a3a', '#5a8ad8', { aggro: false }], ['bonecoAmaldicoado', 'Boneco Amaldiçoado', 58, 'sombrio', '#4a3a5a', '#8a5aff', { dark: true, aggro: true, race: 'demonio' }]]],
+  ['elemental', 'elemental', 'M', { spd: 1.8, aggro: true, range: 5 }, ['Essência Elemental', 'Núcleo Instável'], [
+    ['elementalAgua', 'Ondina', 30, 'agua', '#5ab8ff', '#e0fbff', { caster: 'agua' }], ['elementalVento', 'Sílfide', 54, 'vento', '#8affb0', '#ffffff', { caster: 'vento' }],
+    ['elementalTerra', 'Gnomo de Rocha', 72, 'terra', '#a8784a', '#ffd04a', { caster: 'terra' }], ['elementalGelo', 'Espírito Boreal', 90, 'agua', '#bff3ff', '#ffffff', { caster: 'agua' }]]],
+  ['mimic', 'demonio', 'P', { aggro: true, spd: 2.2, expMul: 2, atkMul: 1.2 }, ['Dente de Baú', 'Fechadura'], [
+    ['mimico', 'Baú Mímico', 50, 'neutro', '#a8703a', '#ffd04a', { drops: [['oridecon', 0.2], ['pergaminhoProtecao', 0.01]] }], ['mimicoDourado', 'Baú Dourado', 66, 'sagrado', '#ffd04a', '#ffffff', { expMul: 2.5, drops: [['oridecon', 0.3], ['pergaminhoProtecao', 0.02]] }]]],
+  ['cat', 'fera', 'P', { spd: 2.6 }, ['Bigode', 'Pelo Sedoso'], [
+    ['gatoSakura', 'Gato de Sakura', 46, 'vento', '#fff0f4', '#ffb3d0', { flower: true }], ['gatoLunar', 'Gato Lunar', 82, 'sagrado', '#d8e0ff', '#8a8aff', { glow: '#8fe8ff' }]]],
+  ['pirate', 'morto', 'M', { aggro: true, spd: 1.9, atkMul: 1.15 }, ['Moeda Enferrujada', 'Lenço Rasgado'], [
+    ['marujoAfogado', 'Marujo Afogado', 50, 'agua', '#8ab8a8', '#5a7aa8'], ['esqueletoPirata', 'Esqueleto Pirata', 54, 'morto', '#f0ead8', '#c83a3a', { drops: [['chapeuPirata', 0.005]] }],
+    ['pirataFantasma', 'Pirata Fantasma', 64, 'fantasma', '#c8f0e8', '#3a5a6a', { ghost: true, caster: 'fantasma', range: 5 }]]],
+  ['giant', 'humano', 'G', { aggro: true, spd: 1.4, hpMul: 2, atkMul: 1.3, defMul: 1.4 }, ['Unha Gigante', 'Tecido Rústico'], [
+    ['ogro', 'Ogro', 76, 'terra', '#8a9a5a', '#8a5a3a', { club: true }], ['gigantePedra', 'Gigante de Pedra', 80, 'terra', '#9a9aa8', '#6a6a7a', { horn: true }],
+    ['ciclope', 'Ciclope', 84, 'neutro', '#c8a07a', '#6a4a3a', { cyclops: true, club: true }], ['ogroXama', 'Ogro Xamã', 86, 'fogo', '#6a8a4a', '#c83a4a', { caster: 'fogo', range: 6, horn: true }]]],
+  ['moth', 'inseto', 'P', { fly: true, spd: 2 }, ['Pó de Asa', 'Casulo'], [
+    ['mariposa', 'Mariposa', 8, 'vento', '#e8d8b0', '#a8703a'], ['mariposaEsporo', 'Mariposa de Esporos', 24, 'veneno', '#a0d04a', '#e8ffb0', { aggro: true }],
+    ['mariposaSakura', 'Mariposa de Sakura', 47, 'vento', '#ffd0e4', '#ffffff'], ['mariposaLunar', 'Mariposa Lunar', 80, 'sagrado', '#c8e0ff', '#8fe8ff']]],
+  ['automaton', 'elemental', 'M', { aggro: true, spd: 1.5, defMul: 2.2, hpMul: 1.3 }, ['Engrenagem', 'Placa de Jade'], [
+    ['sentinelaJade', 'Sentinela de Jade', 62, 'vento', '#5ad8a0', '#ffffff'], ['guardiaoJade', 'Guardião de Jade', 72, 'terra', '#3aa880', '#ffd04a', { size: 'G', hpMul: 1.8 }],
+    ['automatoEstelar', 'Autômato Estelar', 96, 'fantasma', '#4a4a8a', '#c8a8ff']]],
 ];
 for (const [t, race, size, base, loot, vars] of FAMILIES) {
   for (const [id, n, lv, elem, c, c2, ex = {}] of vars) {
     const sp = { t, c, c2 };
-    for (const k of ['tail', 'gull', 'scarab', 'snow', 'dark', 'pick', 'bow', 'shield', 'hat', 'spear']) if (ex[k] || base[k]) sp[k] = ex[k] || base[k];
+    for (const k of ['tail', 'gull', 'scarab', 'snow', 'dark', 'pick', 'bow', 'shield', 'hat', 'spear', 'glow', 'angry', 'pot', 'teeth', 'lure', 'fin', 'big', 'banana', 'crystal', 'tails', 'flower', 'ghost', 'club', 'cyclops', 'horn']) if (ex[k] || base[k]) sp[k] = ex[k] || base[k];
     const o = Object.assign({}, base, ex, { n, lv, elem, race: ex.race || race, size: ex.size || size, sprite: sp, loot, fam: t });
     delete o.drops; o.drops = ex.drops;
     defMob(id, o);
   }
 }
 // ---------- Chefes (MVP) ----------
-const BOSS = (id, n, lv, t, elem, race, c, c2, o = {}) => defMob(id, Object.assign({ n, lv, boss: true, elem, race, size: 'G', spd: 1.6, aggro: true, scaleMul: 0.8, sprite: { t, c, c2, crown: !!o.crown, boss: true }, loot: o.loot || ['Relíquia', 'Tesouro'] }, o));
+const BOSS = (id, n, lv, t, elem, race, c, c2, o = {}) => defMob(id, Object.assign({ n, lv, boss: true, elem, race, size: 'G', spd: 1.6, aggro: true, scaleMul: 0.8, sprite: Object.assign({ t, c, c2, crown: !!o.crown, boss: true }, o.sp || {}), loot: o.loot || ['Relíquia', 'Tesouro'] }, o));
 BOSS('reiGotao', 'Rei Gotão', 14, 'blob', 'agua', 'amorfo', '#4fb0ff', '#d4f3ff', { crown: true, size: 'M', scaleMul: 1, drops: [['coroaGotao', 0.35], ['laminaGotao', 0.3]], cardSlot: 'armor' });
 BOSS('javaliAnciao', 'Javali Ancião', 12, 'boar', 'terra', 'fera', '#6a4a2a', '#fff0d0', { size: 'M', drops: [['trufaSelvagem', 0.5], ['capuz', 0.3]], cardSlot: 'shoes' });
 BOSS('reiGoblin', 'Rei Goblin', 20, 'goblin', 'neutro', 'humano', '#5aa84a', '#ffd04a', { crown: true, size: 'M', drops: [['machadoGoblin', 0.35], ['cartola', 0.2]], cardSlot: 'acc' });
@@ -899,11 +1110,24 @@ BOSS('guardiaJardim', 'Guardiã do Jardim', 86, 'golem', 'sagrado', 'elemental',
 BOSS('titaMagma', 'Titã de Magma', 90, 'golem', 'fogo', 'elemental', '#3a2a2a', '#ff5a1a', { scaleMul: 0.95, drops: [['machadoTita', 0.3], ['armaduraTita', 0.3], ['cinturaoTita', 0.3], ['elmoDraconico', 0.2]], cardSlot: 'armor' });
 BOSS('fenix', 'Fênix Solar', 92, 'bird', 'fogo', 'fera', '#ff8a3a', '#ffe04a', { fly: true, caster: 'fogo', range: 6, drops: [['cajadoFenix', 0.3], ['capaFenix', 0.3], ['plumaFenix', 0.3], ['coroaSolar', 0.2]], cardSlot: 'garment' });
 BOSS('serafimCaido', 'Serafim Caído', 99, 'angel', 'sombrio', 'anjo', '#2a1a3a', '#ffd04a', { fly: true, caster: 'sagrado', range: 7, breath: true, drops: [['arcoSerafim', 0.3], ['vesteSerafim', 0.3], ['seloSerafim', 0.3], ['espadaSolar', 0.3]], cardSlot: 'acc' });
+BOSS('espantalhoRei', 'Espantalho Gigante', 10, 'scarecrow', 'neutro', 'planta', '#8a3a2a', '#d8a02a', { size: 'M', scaleMul: 1, drops: [['sininhoEspantalho', 0.4], ['chapeuPalha', 0.4]], cardSlot: 'acc' });
+BOSS('cervoAnciao', 'Cervo Ancião', 18, 'deer', 'terra', 'fera', '#6a5a3a', '#8ac84a', { sp: { glow: '#b0ff7a' }, drops: [['chifresCervo', 0.35], ['capaCervo', 0.35]], cardSlot: 'garment' });
+BOSS('reiUrso', 'Rei Urso', 24, 'bear', 'terra', 'fera', '#6a3a1a', '#f0c890', { crown: true, sp: { angry: true }, drops: [['soqueiraUrso', 0.35], ['orelhasUrso', 0.35]], cardSlot: 'armor' });
+BOSS('tartarugaAncestral', 'Tartaruga Ancestral', 34, 'turtle', 'agua', 'peixe', '#3a7a6a', '#c8b080', { spd: 1, drops: [['escudoConcha', 0.4], ['tridenteMares', 0.1]], cardSlot: 'shield' });
+BOSS('reiCogumelo', 'Rei Cogumelo', 40, 'mushroom', 'veneno', 'planta', '#c83a8a', '#fff0e0', { crown: true, drops: [['machadoCogumelo', 0.35], ['chocalhoCogumelo', 0.35], ['chapeuCogumelo', 0.3]], cardSlot: 'head' });
+BOSS('kitsune', 'Kitsune Ancestral', 56, 'cat', 'fogo', 'fera', '#fff4e0', '#ff6a3a', { sp: { tails: true, glow: '#ff6a3a' }, caster: 'fogo', range: 6, drops: [['mascaraKitsune', 0.35], ['alaudeKitsune', 0.3], ['flordeSakura', 0.3]], cardSlot: 'head' });
+BOSS('elementalTempestade', 'Senhor da Tempestade', 64, 'elemental', 'vento', 'elemental', '#4a6aa8', '#ffe04a', { caster: 'vento', range: 7, drops: [['cajadoTempestade', 0.3], ['botasTempestade', 0.35], ['anelTempestade', 0.3]], cardSlot: 'shoes' });
+BOSS('kraken', 'Kraken Abissal', 68, 'octopus', 'agua', 'peixe', '#6a2a8a', '#ff8ad8', { range: 2.6, scaleMul: 1.1, drops: [['espadaCoral', 0.3], ['capaKraken', 0.35], ['dentesKraken', 0.3], ['harpaSereia', 0.2]], cardSlot: 'garment' });
+BOSS('capitaoFantasma', 'Capitão Fantasma', 70, 'pirate', 'fantasma', 'morto', '#bfe8e0', '#2a3a5a', { sp: { ghost: true }, caster: 'fantasma', range: 6, drops: [['chapeuCapitao', 0.35], ['grimorioSombras', 0.3], ['botasNavio', 0.35]], cardSlot: 'weapon' });
+BOSS('dragaoJade', 'Dragão de Jade', 80, 'dragon', 'vento', 'dragao', '#3ac88a', '#ffd04a', { range: 2.6, breath: true, scaleMul: 0.95, drops: [['soqueiraDragao', 0.3], ['armaduraJade', 0.3], ['selagemJade', 0.3]], cardSlot: 'armor' });
+BOSS('reiGigante', 'Rei dos Gigantes', 92, 'giant', 'terra', 'humano', '#a89a8a', '#d8b04a', { crown: true, sp: { club: true, horn: true }, scaleMul: 0.85, drops: [['lancaGigante', 0.3], ['escudoGigante', 0.3], ['katarGigante', 0.3]], cardSlot: 'shield' });
+BOSS('grandeOlho', 'Olho do Abismo', 94, 'eye', 'sombrio', 'demonio', '#2a0a3a', '#ff2a6a', { fly: true, caster: 'sombrio', range: 7, breath: true, drops: [['olhoAbissal', 0.35], ['arcoLunar', 0.3]], cardSlot: 'acc' });
+BOSS('devorador', 'Devorador de Estrelas', 99, 'lord', 'fantasma', 'demonio', '#1a1a4a', '#c8a8ff', { caster: 'fantasma', range: 8, breath: true, hpMul: 1.6, drops: [['grimorioEstelar', 0.3], ['vesteEstelar', 0.3], ['coroaEstelar', 0.25]], cardSlot: 'weapon' });
 const MOB_COUNT = Object.keys(MONSTERS).length;
 
 </script>
 <script>
-// ===== Mundo: biomas, grade do continente (6×5), cidades e masmorras com andares =====
+// ===== Mundo: biomas, grade do continente (8×6), cidades e masmorras com andares =====
 const L_DAY = { hemi: ['#ffffff', '#7a8a5a', 0.6], sun: ['#fff4dc', 0.62] };
 const BIOMES = {
   town: { pal: { g1: '#8fd16a', g2: '#6cbf52', path: '#e8d3a0', cliff: '#a7845a', sand: '#e9d69a' }, sky: '#a8dcff', fog: [40, 95], amp: 0.6, particles: 'petals', music: 'vila', town: true },
@@ -932,6 +1156,29 @@ const BIOMES = {
   sombrio: { pal: { g1: '#5a4a6a', g2: '#3e3050', path: '#7a6a7a', cliff: '#2a2030', sand: '#6a5a6a' }, sky: '#2a1a3a', fog: [20, 60], amp: 2, particles: 'embers', trees: 'deadtree', treeDensity: 0.04, ruins: true, pillarC: '#6a5a7a', ground: '#5a4a5a', music: 'ruinas', light: { hemi: ['#b89ad8', '#2a1a3a', 0.5], sun: ['#ff9ac8', 0.42], playerLight: 0.8 } },
   jardim: { pal: { g1: '#a8e08a', g2: '#7ac87a', path: '#f0e8d0', cliff: '#c8b8a8', sand: '#f0e8c8', flowers: ['#ff8fb8', '#ffffff', '#ffd04a', '#c59bff', '#8fe8ff'] }, sky: '#d0e8ff', fog: [40, 100], amp: 2.4, particles: 'motes', trees: ['round', 'bush'], leaf: ['#ffb3d0', '#ff8ab8', '#f0f0ff', '#8ad08a'], treeDensity: 0.04, obelisks: true, glow: '#ffd04a', pillarC: '#f0e8d8', lakes: true, music: 'campo', light: { hemi: ['#ffffff', '#8a9a7a', 0.65], sun: ['#fffbe0', 0.6] } },
   celeste: { pal: { g1: '#f0f4ff', g2: '#d8e0f8', path: '#fff8e0', cliff: '#b8c0d8', sand: '#f8f0e0', flowers: ['#ffd04a', '#ffffff'] }, sky: '#e0ecff', fog: [40, 100], amp: 2.6, particles: 'motes', trees: ['crystal', 'round'], leaf: ['#ffffff', '#f0f0ff', '#ffe8a8'], crystalC: ['#ffe27a', '#ffffff', '#ffd0f0'], treeDensity: 0.025, obelisks: true, glow: '#ffe27a', pillarC: '#f0f0ff', ruins: true, music: 'pico', light: { hemi: ['#ffffff', '#a8b0c8', 0.7], sun: ['#fffbe8', 0.6] } },
+  pomar: { pal: { g1: '#a8e07a', g2: '#7ac85a', path: '#ead8a0', cliff: '#a8845a', sand: '#e9d69a', flowers: ['#ffffff', '#ff8a8a', '#ffd04a'] }, sky: '#a8e0ff', fog: [40, 100], amp: 1.6, particles: 'butterflies', trees: ['round', 'round', 'bush'], leaf: ['#5ab84a', '#7ac85a', '#4aa84a'], fruit: true, treeDensity: 0.035, music: 'campo' },
+  cervos: { pal: { g1: '#7ac86a', g2: '#5aa850', path: '#d0b888', cliff: '#7a6a4a', sand: '#c9b07a', flowers: ['#ffffff', '#ffe27a', '#c59bff'] }, sky: '#9ad8b0', fog: [28, 80], amp: 2.4, particles: 'fireflies', trees: ['tall', 'round', 'tall'], leaf2: ['#3a8a42', '#4a9a4a', '#2a7a3a'], treeDensity: 0.07, lakes: true, glowFlowers: true, music: 'bosque', light: { hemi: ['#e8ffe0', '#3a4a2a', 0.6], sun: ['#fff0c0', 0.56] } },
+  mangue: { pal: { g1: '#6a9a5a', g2: '#4a7a4a', path: '#a8986a', cliff: '#4a5a3a', sand: '#9a8a6a', flowers: ['#ffffff', '#ff8ab8'] }, sky: '#8ac8b0', fog: [24, 70], amp: 1.2, particles: 'fireflies', trees: ['tall', 'deadtree', 'tall'], deadC: '#5a4a3a', leaf2: ['#3a6a3a', '#4a7a3a'], treeDensity: 0.06, lakes: true, lakeAmt: 0.62, waterC: '#5a8a6a', music: 'bosque', light: { hemi: ['#e0f0d8', '#2a3a2a', 0.58], sun: ['#f0f0c0', 0.5] } },
+  arquipelago: { pal: { g1: '#c8e08a', g2: '#9ac86a', path: '#f0e0b0', cliff: '#b89a6a', sand: '#f6e8b8', grass: '#7ac85a' }, sky: '#7ad8ff', fog: [40, 100], amp: 2.2, particles: 'bubbles', trees: ['palm', 'round'], treeDensity: 0.025, lakes: true, lakeAmt: 0.66, waterC: '#2ab8e0', ground: '#f4ecd8', music: 'praia' },
+  fungos: { pal: { g1: '#6a8a7a', g2: '#4a6a6a', path: '#9a9a8a', cliff: '#3a4a4a', sand: '#7a8a7a', flowers: ['#5ad8c8', '#ff8ad8', '#ffd04a'] }, sky: '#6a8a9a', fog: [22, 64], amp: 2.2, particles: 'spores', trees: ['bigshroom', 'bigshroom', 'tall'], shroomC: ['#5ad8c8', '#ff6a8a', '#c59bff', '#ffd04a', '#ff8a3a'], leaf2: ['#3a6a5a'], treeDensity: 0.06, glowFlowers: true, lakes: true, music: 'bosque', light: { hemi: ['#d8f0f0', '#2a3a3a', 0.55], sun: ['#e0d8ff', 0.45] } },
+  sal: { pal: { g1: '#f4f4f8', g2: '#e0e4ec', path: '#fff8f0', cliff: '#b8b8c8', sand: '#f4f4f8' }, sky: '#e0ecff', fog: [40, 100], amp: 1.4, particles: 'salt', trees: ['crystal', 'rock'], crystalC: ['#ffffff', '#e8f4ff', '#ffd8e8'], treeDensity: 0.012, ground: '#ffffff', rockC: '#d8d8e8', lakes: true, lakeAmt: 0.66, waterC: '#8fd8e8', music: 'dunas', light: { hemi: ['#ffffff', '#a8a8b8', 0.7], sun: ['#fffbe8', 0.66] } },
+  naufragios: { pal: { g1: '#d8c890', g2: '#c0b078', path: '#e8dcb0', cliff: '#8a7a5a', sand: '#e8dcb0', grass: '#8aa86a' }, sky: '#8ab8d0', fog: [30, 85], amp: 1.8, particles: 'bubbles', trees: ['deadtree', 'palm', 'rock'], deadC: '#6a5a4a', treeDensity: 0.02, water: true, ruins: true, pillarC: '#8a6a4a', ground: '#f0e8d0', rockC: '#7a7a7a', music: 'praia', light: { hemi: ['#e8f0f8', '#4a4a5a', 0.58], sun: ['#e8e8d8', 0.5] } },
+  abissal: { pal: { g1: '#3a4a6a', g2: '#2a3a5a', path: '#5a6a8a', cliff: '#1a2030', sand: '#4a5a7a', grass: '#2a6a7a' }, sky: '#14203a', fog: [18, 60], amp: 1.6, particles: 'bubbles', trees: ['coral', 'coral', 'bigshroom'], shroomC: ['#5ae0c8', '#c59bff'], treeDensity: 0.04, water: true, waterC: '#1a4a7a', glowFlowers: true, music: 'caverna', light: { hemi: ['#8ab8ff', '#0a1a2a', 0.5], sun: ['#8afff0', 0.35], playerLight: 1 } },
+  tempestade: { pal: { g1: '#7a9a7a', g2: '#5a7a6a', path: '#a8a898', cliff: '#4a5a5a', sand: '#9a9a8a' }, sky: '#5a6a7a', fog: [24, 75], amp: 2.4, particles: 'rain', trees: ['bush', 'deadtree', 'rock'], deadC: '#4a4a4a', leaf: ['#5a7a5a', '#6a8a5a'], treeDensity: 0.015, obelisks: true, glow: '#ffe04a', pillarC: '#5a6a7a', ground: 'pebble', music: 'pico', light: { hemi: ['#c8d0e0', '#2a3a3a', 0.5], sun: ['#d8e0ff', 0.38] } },
+  sakura: { pal: { g1: '#a8d88a', g2: '#88c070', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8', flowers: ['#ffb3d0', '#ffffff', '#ff8ab8'] }, sky: '#ffe0f0', fog: [34, 92], amp: 2.6, particles: 'sakura', trees: ['round', 'round', 'tall'], leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8', '#ffe0ec'], leaf2: ['#ff9ac8', '#ffb3d0'], treeDensity: 0.05, lakes: true, waterC: '#7ad0e8', music: 'campo', light: { hemi: ['#fff0f8', '#7a6a6a', 0.65], sun: ['#fff0e8', 0.6] } },
+  jade: { pal: { g1: '#5aa880', g2: '#3a8a6a', path: '#c8d8b8', cliff: '#3a6a5a', sand: '#a8c8a8' }, sky: '#b0e0d0', fog: [28, 85], amp: 4.4, particles: 'motes', trees: ['pine', 'crystal', 'tall'], crystalC: ['#5ad8a0', '#8affc8', '#3ac88a'], leaf2: ['#2a7a5a', '#3a8a6a'], treeDensity: 0.03, obelisks: true, glow: '#5ad8a0', pillarC: '#3aa880', rockC: '#5a8a7a', music: 'pico' },
+  petrificada: { pal: { g1: '#9a9a90', g2: '#7a7a74', path: '#b8b4a8', cliff: '#5a5a58', sand: '#a8a49a', flowers: ['#d8d8d0'] }, sky: '#b8b8b0', fog: [24, 72], amp: 2.6, particles: 'sand', trees: ['deadtree', 'rock', 'tall'], deadC: '#8a8a88', leaf2: ['#8a8a84', '#9a9a90'], treeDensity: 0.05, ruins: true, pillarC: '#9a9a90', rockC: '#8a8a88', music: 'ruinas', light: { hemi: ['#e8e8e0', '#4a4a48', 0.58], sun: ['#f0f0e8', 0.5] } },
+  gigantes: { pal: { g1: '#a8a06a', g2: '#8a8050', path: '#d0c098', cliff: '#6a5a4a', sand: '#c8b890' }, sky: '#c8d8e8', fog: [36, 100], amp: 5, particles: 'leaves', trees: ['rock', 'pine', 'rock'], leaf: ['#a8a06a', '#8a8a5a'], treeDensity: 0.025, ruins: true, pillarC: '#a8a090', rockC: '#8a8478', ground: 'pebble', music: 'pico' },
+  lunar: { pal: { g1: '#4a5a8a', g2: '#3a4a7a', path: '#7a8ab0', cliff: '#2a3050', sand: '#5a6a90', flowers: ['#8fe8ff', '#ffffff', '#c8a8ff'] }, sky: '#1a2040', fog: [20, 64], amp: 2.2, particles: 'fireflies', trees: ['tall', 'crystal', 'round'], leaf: ['#5a6aa8', '#6a7ab8'], leaf2: ['#3a4a8a', '#4a5a9a'], crystalC: ['#8fe8ff', '#c8a8ff'], treeDensity: 0.05, glowFlowers: true, lakes: true, waterC: '#3a5aa8', music: 'bosque', light: { hemi: ['#a8b8ff', '#1a1a3a', 0.5], sun: ['#c8d8ff', 0.38], playerLight: 0.8 } },
+  cristalPantano: { pal: { g1: '#5a7a8a', g2: '#4a6a7a', path: '#8aa0b0', cliff: '#2a3a4a', sand: '#6a8a9a', flowers: ['#8fe8ff', '#ff9ad6'] }, sky: '#3a4a6a', fog: [20, 60], amp: 1.6, particles: 'sparkles', trees: ['crystal', 'deadtree', 'crystal'], deadC: '#4a5a6a', crystalC: ['#8fe8ff', '#ff9ad6', '#c59bff'], treeDensity: 0.04, lakes: true, lakeAmt: 0.6, waterC: '#4a8aa8', glowFlowers: true, music: 'ruinas', light: { hemi: ['#c8e0ff', '#1a2a3a', 0.5], sun: ['#d8c8ff', 0.4] } },
+  fiorde: { pal: { g1: '#e0eaf4', g2: '#c0d0e0', path: '#d0d8e4', cliff: '#6a7a90', sand: '#d8e4ee' }, sky: '#a8c8e8', fog: [28, 85], amp: 3.4, particles: 'snow', trees: ['pine', 'pine', 'crystal'], crystalC: ['#bff3ff', '#ffffff'], treeDensity: 0.03, water: true, waterC: '#3a6aa8', ground: 'snow', rockC: '#8a9ab0', music: 'pico' },
+  estelar: { pal: { g1: '#2a2050', g2: '#1a1440', path: '#4a3a7a', cliff: '#0a0820', sand: '#3a2a6a', flowers: ['#ffe27a', '#ffffff', '#c8a8ff'] }, sky: '#06041a', fog: [24, 80], amp: 2.6, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a', '#8fe8ff'], treeDensity: 0.03, obelisks: true, glow: '#c8a8ff', pillarC: '#3a2a6a', glowFlowers: true, music: 'ruinas', light: { hemi: ['#b8a8ff', '#0a0820', 0.5], sun: ['#e0d0ff', 0.4], playerLight: 1 } },
+  // ---- masmorras ----
+  fungica: { pal: { g1: '#4a5a5a', g2: '#3a4a4a', path: '#6a7a7a', cliff: '#1a2424', sand: '#5a6a6a' }, sky: '#0a1212', fog: [14, 46], amp: 1.2, particles: 'spores', trees: 'bigshroom', shroomC: ['#5ad8c8', '#ff6a8a', '#ffd04a'], treeDensity: 0.05, cave: true, music: 'caverna', light: { hemi: ['#8ac8c0', '#1a2a2a', 0.45], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
+  navio: { pal: { g1: '#6a5040', g2: '#5a4030', path: '#8a6a50', cliff: '#2a1a10', sand: '#7a5a44' }, sky: '#0a0e14', fog: [14, 46], amp: 0.5, particles: 'bubbles', trees: ['pillar', 'rock'], pillarC: '#5a3a22', rockC: '#6a5a4a', treeDensity: 0.02, cave: true, torches: true, music: 'caverna', light: { hemi: ['#a8c0c8', '#1a1a1a', 0.42], sun: ['#8affd0', 0.22], playerLight: 1.3 } },
+  temploJade: { pal: { g1: '#3a6a5a', g2: '#2a5a4a', path: '#6a9a88', cliff: '#10281e', sand: '#4a7a6a' }, sky: '#06140e', fog: [14, 48], amp: 0.8, particles: 'motes', trees: ['pillar', 'crystal'], crystalC: ['#5ad8a0', '#ffd04a'], pillarC: '#5aa880', treeDensity: 0.025, cave: true, torches: true, obelisks: true, glow: '#5ad8a0', music: 'ruinas', light: { hemi: ['#a8ffd8', '#0a2a1a', 0.44], sun: ['#8affc8', 0.24], playerLight: 1.3 } },
+  fortaleza: { pal: { g1: '#6a6a6a', g2: '#5a5a5a', path: '#8a8a88', cliff: '#1a1a1a', sand: '#7a7a78' }, sky: '#0e0e10', fog: [14, 50], amp: 0.8, particles: 'embers', trees: ['pillar', 'rock'], pillarC: '#8a8a8a', rockC: '#6a6a6a', treeDensity: 0.02, cave: true, torches: true, music: 'ruinas', light: { hemi: ['#d8c8b8', '#2a1a1a', 0.42], sun: ['#ffb87a', 0.24], playerLight: 1.4 } },
+  observatorio: { pal: { g1: '#2a2a4a', g2: '#1a1a3a', path: '#4a4a7a', cliff: '#05050f', sand: '#3a3a5a' }, sky: '#04020c', fog: [14, 52], amp: 1, particles: 'stars', trees: ['crystal', 'obelisk'], crystalC: ['#c8a8ff', '#ffe27a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ffe27a', pillarC: '#3a3a6a', music: 'ruinas', light: { hemi: ['#c8b8ff', '#0a0a1a', 0.42], sun: ['#ffe8a8', 0.25], playerLight: 1.3 } },
   // ---- masmorras ----
   toca: { pal: { g1: '#4a6a8a', g2: '#3a5070', path: '#6a8aa8', cliff: '#2a3a50', sand: '#5a7a98' }, sky: '#0d1420', fog: [14, 46], amp: 1.2, particles: 'bubbles', trees: 'bigshroom', shroomC: ['#5ab8ff', '#8affd0'], treeDensity: 0.03, cave: true, lakes: true, music: 'caverna', light: { hemi: ['#7a9aca', '#1a2a3a', 0.45], sun: ['#8ab0ff', 0.25], playerLight: 1.3 } },
   mina: { pal: { g1: '#7a6a5a', g2: '#5a4a3a', path: '#9a8a6a', cliff: '#3a2a20', sand: '#8a7a60' }, sky: '#140e0a', fog: [14, 46], amp: 1.2, particles: 'sand', trees: 'rock', treeDensity: 0.02, cave: true, torches: true, rockC: '#7a6a5a', music: 'caverna', light: { hemi: ['#c8a888', '#2a1a10', 0.42], sun: ['#ffb87a', 0.22], playerLight: 1.4 } },
@@ -943,7 +1190,7 @@ const BIOMES = {
   abismo: { pal: { g1: '#3a2a4a', g2: '#2a1a3a', path: '#5a4a6a', cliff: '#0a0510', sand: '#4a3a5a' }, sky: '#08040e', fog: [14, 50], amp: 1.2, particles: 'embers', trees: ['crystal', 'obelisk'], crystalC: ['#b07cff', '#ff4a8a'], treeDensity: 0.03, cave: true, obelisks: true, glow: '#ff4aff', pillarC: '#4a3a5a', music: 'ruinas', light: { hemi: ['#c89aff', '#1a0a2a', 0.42], sun: ['#ff9aff', 0.25], playerLight: 1.3 } },
 };
 // grade do continente [x][y]: id, nome, bioma, níveis, monstros, chefe
-const WORLD_W = 6, WORLD_H = 5;
+const WORLD_W = 8, WORLD_H = 6;
 const GRID = [
   ['geleira', 'Geleira Eterna', 'geleira', '68–78', ['yetiAncestral', 'golemGelo', 'cavaleiroGelo', 'flordeGelo'], 'rainha', 0, 0],
   ['tundra', 'Tundra Uivante', 'tundra', '56–66', ['raposaNeve', 'lebreNeve', 'pinguim', 'pinguimImperador', 'loboGelido'], null, 1, 0],
@@ -960,7 +1207,7 @@ const GRID = [
   ['pantano', 'Pântano Sombrio', 'pantano', '32–40', ['brotoLodo', 'sapoVenenoso', 'cogumeloVenenoso', 'espiritoPantano', 'fogoFatuo', 'tocoPodre'], 'hidra', 0, 2],
   ['outonal', 'Bosque Outonal', 'outonal', '16–24', ['raposaOutono', 'loboCinza', 'tocoOutonal', 'minhocao', 'cobraVerde', 'brotoEspinho'], null, 1, 2],
   ['bosque', 'Bosque Sussurrante', 'bosque', '9–17', ['cogumelo', 'raposaBrasa', 'coruja', 'tocoVivo', 'aranhaBosque'], 'anciao', 2, 2],
-  ['selva', 'Selva Esmeralda', 'selva', '24–32', ['papagaio', 'aranhaSelva', 'vespaSelva', 'lagartoVerde', 'cobraVerde'], 'rainhaVespa', 3, 2],
+  ['selva', 'Selva Esmeralda', 'selva', '24–32', ['papagaio', 'aranhaSelva', 'vespaSelva', 'lagartoVerde', 'macaquinho', 'cobraVerde'], 'rainhaVespa', 3, 2],
   ['vulcao', 'Terras Vulcânicas', 'vulcao', '64–76', ['gotaMagma', 'cogumeloBrasa', 'salamandraLava', 'tartarugaLava', 'besouroRubi', 'fatuoChama'], null, 4, 2],
   ['ruinas', 'Ruínas Sombrias', 'sombrio', '70–84', ['diabrete', 'gargula', 'cavaleiroSombrio', 'loboSombrio', 'gotaSombria', 'corvoSombrio'], 'senhorSombras', 5, 2],
   ['recife', 'Recife Cintilante', 'recife', '26–38', ['caranguejoRecife', 'medusaEletrica', 'tartarugaRecife', 'polvinho'], 'polvo', 0, 3],
@@ -975,6 +1222,26 @@ const GRID = [
   ['campos', 'Campos Dourados', 'dourado', '3–10', ['coelhopa', 'javali', 'gotaMel', 'joaninha', 'zangao'], 'javaliAnciao', 3, 4],
   ['savana', 'Savana Rubra', 'savana', '18–28', ['javaliEspinho', 'besouroChifre', 'minhocao', 'lagartoVerde'], null, 4, 4],
   ['canion', 'Cânion Escarlate', 'canion', '42–56', ['escorpiaoRubro', 'lagartoAreia', 'javaliFerro', 'naja', 'orcGuerreiro'], 'escorpiaoImperador', 5, 4],
+  // ---- novas regiões: leste ----
+  ['fiorde', 'Fiorde Congelado', 'fiorde', '86–96', ['ursoPolar', 'loboFiorde', 'yetiFiorde', 'pinguimFiorde', 'elementalGelo'], null, 6, 0],
+  ['estelar', 'Abismo Estelar', 'estelar', '94–99', ['olhoEstelar', 'automatoEstelar', 'cristalEstelar', 'anjoEstelar', 'gotaEstelar'], null, 7, 0],
+  ['lunar', 'Bosque Lunar', 'lunar', '78–88', ['cervoLunar', 'gatoLunar', 'mariposaLunar', 'loboLunar', 'corujaLunar', 'gotaLunar'], null, 6, 1],
+  ['cristalPantano', 'Pântano Cristalino', 'cristalPantano', '82–92', ['caracolCristal', 'olhoAbissal', 'aranhaCristal', 'rosaVampira', 'gotaLunar'], 'grandeOlho', 7, 1],
+  ['petrificada', 'Floresta Petrificada', 'petrificada', '66–76', ['golemPetrificado', 'elementalTerra', 'basilisco', 'olhoVigia', 'tocoPetrificado'], null, 6, 2],
+  ['gigantes', 'Terra dos Gigantes', 'gigantes', '74–84', ['ogro', 'gigantePedra', 'ciclope', 'basilisco', 'elementalTerra'], null, 7, 2],
+  ['sakura', 'Floresta das Cerejeiras', 'sakura', '44–54', ['gatoSakura', 'raposaSakura', 'abelhaSakura', 'brotoSakura', 'mariposaSakura'], 'kitsune', 6, 3],
+  ['jade', 'Montanhas de Jade', 'jade', '58–68', ['sentinelaJade', 'serpenteJade', 'gorilaJade', 'gargulaJade', 'macacoLadrao'], null, 7, 3],
+  ['tempestade', 'Planície Tempestuosa', 'tempestade', '52–62', ['elementalVento', 'corvoTrovao', 'serpeTempestade', 'harpia', 'loboEstepe'], 'elementalTempestade', 6, 4],
+  ['aldeia', 'Aldeia Sakura', 'town', null, [], null, 7, 4, { pal: { g1: '#b8e09a', g2: '#98c880', path: '#f0e0d0', cliff: '#9a7a6a', sand: '#f0e0c8' }, sky: '#ffe0f0', particles: 'sakura', leaf: ['#ffb3d0', '#ffc8e0', '#ff9ac8'], wallC: '#fff0e8', music: 'vila' }],
+  // ---- novas regiões: sul ----
+  ['arquipelago', 'Arquipélago das Tartarugas', 'arquipelago', '22–32', ['peixeSaltador', 'tartarugaGigante', 'caranguejoRecife', 'elementalAgua', 'albatroz'], 'tartarugaAncestral', 0, 5],
+  ['mangue', 'Mangue Sussurrante', 'mangue', '12–22', ['raMangue', 'cobraMangue', 'garcaMangue', 'caranguejo', 'piranha'], 'reiUrso', 1, 5],
+  ['pomar', 'Pomar Encantado', 'pomar', '2–9', ['brotoPomar', 'coelhoPomar', 'caracol', 'espantalho', 'mariposa'], 'espantalhoRei', 2, 5],
+  ['cervos', 'Bosque dos Cervos', 'cervos', '8–16', ['cervinho', 'ursinho', 'cervoMusgo', 'mariposa', 'cogumelo'], 'cervoAnciao', 3, 5],
+  ['fungos', 'Vale dos Cogumelos Gigantes', 'fungos', '20–30', ['cogumeloLumino', 'plantaCarnivora', 'mariposaEsporo', 'macaquinho', 'ursoPardo', 'cogumeloAzul'], null, 4, 5],
+  ['sal', 'Deserto de Sal', 'sal', '36–46', ['caracolSal', 'golemSal', 'gotaSal', 'vermeSal', 'caranguejoSal'], null, 5, 5],
+  ['naufragios', 'Costa dos Naufrágios', 'naufragios', '46–56', ['marujoAfogado', 'esqueletoPirata', 'tubarao', 'caranguejoRei', 'mimico'], null, 6, 5],
+  ['abissal', 'Recife Abissal', 'abissal', '58–68', ['peixeAbissal', 'aguaVivaAbissal', 'tubarao', 'serpenteMarinha', 'dioneia'], 'kraken', 7, 5],
 ];
 // masmorras: [id, nome, bioma, mapa de entrada, posição da entrada, andares: [níveis, monstros, chefe]]
 const DUNGEONS = [
@@ -985,10 +1252,15 @@ const DUNGEONS = [
   ['cripta', 'Cripta Sombria', 'cripta', 'pantano', [0.3, 0.7], [['54–64', ['esqueletoArqueiro', 'morcegoVampiro', 'cavaleiroOssos', 'almaPenada']], ['62–72', ['esqueletoSoldado', 'esqueletoMago', 'viuvaSombria', 'cavaleiroOssos'], 'lich']]],
   ['templo', 'Templo Submerso', 'templo', 'recife', [0.3, 0.3], [['50–58', ['serpenteMarinha', 'medusaAbissal', 'caranguejoRei', 'polvinho']], ['56–66', ['serpenteMarinha', 'medusaAbissal', 'caranguejoRei', 'almaPenada'], 'leviata']]],
   ['coracaoVulcao', 'Coração do Vulcão', 'magma', 'vulcao', [0.5, 0.25], [['74–82', ['vermeLava', 'golemMagma', 'morcegoMagma', 'diabreteFogo']], ['80–90', ['serpeFogo', 'golemMagma', 'morcegoMagma', 'salamandraLava'], 'titaMagma']]],
+  ['cavernaFungica', 'Caverna Fúngica', 'fungica', 'fungos', [0.7, 0.68], [['26–34', ['cogumeloLumino', 'plantaCarnivora', 'mariposaEsporo', 'morcego']], ['32–40', ['cogumeloGigante', 'plantaCarnivora', 'caracolMusgo', 'cogumeloVenenoso'], 'reiCogumelo']]],
+  ['navio', 'Navio Fantasma', 'navio', 'naufragios', [0.3, 0.32], [['56–64', ['marujoAfogado', 'esqueletoPirata', 'mimico', 'bonecoAmaldicoado']], ['62–70', ['pirataFantasma', 'esqueletoPirata', 'mimicoDourado', 'bonecoAmaldicoado'], 'capitaoFantasma']]],
+  ['temploJade', 'Templo de Jade', 'temploJade', 'jade', [0.6, 0.3], [['66–72', ['sentinelaJade', 'guardiaoJade', 'serpenteJade', 'gargulaJade']], ['70–76', ['guardiaoJade', 'serpeJade', 'mimicoDourado', 'elementalTerra']], ['74–80', ['guardiaoJade', 'serpeJade', 'gorilaJade'], 'dragaoJade']]],
+  ['fortaleza', 'Fortaleza dos Gigantes', 'fortaleza', 'gigantes', [0.5, 0.3], [['82–88', ['ogro', 'gigantePedra', 'ciclope', 'olhoVigia']], ['86–92', ['ciclope', 'gigantePedra', 'ogroXama'], 'reiGigante']]],
+  ['observatorio', 'Observatório Estelar', 'observatorio', 'estelar', [0.5, 0.4], [['96–99', ['olhoEstelar', 'automatoEstelar', 'anjoEstelar', 'cristalEstelar']], ['98–99', ['automatoEstelar', 'anjoEstelar', 'olhoEstelar'], 'devorador']]],
   ['torre', 'Torre do Abismo', 'abismo', 'ruinasCelestes', [0.5, 0.3], [['88–94', ['gargulaObsidiana', 'cristalSombrio', 'fatuoAstral', 'anjoCaido']], ['92–97', ['anjoCaido', 'arcanjo', 'cavaleiroCeleste']], ['96–99', ['anjoCaido', 'arcanjo', 'gargulaObsidiana'], 'serafimCaido']]],
 ];
 const MAPS = {};
-const TOWNS = ['vila', 'porto', 'floco', 'celestina'];
+const TOWNS = ['vila', 'porto', 'floco', 'celestina', 'aldeia'];
 const gridAt = (x, y) => GRID.find((g) => g[6] === x && g[7] === y);
 function spawnCounts(list, size) {
   const total = Math.round(size * size / 165);
@@ -1015,9 +1287,10 @@ const MAP_ORDER = Object.keys(MAPS);
 // loja de cada cidade (sobe de nível conforme a região)
 const SHOP_BASE = ['pocaoVermelha', 'pocaoLaranja', 'pocaoAmarela', 'pocaoBranca', 'pocaoAzul', 'ervaVerde', 'ervaAzul', 'panaceia', 'asaRetorno', 'asaVento', 'oridecon', 'pergaminhoProtecao', 'mel', 'cenoura'];
 const SHOPS = {
-  vila: { tiers: [0, 1, 2], extra: ['bandana', 'laco', 'chapeuPalha', 'capuz', 'boina', 'chapeuPontudo', 'elmoFerro', ...ACC_GEN.map((a) => `acc_${a[0]}_0`), 'rosarioCura', 'aneisGemeos', 'cenouraDourada', 'docinhoGelatina', 'ossoAssado', 'ratoPelucia', 'trufaSelvagem'] },
-  porto: { tiers: [1, 2, 3, 4], extra: ['oculos', 'cartola', 'chapeuPirata', 'pocaoAnil', ...FOODS.map((f) => f[0]), 'moscaCristal', 'lanternaVazia'] },
+  vila: { tiers: [0, 1, 2], extra: ['bandana', 'laco', 'chapeuPalha', 'capuz', 'boina', 'chapeuPontudo', 'elmoFerro', ...ACC_GEN.map((a) => `acc_${a[0]}_0`), 'rosarioCura', 'aneisGemeos', 'cenouraDourada', 'docinhoGelatina', 'ossoAssado', 'ratoPelucia', 'trufaSelvagem', 'brotoDoce', 'favoMel'] },
+  porto: { tiers: [1, 2, 3, 4], extra: ['bananaDourada', 'chapeuBardo', 'oculos', 'cartola', 'chapeuPirata', 'pocaoAnil', ...FOODS.map((f) => f[0]), 'moscaCristal', 'lanternaVazia'] },
   floco: { tiers: [3, 4, 5, 6], extra: ['elmoAlado', 'gorroLa', 'pocaoDivina', 'pocaoAnil', 'elixirMana', ...ACC_GEN.map((a) => `acc_${a[0]}_1`), 'peixeGelado', 'pimentaInfernal', ...FOODS.map((f) => f[0])] },
+  aldeia: { tiers: [4, 5, 6, 7], extra: ['flordeSakura', 'chapeuBardo', 'faixaMonge', 'pocaoBranca', 'pocaoAnil', 'elixirMana', 'bolinhoSakura', 'leiteLunar', 'bananaDourada', 'moedaFalsa', ...FOODS.map((f) => f[0]), ...ACC_GEN.map((a) => `acc_${a[0]}_1`)] },
   celestina: { tiers: [5, 6, 7], extra: ['pocaoDivina', 'elixirVida', 'elixirMana', 'banquete', 'harpaMinuscula', ...FOODS.map((f) => f[0])] },
 };
 function shopList(town) {
@@ -1167,6 +1440,40 @@ function drawHat(ctx, hat, hx, hy, r, back) {
       for (const sd of [-1, 1]) { P(ctx).moveTo(sd * 20, -30); ctx.quadraticCurveTo(sd * 44, -40, sd * 40, -64); ctx.quadraticCurveTo(sd * 34, -46, sd * 12, -36); fillStroke(ctx, '#f0e0c0'); }
       if (!back) rrect(ctx, -26, -14, 52, 8, 3, '#ffb43b', null);
       break;
+    case 'sakura':
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - Math.PI / 2; ell(ctx, 22 + Math.cos(a) * 7, -22 + Math.sin(a) * 7, 6, 4.5, '#ffb3d0', OUT, 1.4, a); }
+      circ(ctx, 22, -22, 3.5, '#ffd04a', null); ell(ctx, 10, -24, 5, 3.5, '#ffd0e4', OUT, 1.2, 0.5);
+      break;
+    case 'bardo':
+      P(ctx).ellipse(0, -18, 36, 10, -0.08, 0, TAU); fillStroke(ctx, '#8a3a6a');
+      P(ctx).ellipse(-2, -26, 24, 14, -0.08, Math.PI, TAU); ctx.closePath(); fillStroke(ctx, '#a84a8a');
+      P(ctx).moveTo(10, -30); ctx.quadraticCurveTo(40, -64, 30, -78); ctx.quadraticCurveTo(26, -52, 4, -32); fillStroke(ctx, '#ffd04a', OUT, 1.6);
+      break;
+    case 'faixa':
+      rrect(ctx, -31, -20, 62, 9, 3, '#e8e8f0'); if (!back) circ(ctx, 0, -16, 5, '#d83a3a'); else { poly(ctx, [-4, -16, -14, 6, -6, 4], '#e8e8f0'); poly(ctx, [4, -16, 12, 8, 4, 6], '#e8e8f0'); }
+      break;
+    case 'urso':
+      for (const sd of [-1, 1]) { circ(ctx, sd * 22, -30, 11, '#8a5a3a'); if (!back) circ(ctx, sd * 22, -30, 6, '#d8a078', null); }
+      break;
+    case 'cervo':
+      for (const sd of [-1, 1]) { line(ctx, sd * 14, -26, sd * 26, -58, '#8a6a4a', 4); line(ctx, sd * 20, -42, sd * 34, -48, '#8a6a4a', 3.5); line(ctx, sd * 24, -52, sd * 16, -64, '#8a6a4a', 3); }
+      break;
+    case 'kitsune':
+      if (back) { rrect(ctx, -6, -24, 12, 6, 2, '#d83a3a'); break; }
+      P(ctx).moveTo(-26, -30); ctx.lineTo(-12, -50); ctx.lineTo(-4, -32); fillStroke(ctx, '#ffffff'); P(ctx).moveTo(26, -30); ctx.lineTo(12, -50); ctx.lineTo(4, -32); fillStroke(ctx, '#ffffff');
+      ell(ctx, 18, -20, 14, 16, '#ffffff', OUT, 2, 0.3); line(ctx, 10, -24, 18, -20, '#d83a3a', 2); line(ctx, 22, -18, 28, -24, '#d83a3a', 2); circ(ctx, 18, -8, 2, '#d83a3a', null);
+      break;
+    case 'capitao':
+      P(ctx).moveTo(-40, -14); ctx.quadraticCurveTo(0, -4, 40, -14); ctx.quadraticCurveTo(30, -36, 0, -50); ctx.quadraticCurveTo(-30, -36, -40, -14); fillStroke(ctx, '#2a2a3a');
+      line(ctx, -36, -16, 36, -16, '#ffd04a', 2.5); if (!back) { circ(ctx, 0, -30, 6, '#f0f0f0'); line(ctx, -4, -26, 4, -34, OUT, 1.5); line(ctx, 4, -26, -4, -34, OUT, 1.5); }
+      P(ctx).moveTo(24, -32); ctx.quadraticCurveTo(46, -56, 52, -40); ctx.quadraticCurveTo(40, -44, 28, -28); fillStroke(ctx, '#d83a3a', OUT, 1.5);
+      break;
+    case 'estelar':
+      ctx.save(); ctx.shadowColor = '#c8a8ff'; ctx.shadowBlur = 10;
+      rrect(ctx, -26, -32, 52, 10, 4, '#6a4ad8');
+      for (let i = -2; i <= 2; i++) { const x = i * 11, h = i === 0 ? 30 : Math.abs(i) === 1 ? 22 : 15; P(ctx); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 3 : 7; ctx.lineTo(x + Math.cos(a) * rr, -32 - h + Math.sin(a) * rr); } ctx.closePath(); fillStroke(ctx, '#fff4b0', OUT, 1.2); line(ctx, x, -32, x, -32 - h + 6, '#c8a8ff', 2); }
+      ctx.restore();
+      break;
   }
   ctx.restore();
 }
@@ -1198,6 +1505,18 @@ function drawWeapon(ctx, wtype, color, x, y, ang, s = 1) {
       rrect(ctx, -2.5, -46, 5, 56, 2, '#6a4a2a'); P(ctx).moveTo(2, -44); ctx.quadraticCurveTo(26, -50, 24, -28); ctx.quadraticCurveTo(14, -32, 2, -26); ctx.closePath(); fillStroke(ctx, c || '#c8d0d8');
       P(ctx).moveTo(-2, -42); ctx.quadraticCurveTo(-14, -40, -12, -30); ctx.lineTo(-2, -32); ctx.closePath(); fillStroke(ctx, shade(c || '#c8d0d8', -0.15));
       break;
+    case 'soqueira':
+      rrect(ctx, -10, -10, 20, 14, 5, c || '#c8d0d8'); for (let i = -1; i <= 1; i++) circ(ctx, i * 6, -11, 3.5, shade(c || '#c8d0d8', 0.2), OUT, 1.5); rrect(ctx, -5, 3, 10, 8, 3, '#6a4a2a');
+      break;
+    case 'instrumento':
+      rrect(ctx, -2, -52, 4, 34, 2, '#6a4a2a'); rrect(ctx, -6, -58, 12, 8, 3, '#5a3a22');
+      P(ctx).ellipse(0, -8, 13, 16, 0, 0, TAU); fillStroke(ctx, grad(ctx, 0, -8, 16, c || '#d8a04a')); circ(ctx, 0, -10, 4.5, '#3a2a1a', null);
+      for (const dx of [-1.5, 1.5]) line(ctx, dx, -54, dx, 4, '#f4f4f4', 0.8);
+      break;
+    case 'livro':
+      rrect(ctx, -14, -22, 28, 32, 3, c || '#6a3aa8'); rrect(ctx, -11, -20, 22, 28, 2, '#f4ecd8', null); rrect(ctx, -14, -22, 6, 32, 2, shade(c || '#6a3aa8', -0.25));
+      circ(ctx, 3, -6, 5, c || '#6a3aa8', OUT, 1.4); line(ctx, -2, -6, 8, -6, '#ffd04a', 1.2); line(ctx, 3, -11, 3, -1, '#ffd04a', 1.2);
+      break;
     case 'katar':
       rrect(ctx, -8, -6, 16, 10, 3, '#5a4a3a'); line(ctx, -6, -4, -6, 4, '#c9a23a', 2); line(ctx, 6, -4, 6, 4, '#c9a23a', 2);
       poly(ctx, [-6, -6, 6, -6, 2, -36, 0, -42, -2, -36], c || '#dfe8f0'); line(ctx, 0, -8, 0, -34, 'rgba(255,255,255,.6)', 1.5);
@@ -1225,6 +1544,12 @@ const OUTFITS = {
   sumoSacerdote: { body: '#fff8e0', trim: '#ff6a8a', legs: '#f0e0d0', boots: '#c8a87a', robe: true, emblem: true, stars: true },
   sombra: { body: '#2a1a3a', trim: '#ff4a6a', legs: '#1a1028', boots: '#0a0a14', scarf: '#ff4a6a', armor: '#4a3a5a' },
   artifice: { body: '#8a5a2a', trim: '#ffb43b', legs: '#5a3a2a', boots: '#3a2a1a', armor: '#b8a080', apron: true },
+  paladino: { body: '#f0f0ff', trim: '#ffd04a', legs: '#c8c8d8', boots: '#6a6a7a', armor: '#ffe8a0', emblem: true, cape: '#d83a3a' },
+  necromante: { body: '#2a2030', trim: '#8affb0', legs: '#1a1420', boots: '#0a0a10', robe: true, runes: '#8affb0' },
+  domador: { body: '#6a8a3a', trim: '#c87a3a', legs: '#5a4a2a', boots: '#3a2a1a', armor: '#8a6a4a', scarf: '#c87a3a' },
+  monge: { body: '#e8a04a', trim: '#8a3a2a', legs: '#8a3a2a', boots: '#5a3a2a', scarf: '#8a3a2a' },
+  trovador: { body: '#c84a8a', trim: '#ffd04a', legs: '#5a2a4a', boots: '#3a1a2a', cape: '#8a2a6a', stars: true },
+  alquimista: { body: '#4a8a6a', trim: '#e8d04a', legs: '#3a4a3a', boots: '#2a2a1a', robe: true, apron: true },
 };
 function drawHero(ctx, o, view, frame) {
   // espaço lógico 100x140, pés em y=136
@@ -1321,6 +1646,9 @@ function drawHero(ctx, o, view, frame) {
     P(ctx).arc(hx - 4, hy - 16, 14, Math.PI * 1.15, Math.PI * 1.5); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.stroke();
     if (o.hairStyle === 4) { ell(ctx, hx - 30, hy + 30, 6, 12, hair); ell(ctx, hx + 30, hy + 30, 6, 12, hair); }
   }
+  if (o.hairStyle === 5) circ(ctx, hx, hy - hr - 4, 11, hair);
+  if (o.hairStyle === 6) { circ(ctx, hx - 22, hy - 22, 10, hair); circ(ctx, hx + 22, hy - 22, 10, hair); }
+  if (o.hairStyle === 7) poly(ctx, [hx - 6, hy - hr + 2, hx - 4, hy - hr - 18, hx + 2, hy - hr - 8, hx + 6, hy - hr - 20, hx + 8, hy - hr + 2], hair);
   if (o.hat) drawHat(ctx, o.hat, hx, hy, hr, back);
   // arma na frente
   if (!back && o.weapon) {
@@ -1683,16 +2011,163 @@ function drawMonster(ctx, s) {
       P(ctx).ellipse(50, 18, 13, 4, 0, 0, TAU); ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 3; ctx.shadowColor = '#ffd04a'; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
       break;
     }
+    case 'deer': {
+      for (const x of [30, 40, 62, 72]) rrect(ctx, x - 3, 70, 6, 24, 3, shade(c, -0.2));
+      ell(ctx, 52, 66, 28, 15, grad(ctx, 52, 62, 28, c)); for (const [x, y] of [[44, 60], [56, 64], [62, 58]]) circ(ctx, x, y, 2.5, c2, null);
+      ell(ctx, 80, 62, 5, 4, c2, null); rrect(ctx, 22, 40, 12, 26, 5, c);
+      ell(ctx, 24, 38, 13, 11, grad(ctx, 24, 36, 13, c)); ell(ctx, 14, 42, 6, 5, shade(c, 0.15)); circ(ctx, 10, 42, 2, OUT, null);
+      eyes(ctx, 26, 35, 5, 3); ell(ctx, 36, 28, 7, 3.5, c, OUT, 2, -0.6);
+      for (const sd of [-1, 1]) { line(ctx, 24 + sd * 5, 28, 24 + sd * 12, 8, s.glow || '#8a6a4a', 3); line(ctx, 24 + sd * 9, 18, 24 + sd * 18, 14, s.glow || '#8a6a4a', 2.5); }
+      if (s.glow) { ctx.save(); ctx.shadowColor = s.glow; ctx.shadowBlur = 10; circ(ctx, 24, 6, 2, s.glow, null); ctx.restore(); }
+      break;
+    }
+    case 'bear': {
+      ell(ctx, 34, 90, 10, 7, shade(c, -0.2)); ell(ctx, 66, 90, 10, 7, shade(c, -0.2));
+      ell(ctx, 50, 68, 28, 24, grad(ctx, 50, 64, 28, c)); ell(ctx, 50, 74, 16, 14, c2, null);
+      ell(ctx, 24, 70, 8, 12, c, OUT, 2.4, 0.3); ell(ctx, 76, 70, 8, 12, c, OUT, 2.4, -0.3);
+      circ(ctx, 34, 26, 8, c); circ(ctx, 66, 26, 8, c); circ(ctx, 34, 26, 4, c2, null); circ(ctx, 66, 26, 4, c2, null);
+      circ(ctx, 50, 40, 20, grad(ctx, 50, 38, 20, c)); ell(ctx, 50, 48, 9, 7, c2); circ(ctx, 50, 45, 3, OUT, null);
+      eyes(ctx, 50, 37, 8, 3.2, OUT, !!s.angry); if (s.pot) { rrect(ctx, 60, 72, 16, 14, 4, '#e8a92a'); rrect(ctx, 58, 70, 20, 4, 2, '#c8862a'); }
+      break;
+    }
+    case 'fish': {
+      P(ctx).moveTo(14, 60); ctx.lineTo(2, 44); ctx.lineTo(4, 76); ctx.closePath(); fillStroke(ctx, shade(c, -0.15));
+      ell(ctx, 50, 60, 38, 22, grad(ctx, 50, 56, 36, c)); ell(ctx, 54, 68, 26, 10, c2, null);
+      poly(ctx, [40, 40, 56, 24, 62, 42], shade(c, -0.15)); poly(ctx, [48, 76, 56, 90, 62, 76], shade(c, -0.15));
+      circ(ctx, 74, 54, 6, '#fff'); circ(ctx, 75, 54, 3, OUT, null);
+      if (s.teeth) { P(ctx).moveTo(78, 66); ctx.lineTo(90, 64); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke(); for (let i = 0; i < 3; i++) poly(ctx, [80 + i * 3.5, 65, 82 + i * 3.5, 70, 84 + i * 3.5, 65], '#fff', null); }
+      else smile(ctx, 82, 64, 3);
+      if (s.lure) { line(ctx, 66, 40, 80, 18, OUT, 2); ctx.save(); ctx.shadowColor = s.lure; ctx.shadowBlur = 12; circ(ctx, 82, 16, 5, s.lure, null); ctx.restore(); }
+      if (s.fin) poly(ctx, [36, 40, 58, 6, 66, 42], shade(c, -0.25));
+      break;
+    }
+    case 'monkey': {
+      P(ctx).moveTo(70, 80); ctx.bezierCurveTo(96, 80, 96, 50, 84, 44); ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 3.5; ctx.stroke();
+      ell(ctx, 40, 90, 7, 5, shade(c, -0.2)); ell(ctx, 60, 90, 7, 5, shade(c, -0.2));
+      ell(ctx, 50, 72, 18, 18, grad(ctx, 50, 70, 18, c)); ell(ctx, 50, 76, 10, 11, c2, null);
+      ell(ctx, 30, 66, 5, 14, c, OUT, 2.4, 0.5); ell(ctx, 70, 66, 5, 14, c, OUT, 2.4, -0.5);
+      circ(ctx, 30, 40, 8, c2); circ(ctx, 70, 40, 8, c2); circ(ctx, 50, 42, 19, grad(ctx, 50, 40, 19, c)); ell(ctx, 50, 48, 13, 10, c2);
+      eyes(ctx, 50, 42, 7, 3.4, OUT, !!s.angry); smile(ctx, 50, 52, 4);
+      if (s.big) { ell(ctx, 50, 66, 26, 10, shade(c, -0.15), null); }
+      if (s.banana) { P(ctx).moveTo(74, 58); ctx.quadraticCurveTo(86, 52, 84, 40); ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 6; ctx.stroke(); }
+      break;
+    }
+    case 'flytrap': {
+      rrect(ctx, 46, 54, 8, 36, 4, '#4a8a3a'); ell(ctx, 34, 84, 14, 6, '#5ab84a', OUT, 2, -0.3); ell(ctx, 66, 84, 14, 6, '#5ab84a', OUT, 2, 0.3);
+      P(ctx).moveTo(20, 46); ctx.quadraticCurveTo(50, 70, 80, 46); ctx.quadraticCurveTo(50, 58, 20, 46); fillStroke(ctx, grad(ctx, 50, 52, 30, c));
+      P(ctx).moveTo(20, 42); ctx.quadraticCurveTo(50, 2, 80, 42); ctx.quadraticCurveTo(50, 36, 20, 42); fillStroke(ctx, grad(ctx, 50, 26, 30, c));
+      P(ctx).moveTo(24, 44); ctx.quadraticCurveTo(50, 50, 76, 44); ctx.quadraticCurveTo(50, 40, 24, 44); fillStroke(ctx, c2, OUT, 1.6);
+      for (let i = 0; i < 6; i++) { poly(ctx, [26 + i * 9, 40, 29 + i * 9, 46, 32 + i * 9, 40], '#fff', null); }
+      glowEyes(ctx, 50, 26, 8, '#ffd04a');
+      for (let i = 0; i < 5; i++) poly(ctx, [24 + i * 13, 14 + Math.abs(i - 2) * 6, 26 + i * 13, 6 + Math.abs(i - 2) * 6, 28 + i * 13, 14 + Math.abs(i - 2) * 6], shade(c, -0.2), null);
+      break;
+    }
+    case 'snail': {
+      ell(ctx, 50, 86, 38, 9, grad(ctx, 50, 86, 38, c2)); P(ctx).moveTo(22, 84); ctx.quadraticCurveTo(14, 60, 20, 50); ctx.lineTo(28, 52); ctx.quadraticCurveTo(26, 70, 32, 82); fillStroke(ctx, c2);
+      line(ctx, 20, 50, 14, 34, OUT, 2); line(ctx, 26, 50, 28, 34, OUT, 2); circ(ctx, 14, 33, 3.5, c2); circ(ctx, 28, 33, 3.5, c2); circ(ctx, 14, 33, 1.5, OUT, null); circ(ctx, 28, 33, 1.5, OUT, null);
+      circ(ctx, 58, 60, 26, grad(ctx, 58, 56, 26, c)); P(ctx); for (let a = 0; a < 12; a += 0.2) { const rr = 24 - a * 1.9; ctx.lineTo(58 + Math.cos(a) * rr, 60 + Math.sin(a) * rr); } ctx.strokeStyle = shade(c, -0.35); ctx.lineWidth = 2.5; ctx.stroke();
+      if (s.crystal) { poly(ctx, [52, 36, 58, 14, 64, 36], '#e0fbff'); poly(ctx, [66, 40, 76, 24, 74, 44], '#bff3ff'); }
+      break;
+    }
+    case 'eye': {
+      ctx.save(); ctx.shadowColor = c2; ctx.shadowBlur = 14; circ(ctx, 50, 50, 30, grad(ctx, 50, 46, 30, c)); ctx.restore();
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3; P(ctx).moveTo(50 + Math.cos(a) * 26, 50 + Math.sin(a) * 26); ctx.quadraticCurveTo(50 + Math.cos(a + 0.4) * 44, 50 + Math.sin(a + 0.4) * 44, 50 + Math.cos(a) * 50, 50 + Math.sin(a) * 50); ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = shade(c, -0.1); ctx.lineWidth = 3; ctx.stroke(); }
+      ell(ctx, 50, 50, 20, 15, '#fff'); circ(ctx, 50, 50, 10, c2); circ(ctx, 50, 50, 4.5, OUT, null); circ(ctx, 46, 46, 2.5, '#fff', null);
+      P(ctx).arc(50, 50, 22, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      break;
+    }
+    case 'scarecrow': {
+      line(ctx, 50, 50, 50, 96, '#6a4a2a', 5); line(ctx, 18, 60, 82, 60, '#6a4a2a', 5);
+      poly(ctx, [34, 54, 66, 54, 72, 86, 28, 86], c); for (let i = 0; i < 5; i++) line(ctx, 30 + i * 10, 86, 28 + i * 10, 94, '#e8c06a', 2.5);
+      rrect(ctx, 40, 62, 8, 8, 1, shade(c, 0.2), OUT, 1.5); rrect(ctx, 54, 72, 9, 7, 1, c2, OUT, 1.5);
+      for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) line(ctx, 50 + sd * 32, 60, 50 + sd * (36 + i * 3), 54 + i * 6, '#e8c06a', 2);
+      circ(ctx, 50, 38, 16, '#f0e0b0'); line(ctx, 44, 34, 48, 38, OUT, 2.5); line(ctx, 48, 34, 44, 38, OUT, 2.5); line(ctx, 52, 34, 56, 38, OUT, 2.5); line(ctx, 56, 34, 52, 38, OUT, 2.5);
+      P(ctx).moveTo(42, 45); for (let i = 0; i < 5; i++) ctx.lineTo(43 + i * 3.5, 45 + (i % 2) * 3); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
+      P(ctx).moveTo(26, 30); ctx.lineTo(74, 30); ctx.lineTo(60, 26); ctx.lineTo(54, 6); ctx.lineTo(44, 12); ctx.lineTo(40, 26); ctx.closePath(); fillStroke(ctx, s.dark ? '#3a2a3a' : '#c8a06a');
+      if (s.dark) glowEyes(ctx, 50, 36, 6, '#ff4a4a');
+      break;
+    }
+    case 'elemental': {
+      ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = 16;
+      P(ctx).moveTo(50, 96); ctx.bezierCurveTo(30, 90, 34, 70, 40, 62); ctx.lineTo(60, 62); ctx.bezierCurveTo(66, 70, 70, 90, 50, 96); ctx.fillStyle = shade(c, -0.1); ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+      ell(ctx, 50, 54, 20, 18, grad(ctx, 50, 50, 20, c));
+      for (const sd of [-1, 1]) { P(ctx).moveTo(50 + sd * 16, 50); ctx.quadraticCurveTo(50 + sd * 36, 44, 50 + sd * 34, 66); ctx.quadraticCurveTo(50 + sd * 26, 56, 50 + sd * 16, 60); fillStroke(ctx, c); circ(ctx, 50 + sd * 34, 68, 6, c2, null); }
+      circ(ctx, 50, 28, 15, grad(ctx, 50, 26, 15, c)); ctx.restore();
+      for (let i = 0; i < 5; i++) { const x = 38 + i * 6; poly(ctx, [x - 3, 20, x, 4 + Math.abs(i - 2) * 4, x + 3, 20], c2, null); }
+      glowEyes(ctx, 50, 28, 6, c2); circ(ctx, 50, 54, 5, c2, null);
+      break;
+    }
+    case 'mimic': {
+      rrect(ctx, 18, 58, 64, 34, 6, grad(ctx, 50, 72, 34, c)); rrect(ctx, 18, 58, 64, 6, 2, c2, OUT, 1.6); rrect(ctx, 46, 62, 8, 10, 2, c2, OUT, 1.6);
+      P(ctx).moveTo(18, 56); ctx.lineTo(82, 56); ctx.lineTo(86, 24); ctx.quadraticCurveTo(50, 14, 14, 24); ctx.closePath(); fillStroke(ctx, grad(ctx, 50, 36, 34, shade(c, 0.1)));
+      rrect(ctx, 14, 22, 72, 5, 2, c2, OUT, 1.4);
+      P(ctx).moveTo(22, 56); ctx.lineTo(78, 56); ctx.lineTo(74, 62); ctx.lineTo(26, 62); fillStroke(ctx, '#5a1a2a', OUT, 1.5);
+      for (let i = 0; i < 8; i++) { poly(ctx, [24 + i * 7, 56, 27 + i * 7, 63, 30 + i * 7, 56], '#fff', null); }
+      P(ctx).moveTo(46, 62); ctx.quadraticCurveTo(52, 80, 60, 74); ctx.strokeStyle = '#ff5a7a'; ctx.lineWidth = 5; ctx.stroke();
+      glowEyes(ctx, 50, 44, 12, '#ffd04a');
+      break;
+    }
+    case 'cat': {
+      P(ctx).moveTo(70, 84); ctx.bezierCurveTo(92, 86, 94, 58, 82, 50); ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 4.5; ctx.stroke();
+      if (s.tails) { P(ctx).moveTo(66, 84); ctx.bezierCurveTo(96, 76, 90, 40, 74, 38); ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 4.5; ctx.stroke(); }
+      ell(ctx, 50, 74, 20, 18, grad(ctx, 50, 72, 20, c)); ell(ctx, 50, 80, 11, 10, c2, null);
+      ell(ctx, 40, 92, 6, 4, c); ell(ctx, 60, 92, 6, 4, c);
+      poly(ctx, [30, 44, 30, 18, 46, 34], c); poly(ctx, [70, 44, 70, 18, 54, 34], c); poly(ctx, [33, 38, 33, 25, 41, 33], c2, null); poly(ctx, [67, 38, 67, 25, 59, 33], c2, null);
+      circ(ctx, 50, 46, 20, grad(ctx, 50, 44, 20, c)); eyes(ctx, 50, 46, 8, 4, s.glow || '#4a8a4a'); poly(ctx, [48, 53, 52, 53, 50, 55], '#ff8ab8', null);
+      for (const sd of [-1, 1]) { line(ctx, 50 + sd * 10, 54, 50 + sd * 22, 52, OUT, 1.2); line(ctx, 50 + sd * 10, 56, 50 + sd * 22, 58, OUT, 1.2); }
+      if (s.flower) { for (let i = 0; i < 5; i++) { const a = i * TAU / 5; circ(ctx, 64 + Math.cos(a) * 4, 30 + Math.sin(a) * 4, 3.5, '#ffb3d0', OUT, 1); } circ(ctx, 64, 30, 2, '#ffd04a', null); }
+      break;
+    }
+    case 'pirate': {
+      rrect(ctx, 40, 76, 8, 18, 3, '#3a2a2a'); rrect(ctx, 52, 76, 8, 18, 3, '#3a2a2a');
+      rrect(ctx, 34, 52, 32, 28, 8, c2); for (let i = 0; i < 3; i++) line(ctx, 36, 58 + i * 7, 64, 58 + i * 7, '#f0f0f0', 2);
+      rrect(ctx, 33, 74, 34, 5, 2, '#6a4a2a', null); circ(ctx, 50, 76, 3, '#ffd04a', null);
+      ell(ctx, 30, 64, 5, 10, c2, OUT, 2.4, 0.3); circ(ctx, 72, 64, 5, c);
+      line(ctx, 72, 64, 86, 30, '#c8d0d8', 4); rrect(ctx, 68, 60, 10, 3, 1, '#c9a23a', null);
+      circ(ctx, 50, 38, 16, grad(ctx, 50, 36, 16, c));
+      if (s.ghost) glowEyes(ctx, 50, 38, 6, '#8affd0'); else { circ(ctx, 44, 38, 4.5, OUT, null); circ(ctx, 56, 38, 4.5, OUT, null); }
+      for (let i = 0; i < 4; i++) rrect(ctx, 43 + i * 4, 46, 3, 5, 1, '#f0ead8', OUT, 1);
+      P(ctx).moveTo(28, 28); ctx.quadraticCurveTo(50, 32, 72, 28); ctx.quadraticCurveTo(62, 10, 50, 8); ctx.quadraticCurveTo(38, 10, 28, 28); fillStroke(ctx, '#2a2a3a'); circ(ctx, 50, 20, 3.5, '#f0f0f0', null);
+      if (s.ghost) { ctx.globalAlpha = 0.25; circ(ctx, 50, 56, 40, '#8affd0', null); ctx.globalAlpha = 1; }
+      break;
+    }
+    case 'giant': {
+      rrect(ctx, 30, 72, 16, 24, 5, shade(c, -0.25)); rrect(ctx, 54, 72, 16, 24, 5, shade(c, -0.25));
+      rrect(ctx, 22, 36, 56, 42, 14, grad(ctx, 50, 52, 36, c)); rrect(ctx, 24, 64, 52, 10, 4, c2);
+      ell(ctx, 14, 56, 9, 18, c, OUT, 2.4, 0.2); ell(ctx, 86, 56, 9, 18, c, OUT, 2.4, -0.2);
+      if (s.club) { P(ctx).moveTo(86, 70); ctx.lineTo(94, 20); ctx.lineWidth = 10; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = '#8a5a32'; ctx.stroke(); circ(ctx, 94, 18, 9, '#8a5a32'); }
+      circ(ctx, 50, 26, 16, grad(ctx, 50, 24, 16, c));
+      if (s.cyclops) { circ(ctx, 50, 24, 8, '#fff'); circ(ctx, 50, 24, 4, OUT, null); } else eyes(ctx, 50, 24, 7, 3.2, OUT, true);
+      poly(ctx, [42, 34, 46, 38, 50, 34, 54, 38, 58, 34], '#fff', OUT, 1.2);
+      if (s.horn) { poly(ctx, [40, 14, 36, 0, 46, 12], '#f0e0c0'); poly(ctx, [60, 14, 64, 0, 54, 12], '#f0e0c0'); }
+      break;
+    }
+    case 'moth': {
+      for (const sd of [-1, 1]) { ell(ctx, 50 + sd * 22, 44, 22, 16, grad(ctx, 50 + sd * 22, 44, 22, c), OUT, 2.4, sd * 0.4); ell(ctx, 50 + sd * 16, 66, 13, 10, grad(ctx, 50 + sd * 16, 66, 13, c2), OUT, 2.4, -sd * 0.3); circ(ctx, 50 + sd * 24, 44, 6, c2, OUT, 1.5); }
+      ell(ctx, 50, 58, 7, 18, grad(ctx, 50, 56, 8, '#f4f0e0')); circ(ctx, 50, 38, 8, '#f4f0e0');
+      for (const sd of [-1, 1]) { P(ctx).moveTo(50 + sd * 3, 32); ctx.quadraticCurveTo(50 + sd * 14, 16, 50 + sd * 18, 18); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke(); }
+      eyes(ctx, 50, 38, 4, 2.2);
+      break;
+    }
+    case 'automaton': {
+      rrect(ctx, 34, 74, 12, 20, 3, shade(c, -0.25)); rrect(ctx, 54, 74, 12, 20, 3, shade(c, -0.25));
+      rrect(ctx, 28, 40, 44, 38, 6, grad(ctx, 50, 56, 30, c)); circ(ctx, 50, 58, 8, c2, OUT, 2); ctx.save(); ctx.shadowColor = c2; ctx.shadowBlur = 10; circ(ctx, 50, 58, 4, '#fff', null); ctx.restore();
+      for (const [x, y] of [[32, 44], [68, 44], [32, 74], [68, 74]]) circ(ctx, x, y, 2, shade(c, -0.4), null);
+      rrect(ctx, 14, 42, 12, 30, 4, c); rrect(ctx, 74, 42, 12, 30, 4, c); rrect(ctx, 12, 70, 16, 8, 3, shade(c, -0.2)); rrect(ctx, 72, 70, 16, 8, 3, shade(c, -0.2));
+      rrect(ctx, 36, 16, 28, 24, 6, grad(ctx, 50, 26, 16, c)); rrect(ctx, 40, 24, 20, 7, 3, '#1a1a2a', null); ctx.save(); ctx.shadowColor = c2; ctx.shadowBlur = 8; rrect(ctx, 42, 26, 16, 3, 1, c2, null); ctx.restore();
+      line(ctx, 50, 16, 50, 6, OUT, 2); circ(ctx, 50, 5, 3, c2);
+      break;
+    }
     default: circ(ctx, 50, 60, 30, c);
   }
-  if (s.crown && s.t !== 'blob') { const cy = { frog: 36, bee: 46, goblin: 22, skeleton: 14, scorpion: 50, stump: 14, boar: 52 }[s.t] || 24, cx = { bee: 36, boar: 26 }[s.t] || 50; poly(ctx, [cx - 14, cy, cx - 16, cy - 18, cx - 7, cy - 9, cx, cy - 22, cx + 7, cy - 9, cx + 16, cy - 18, cx + 14, cy], '#ffd34a'); circ(ctx, cx, cy - 6, 3, '#ff5a7a'); }
+  if (s.crown && s.t !== 'blob') { const cy = { frog: 36, bee: 46, goblin: 22, skeleton: 14, scorpion: 50, stump: 14, boar: 52, deer: 24, bear: 22, giant: 10, monkey: 22, cat: 28, mimic: 18, eye: 20, scarecrow: 8, fish: 34 }[s.t] || 24, cx = { bee: 36, boar: 26, deer: 24, fish: 56 }[s.t] || 50; poly(ctx, [cx - 14, cy, cx - 16, cy - 18, cx - 7, cy - 9, cx, cy - 22, cx + 7, cy - 9, cx + 16, cy - 18, cx + 14, cy], '#ffd34a'); circ(ctx, cx, cy - 6, 3, '#ff5a7a'); }
 }
 function makeMonsterCanvas(s, boss) {
   const S = boss ? 220 : 140;
   const c = makeCanvas(S, S + 10), ctx = c.getContext('2d');
   ctx.translate(0, 6);
   ctx.scale(S / 100, S / 100);
-  if (s.t === 'dragon' || s.t === 'beast' || s.t === 'scorpion' || s.t === 'lizard') { ctx.translate(4, 0); ctx.scale(0.92, 0.92); }
+  if (s.t === 'dragon' || s.t === 'beast' || s.t === 'scorpion' || s.t === 'lizard' || s.t === 'giant' || s.t === 'deer' || s.t === 'eye') { ctx.translate(4, 0); ctx.scale(0.92, 0.92); }
   if (s.t === 'lord') { ctx.translate(0, 4); ctx.scale(1, 0.96); }
   drawMonster(ctx, s);
   return c;
@@ -1735,7 +2210,8 @@ function itemIcon(id) {
     default: {
       // armas
       const ang = ic.t === 'arco' ? 0.6 : 0.75;
-      ctx.translate(-2, 12); drawWeapon(ctx, ic.t, col, 0, 0, ang, ic.t === 'adaga' || ic.t === 'katar' ? 0.85 : ic.t === 'arco' ? 0.6 : ic.t === 'lanca' ? 0.45 : 0.55);
+      if (ic.t === 'soqueira' || ic.t === 'livro') { drawWeapon(ctx, ic.t, col, 0, 8, 0, 1); break; }
+      ctx.translate(-2, 12); drawWeapon(ctx, ic.t, col, 0, 0, ang, ic.t === 'adaga' || ic.t === 'katar' ? 0.85 : ic.t === 'arco' ? 0.6 : ic.t === 'lanca' ? 0.45 : ic.t === 'instrumento' ? 0.55 : 0.55);
     }
   }
   const url = c.toDataURL();
@@ -2276,7 +2752,7 @@ class GameMap {
           break;
         }
         case 'deadtree': {
-          const dm = lam('#3a2a3a');
+          const dm = lam(d.deadC || '#3a2a3a');
           B.add(S.cylT, dm, o.x, y - 0.1, o.z, 0.2 * s, 2 * s, 0.2 * s, ry);
           for (let i = 0; i < 3; i++) { const a = ry + i * 2.1; B.add(S.cylT, dm, o.x + Math.cos(a) * 0.35 * s, y + (1.3 + i * 0.25) * s, o.z + Math.sin(a) * 0.35 * s, 0.08 * s, 0.9 * s, 0.08 * s, -a, null, 0, 0.9); }
           break;
@@ -2504,6 +2980,9 @@ const PART_CFG = {
   ash: { n: 160, colors: ['#ff7a3a', '#ffb43b', '#5a4a4a'], size: 0.15, box: [28, 8, 28], y0: 0, add: true, like: 'embers' },
   motes: { n: 90, colors: ['#ffe27a', '#ffffff', '#ffd0f0'], size: 0.2, box: [28, 6, 28], y0: 0.3, add: true, like: 'sparkles' },
   rain: { n: 260, colors: ['#bfd8ff'], size: 0.12, box: [30, 12, 30], y0: 0, like: 'snow' },
+  sakura: { n: 130, colors: ['#ffb3d0', '#ffd0e4', '#ffffff', '#ff8ab8'], size: 0.22, box: [30, 9, 30], y0: 0, like: 'petals' },
+  stars: { n: 140, colors: ['#ffffff', '#c8a8ff', '#ffe27a', '#8fe8ff'], size: 0.18, box: [30, 8, 30], y0: 0.3, add: true, like: 'sparkles' },
+  salt: { n: 120, colors: ['#ffffff', '#e8eef8'], size: 0.12, box: [30, 4, 30], y0: 0.2, like: 'sand' },
   fountain: { n: 40, colors: ['#bfefff', '#ffffff'], size: 0.14, local: true, add: true },
 };
 class Particles {
@@ -2576,6 +3055,7 @@ function newPlayer(name, look) {
     hp: 60, sp: 15, zeny: 500, skills: {}, inv: [], storage: [], equip: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])),
     hotbar: [null, null, null, null, null, null, null, { kind: 'item', id: 'pocaoVermelha' }, { kind: 'item', id: 'asaRetorno' }],
     look, map: 'vila', x: 32, z: 38, save: 'vila', visited: ['vila'], quests: [], kills: {}, cards: {}, bossTimers: {}, playTime: 0, pet: null, pets: [],
+    origin: 'campones', diff: 'normal', talents: [], story: { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] }, storyFx: [],
     opts: { autoLoot: true, music: true, sfx: true, showNames: true },
   };
 }
@@ -2584,6 +3064,7 @@ function migratePlayer(p) {
   p.equip = p.equip || {}; p.inv = p.inv || []; p.visited = p.visited || ['vila']; p.skills = p.skills || {}; p.hotbar = p.hotbar || []; p.kills = p.kills || {}; p.quests = p.quests || []; p.opts = p.opts || {};
   for (const s of EQUIP_SLOTS) if (!(s in p.equip)) p.equip[s] = null;
   if (p.equip.acc) { p.equip.acc1 = p.equip.acc; delete p.equip.acc; }
+  p.talents = p.talents || []; p.storyFx = p.storyFx || []; p.diff = p.diff || 'normal'; p.origin = p.origin || null; p.story = p.story || { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] };
   p.storage = p.storage || []; p.cards = p.cards || {}; p.save = p.save || 'vila'; p.pets = p.pets || [];
   const okItem = (e) => e && ITEMS[e.id];
   p.inv = p.inv.filter(okItem); p.storage = p.storage.filter(okItem);
@@ -2643,7 +3124,10 @@ function calcStats(p, buffs = [], status = {}) {
     for (const es of e.ess || []) if (ITEMS[es]) addFx(b, ITEMS[es].fx);
   }
   for (const sid in p.skills) { const sk = SKILLS[sid], lv = p.skills[sid]; if (sk && sk.type === 'passive' && lv > 0) addFx(b, sk.passive(lv)); }
-  if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus);
+  if (p.origin && ORIGINS[p.origin]) addFx(b, ORIGINS[p.origin].fx);
+  for (const t of p.talents || []) if (TALENTS[t]) addFx(b, TALENTS[t].fx);
+  for (const f of p.storyFx || []) addFx(b, f);
+  if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus, 1 + (b.petPct || 0) / 100);
   let welemBuff = null;
   for (const bf of buffs) { addFx(b, bf.fx); if (bf.welem) welemBuff = bf.welem; }
   const D = { bonus: b };
@@ -2679,6 +3163,8 @@ function calcStats(p, buffs = [], status = {}) {
   D.resistAll = b.resistAll || 0; D.double = b.double || 0; D.sizeFix = !!b.sizeFix; D.poisonChance = b.poisonChance || 0;
   D.dropPct = b.dropPct || 0; D.zenyPct = b.zenyPct || 0; D.discount = Math.min(30, b.discount || 0); D.sellPct = b.sellPct || 0;
   D.statusRes = Math.min(80, D.vit * 0.6 + D.sor * 0.2);
+  D.expPct = b.expPct || 0; D.potionPct = b.potionPct || 0;
+  const DF = DIFFICULTY[p.diff] || DIFFICULTY.normal; D.diffDmg = DF.mobDmg; D.diffExp = DF.exp; D.diffDrop = DF.drop;
   return D;
 }
 
@@ -2712,7 +3198,7 @@ function mobDamage(mob, D, magic = false) {
     const chance = clamp(80 + md.hit - D.flee, 5, 95);
     if (Math.random() * 100 >= chance) return { miss: true, dmg: 0 };
   }
-  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1);
+  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
   if (magic) dmg = dmg * 1.05 * 100 / (100 + D.mdef);
   else dmg = dmg * 120 / (120 + D.def * 2) - D.vitDef;
   const atkElem = magic && md.caster ? md.caster : md.elem;
@@ -2790,7 +3276,8 @@ class MobEntity {
     this.sprite.scale.set(this.w, this.h, 1);
     this.shadow = makeShadow(Math.max(0.7, this.w * 0.75));
     scene.add(this.sprite); scene.add(this.shadow);
-    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1));
+    const dfm = typeof G !== 'undefined' && G.p && DIFFICULTY[G.p.diff] ? DIFFICULTY[G.p.diff].mobHp : 1;
+    this.hp = this.maxHp = Math.round(this.def.hp * (this.elite ? 4 : 1) * (opts.pet ? 1 : dfm));
     this.dot = null; this.stolen = false; this.status = {};
     if (this.elite) { this.aura = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 32), new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.aura.rotation.x = -Math.PI / 2; this.aura.scale.setScalar(Math.max(1, this.w * 0.8)); scene.add(this.aura); }
     this.state = 'idle'; this.t = Math.random() * 5; this.wanderT = rand(1, 4); this.dest = null; this.path = null; this.pathT = 0;
@@ -3063,6 +3550,7 @@ const G = {
     this.hero.pos.set(pos.x, 0, pos.z);
     p.map = id; p.x = pos.x; p.z = pos.z;
     if (!p.visited.includes(id)) p.visited.push(id);
+    Story.onVisit(id);
     if (d.town && p.save !== id) { p.save = id; UI.log(`📍 Ponto de retorno definido: ${d.n}.`, 'sys'); }
     // NPCs
     if (d.town) this.spawnNpcs();
@@ -3088,6 +3576,7 @@ const G = {
       { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
       { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
       { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
+      { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
     for (const n of list) {
@@ -3142,6 +3631,7 @@ const G = {
       if (k === 'o') UI.toggle('options');
       if (k === 'b') UI.toggle('bestiary');
       if (k === 'p') UI.toggle('pets');
+      if (k === 't') UI.toggle('talents');
       if (k === 'x' || k === 'insert') this.toggleSit();
       if (k === ' ' || k === 'tab') { e.preventDefault(); this.attackNearest(); }
       if (e.altKey) e.preventDefault();
@@ -3277,6 +3767,7 @@ const G = {
   },
   hitMob(m, r, sk, lv) {
     this.dealDamage(m, r, true);
+    if (sk && sk.lifesteal && !r.miss) { const hv = Math.round(r.dmg * sk.lifesteal(lv)); this.p.hp = Math.min(this.D.maxHp, this.p.hp + hv); if (hv > 0) UI.float(this.hero.pos.clone().setY(this.hero.pos.y + 2), '+' + fmt(hv), 'heal'); }
     if (r.miss || m.dead) return;
     if (sk && sk.status) this.mobStatus(m, sk.status[0], sk.status[1](lv));
     if (sk && sk.stun) { m.stunUntil = Math.max(m.stunUntil, this.now + sk.stun * (m.def.boss ? 0.3 : 1)); }
@@ -3337,7 +3828,7 @@ const G = {
         for (let i = 0; i < n; i++) this.after(i * 0.14, () => {
           if (!this.map) return;
           this.fx.projectile(from, t, col, elem === 'agua' ? 'ice' : 'orb', 16, () => {
-            if (t.dead) return; const r = magicDamage(D, t, sk.mult(lv), elem); this.hitMob(t, r, sk, lv);
+            if (t.dead) return; const r = sk.physical ? phys(t, sk.mult(lv)) : magicDamage(D, t, sk.mult(lv), elem); this.hitMob(t, r, sk, lv);
             this.fx.burst(t.sprite.position.clone().setY(t.sprite.position.y + t.h * 0.4), col, 10, 2.5, 0.45, 0.3);
             if (elem === 'sagrado') this.fx.pillar(t.pos, col, 3, 0.5, 0.5);
           });
@@ -3408,13 +3899,15 @@ const G = {
     mob.dead = true; mob.hp = 0; Audio.fx('mobdie');
     this.fx.burst(mob.pos.clone().setY(mob.pos.y + mob.h * 0.4), d.sprite.c, 16, 2.5, 0.6, 0.35);
     let mul = 1; const diff = p.baseLv - d.lv; if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
-    this.gainExp(Math.round(d.exp * mul * E), Math.round(d.jexp * mul * E));
+    const xm = mul * E * this.D.diffExp * (1 + this.D.expPct / 100);
+    this.gainExp(Math.round(d.exp * xm), Math.round(d.jexp * xm));
     const z = Math.round(d.lv * rand(2, 4) * (d.boss ? 25 : 1) * E * (1 + this.D.zenyPct / 100)); p.zeny += z;
     for (const [id, ch] of d.drops) {
-      const chance = ch * (1 + this.D.sor * 0.003 + this.D.dropPct / 100) * (mob.elite ? 3 : 1);
+      const chance = ch * (1 + this.D.sor * 0.003 + this.D.dropPct / 100) * (mob.elite ? 3 : 1) * (ITEMS[id].type === 'essence' && ch < 0.1 ? Math.min(1.5, this.D.diffDrop) : this.D.diffDrop);
       if (Math.random() < chance) { const a = rand(0, TAU), rr = rand(0.3, 1.1); this.drops.push(new DropEntity(this.scene, id, 1, mob.pos.x + Math.cos(a) * rr, mob.pos.z + Math.sin(a) * rr, mob.pos.y + 0.6)); if (ITEMS[id].type === 'essence') { UI.log(`✨ Uma ${ITEMS[id].n} caiu no chão!`, 'rare'); p.cards[mob.id] = (p.cards[mob.id] || 0) + 1; } else if (ITEMS[id].unique) UI.log(`🌟 ${ITEMS[id].n} caiu no chão!`, 'rare'); }
     }
     p.kills[mob.id] = (p.kills[mob.id] || 0) + 1;
+    Story.onKill(mob.id);
     for (const q of p.quests) if (q.mob === mob.id && q.count < q.need) { q.count++; if (q.count >= q.need) this.completeQuest(q); }
     if (mob.elite) UI.log(`★ Você derrotou um ${d.n} de elite! (EXP, zeny e drops ×3)`, 'rare');
     if (d.boss) {
@@ -3433,11 +3926,12 @@ const G = {
     while (p.jobLv < cls.maxJob && p.jexp >= jobNeed(p.jobLv, cls.tier)) { p.jexp -= jobNeed(p.jobLv, cls.tier); p.jobLv++; p.skillPts++; jobUp = true; }
     if (p.jobLv >= cls.maxJob) p.jexp = 0;
     if (p.baseLv >= BASE_MAX) p.exp = 0;
+    if (lvUp && this.pendingTalent()) this.after(1.2, () => UI.openTalents());
     if (lvUp) { this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp; this.fx.levelUp(this.hero.pos); Audio.fx('levelup'); UI.log(`⭐ Nível de base ${p.baseLv}! Você ganhou pontos de atributo.`, 'lvl'); UI.banner('Nível ' + p.baseLv + '!', 'Distribua seus pontos de atributo (C)'); this.save(); }
     if (jobUp) {
       this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +1 ponto de habilidade.`, 'lvl');
       if (cls.tier === 0 && p.jobLv === 10) UI.log('Você já pode escolher uma classe! Fale com o Mestre de Classes em qualquer cidade.', 'tip');
-      if (cls.tier === 1 && p.jobLv === 40) UI.log(`Com nível de base 45 você já pode virar ${CLASSES[cls.next[0]].n}! Fale com o Mestre de Classes.`, 'tip');
+      if (cls.tier === 1 && p.jobLv === 40) UI.log(`Com nível de base 45 você já pode escolher entre ${cls.next.map((c) => CLASSES[c].n).join(' ou ')}! Fale com o Mestre de Classes.`, 'tip');
     }
     UI.dirty = true;
   },
@@ -3471,7 +3965,7 @@ const G = {
     Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); UI.showDeath();
   },
   respawn() {
-    const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * 0.01);
+    const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * (DIFFICULTY[p.diff] || DIFFICULTY.normal).deathLoss);
     p.exp = Math.max(0, p.exp - loss); p.dead = false; this.hero.dead = false;
     this.buffs = []; this.pstatus = {}; this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp;
     this.loadMap(p.save || 'vila'); if (loss) UI.log(`Você perdeu ${fmt(loss)} de experiência.`, 'warn');
@@ -3505,7 +3999,7 @@ const G = {
       this.cooldowns['item'] = this.now + 0.35;
       const top = () => this.hero.pos.clone().setY(this.hero.pos.y + 2);
       if (it.tame) return this.tryTame(e);
-      if (it.heal || it.healPct) { const v = Math.round((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
+      if (it.heal || it.healPct) { const v = Math.round(((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100) * (1 + this.D.potionPct / 100)); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
       if (it.sp || it.spPct) { const v = Math.round((it.sp || 0) + (it.spPct || 0) * this.D.maxSp / 100); p.sp = Math.min(this.D.maxSp, p.sp + v); UI.float(top().setY(top().y + 0.3), '+' + v + ' SP', 'sp'); }
       if (it.cure) { if (it.cure === 'all') this.pstatus = {}; else for (const c of it.cure) delete this.pstatus[c]; this.recalc(); UI.log('Você se sente melhor.', 'sys'); }
       if (it.food) { this.buffs = this.buffs.filter((b) => b.id !== 'food_' + e.id); this.buffs.push({ id: 'food_' + e.id, n: it.n, until: this.now + it.dur, fx: it.food }); this.recalc(); UI.log(`${it.n}: bônus ativo por ${Math.round(it.dur / 60)} min.`, 'sys'); Audio.fx('buff'); }
@@ -3620,7 +4114,7 @@ const G = {
     const w = p.equip.weapon; if (w && !CLASSES[cls].weapons.includes(ITEMS[w.id].wtype)) this.unequip('weapon');
     if (p.equip.shield && this.canEquip(p.equip.shield)) this.unequip('shield');
     const gift = tier === 1 ? { guardiao: 'w_espada_1', arcanista: 'w_cajado_1', patrulheiro: 'w_arco_1', clerigo: 'w_maca_1', ladino: 'w_adaga_1', mercador: 'w_machado_1' }[cls]
-      : { cavaleiroRunico: 'w_lanca_4', arquimago: 'w_cajado_4', atiradorElite: 'w_arco_4', sumoSacerdote: 'w_maca_4', sombra: 'w_katar_4', artifice: 'w_machado_4' }[cls];
+      : { cavaleiroRunico: 'w_lanca_4', arquimago: 'w_cajado_4', atiradorElite: 'w_arco_4', sumoSacerdote: 'w_maca_4', sombra: 'w_katar_4', artifice: 'w_machado_4', paladino: 'w_espada_4', necromante: 'w_livro_4', domador: 'w_arco_4', monge: 'w_soqueira_4', trovador: 'w_instrumento_4', alquimista: 'w_machado_4' }[cls];
     const g = addItem(p, gift, 1); if (!this.canEquip(g)) this.equip(g);
     addItem(p, tier === 1 ? 'pocaoLaranja' : 'pocaoBranca', 10);
     if (tier === 2) addItem(p, 'oridecon', 5);
@@ -3628,6 +4122,13 @@ const G = {
     this.fx.levelUp(this.hero.pos, CLASSES[cls].color); Audio.fx('levelup');
     UI.log(`🎉 Você agora é ${CLASSES[cls].n}! Recebeu ${ITEMS[gift].n}.`, 'lvl'); UI.banner(CLASSES[cls].n, tier === 2 ? 'Classe avançada desbloqueada!' : 'Uma nova jornada começa!');
     this.save();
+  },
+  // talentos: um a cada 10 níveis de base
+  pendingTalent() { const p = this.p; const i = TALENT_TIERS.findIndex(([lv]) => p.baseLv >= lv && !TALENT_TIERS.find((t) => t[0] === lv)[1].some((k) => p.talents.includes(k))); return i >= 0 ? TALENT_TIERS[i] : null; },
+  pickTalent(id) {
+    const t = this.pendingTalent(); if (!t || !t[1].includes(id)) return;
+    this.p.talents.push(id); this.recalc(); this.fx.levelUp(this.hero.pos, '#ffd36b'); Audio.fx('levelup');
+    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); this.save();
   },
   learnSkill(id) {
     const p = this.p, sk = SKILLS[id];
@@ -3902,7 +4403,7 @@ const UI = {
       const c = makeMonsterCanvas(MONSTERS[id].sprite, MONSTERS[id].boss); c.className = 'tmob'; c.style.left = (6 + i * 12) + '%'; c.style.animationDelay = (i * 0.35) + 's'; c.style.width = (MONSTERS[id].boss ? 130 : 80) + 'px'; deco.appendChild(c);
     });
     const save = G.loadSave();
-    if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}`; }
+    if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}${save.diff ? ` — ${DIFFICULTY[save.diff].n}` : ''}`; }
     $('#btn-continue').onclick = () => { Audio.init(); Audio.fx('click'); const s = G.loadSave(); if (s) this.begin(s); };
     $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Começar um novo jogo vai apagar o progresso salvo. Continuar?')) return; this.openCreate(); };
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
@@ -3910,7 +4411,7 @@ const UI = {
   openCreate() {
     $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex';
     const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a' };
-    const EYES = ['#3a5a9a', '#4a8a4a', '#8a4a2a', '#8a3aa8', '#c83a3a'];
+    const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
     let f = 0;
     const draw = () => { ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][f % 4]); ctx.restore(); };
@@ -3920,13 +4421,18 @@ const UI = {
     row('#opt-hair', HAIR_COLORS, (v) => (look.hair = v), (b, v) => { b.classList.add('sw'); b.style.background = v; }, 1);
     row('#opt-skin', SKIN_TONES, (v) => (look.skin = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
     row('#opt-eye', EYES, (v) => (look.eye = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
+    const desc = () => { const o = ORIGINS[origin], dd = DIFFICULTY[diff]; $('#origin-d').innerHTML = `<i>${o.d}</i> <span class="g">${Object.entries(o.fx).map(([k, v]) => `+${v} ${STAT_NAMES[k] || k}`).join(', ')}${o.zeny ? `, +${o.zeny} z` : ''}</span>`; $('#diff-d').innerHTML = `<i>${dd.d}</i>`; };
+    row('#opt-origin', Object.keys(ORIGINS), (v) => { origin = v; desc(); }, (b, v) => (b.textContent = ORIGINS[v].n));
+    row('#opt-diff', Object.keys(DIFFICULTY), (v) => { diff = v; desc(); }, (b, v) => { b.textContent = DIFFICULTY[v].n; b.style.color = DIFFICULTY[v].c; }, 1);
+    desc();
     $('#turn').onclick = () => { this._view = this._view === 'back' ? 'front' : 'back'; draw(); };
     $('#rand-name').onclick = () => { const a = ['Lu', 'Ka', 'Mi', 'Ra', 'Te', 'Jo', 'Ni', 'Sa', 'Bel', 'Dan', 'Iri', 'Yu']; const b = ['na', 'ro', 'ka', 'el', 'ris', 'mi', 'tô', 'lia', 'zen', 'dor', 'ane', 'kai']; $('#cname').value = pick(a) + pick(b) + (Math.random() < 0.3 ? pick(b) : ''); };
     $('#btn-create').onclick = () => {
       const name = ($('#cname').value || '').trim().slice(0, 16);
       if (name.length < 2) { $('#cname').focus(); $('#cname').classList.add('err'); return; }
       clearInterval(this._ci);
-      const p = newPlayer(name, look); starterKit(p); p.hp = 999; p.sp = 999;
+      const p = newPlayer(name, look); starterKit(p); p.origin = origin; p.diff = diff;
+      for (const [id, q] of ORIGINS[origin].items) addItem(p, id, q); p.zeny += ORIGINS[origin].zeny || 0; p.hp = 999; p.sp = 999;
       this.begin(p, true);
     };
     $('#btn-back').onclick = () => { clearInterval(this._ci); $('#create').style.display = 'none'; $('#title-menu').style.display = ''; };
@@ -3945,8 +4451,9 @@ const UI = {
       <p><b>Clique no chão</b> para andar (segure o botão para andar seguindo o mouse). <b>Clique em um monstro</b> para atacar sem parar.</p>
       <p><b>Botão direito + arrastar</b> gira a câmera; <b>roda do mouse</b> dá zoom. <b>Q/E</b> também giram.</p>
       <p><b>1–9</b>: atalhos (arraste habilidades e itens para a barra). <b>Espaço</b>: atacar o monstro mais próximo. <b>X</b>: sentar e regenerar mais rápido.</p>
-      <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> caçadas · <b>O</b> opções.</p>
-      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> para virar Guardião, Arcanista, Patrulheiro ou Clérigo.</p>
+      <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> história e caçadas · <b>B</b> bestiário · <b>P</b> mascotes · <b>T</b> talentos · <b>O</b> opções.</p>
+      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> e escolha uma de 6 classes; depois cada uma tem <b>2 caminhos avançados</b>. A cada 10 níveis você escolhe um <b>talento</b>.</p>
+      <p>A <b>Cronista Aurélia</b>, em cada cidade, conta a história <i>A Canção da Aurora</i>: suas escolhas entre <b>Coração</b> e <b>Ambição</b> mudam as recompensas e o final.</p>
       <p>Monstros deixam <b>Essências</b> raras: encaixe-as nos equipamentos com espaço [1]. O jogo salva sozinho no navegador.</p>
       </div>`, [{ t: 'Vamos lá!' }]);
   },
@@ -4113,7 +4620,7 @@ const UI = {
   },
   // mapa-múndi
   r_worldmap() {
-    const p = G.p, w = this.win('worldmap', 'Mapa-múndi — Continente de Aurora', 760), b = w.querySelector('.wb');
+    const p = G.p, w = this.win('worldmap', 'Mapa-múndi — Continente de Aurora', 940), b = w.querySelector('.wb');
     const cur = MAPS[p.map], curField = cur.dungeon ? DUNGEONS.find((d) => d[0] === cur.dungeon)[3] : p.map;
     const cell = (id) => { const m = MAPS[id], v = p.visited.includes(id);
       const dun = m.portals.filter((q) => q.at).map((q) => q.label);
@@ -4136,6 +4643,15 @@ const UI = {
       this.showTip(`<div class="tn">${m.boss ? '👑 ' : ''}${m.n}</div><div class="tt">Nv. ${m.lv} · <span style="color:${ELEM[m.elem].c}">${ELEM[m.elem].n}</span> · ${RACES[m.race]} · ${SIZES[m.size]}</div>HP ${fmt(m.hp)} · ATQ ${m.atk[0]}–${m.atk[1]} · DEF ${m.def} · EXP ${fmt(m.exp)}<br>Derrotados: <b>${k}</b><br><span class="m">Onde: ${where.join(', ') || '—'}</span><br><span class="small">Drops: ${m.drops.slice(0, 10).map(([id, ch]) => `${ITEMS[id].n} (${ch >= 0.1 ? Math.round(ch * 100) : (ch * 100).toFixed(1)}%)`).join(', ')}</span><br><span class="g">Essência: ${describeFx(ITEMS['ess_' + m.id].fx)} (${SLOT_NAMES[ITEMS['ess_' + m.id].slot]})</span>`); };
       c.onmouseleave = () => this.hideTip(); });
   },
+  // talentos
+  openTalents() { this.open.talents = true; this.render('talents'); },
+  r_talents() {
+    const p = G.p, w = this.win('talents', 'Talentos', 560), b = w.querySelector('.wb'), pend = G.pendingTalent();
+    b.innerHTML = `<div class="small">A cada <b>10 níveis de base</b> você escolhe <b>1 talento entre 3</b>. A escolha é permanente e define seu estilo.</div>
+      <div class="tgrid">${TALENT_TIERS.map(([lv, ts]) => { const got = ts.find((t) => p.talents.includes(t)); const can = pend && pend[0] === lv;
+        return `<div class="trow ${p.baseLv < lv ? 'lock' : ''}"><div class="tlv">Nv. ${lv}</div>${ts.map((t) => `<button class="tal ${got === t ? 'on' : ''} ${got && got !== t ? 'off' : ''}" data-t="${t}" ${can ? '' : 'disabled'}><b>${TALENTS[t].n}</b><small>${TALENTS[t].d}</small></button>`).join('')}</div>`; }).join('')}</div>`;
+    b.querySelectorAll('.tal').forEach((x) => (x.onclick = () => { G.pickTalent(x.dataset.t); this.render('talents'); this.dirty = true; }));
+  },
   // mascotes
   r_pets() {
     const p = G.p, w = this.win('pets', 'Mascotes', 440), b = w.querySelector('.wb');
@@ -4145,8 +4661,10 @@ const UI = {
   },
   // missões
   r_quests() {
-    const p = G.p, w = this.win('quests', 'Caçadas ativas', 360), b = w.querySelector('.wb');
-    b.innerHTML = p.quests.length ? p.quests.map((q, i) => `<div class="qrow"><b>${MONSTERS[q.mob].n}</b> <span>${q.count}/${q.need}</span><div class="small m">Recompensa: ${fmt(q.exp)} EXP · ${fmt(q.zeny)} z</div><button class="mini" data-i="${i}">Desistir</button></div>`).join('') : '<div class="m">Nenhuma caçada ativa. Visite o Quadro de Caçadas em qualquer cidade.</div>';
+    const p = G.p, w = this.win('quests', 'História e caçadas', 400), b = w.querySelector('.wb'), s = p.story;
+    const hist = STORY.slice(0, s.ch).map((c, i) => { const ch = c.choices[s.choices[i]]; return `<div class="small">✔ <b>${i + 1}. ${c.t}</b>${ch ? ` — <span class="${ch.side === 'luz' ? 'g' : ch.side === 'sombra' ? 'r' : 'm'}">${ch.t}</span>` : ''}</div>`; }).join('');
+    const story = `<div class="storybox"><div class="skh">📖 A Canção da Aurora</div><div><b>${Story.tracker() || 'História concluída!'}</b></div><div class="small m">Coração ${s.light} · Ambição ${s.shadow}. As escolhas mudam as recompensas e o final.</div>${hist ? `<details><summary class="small">Capítulos anteriores</summary>${hist}</details>` : ''}</div><div class="skh">Caçadas</div>`;
+    b.innerHTML = story + (p.quests.length ? p.quests.map((q, i) => `<div class="qrow"><b>${MONSTERS[q.mob].n}</b> <span>${q.count}/${q.need}</span><div class="small m">Recompensa: ${fmt(q.exp)} EXP · ${fmt(q.zeny)} z</div><button class="mini" data-i="${i}">Desistir</button></div>`).join('') : '<div class="m">Nenhuma caçada ativa. Visite o Quadro de Caçadas em qualquer cidade.</div>');
     b.querySelectorAll('button[data-i]').forEach((x) => (x.onclick = () => { p.quests.splice(+x.dataset.i, 1); this.dirty = true; }));
   },
   r_options() {
@@ -4170,6 +4688,7 @@ const UI = {
     if (n.id === 'portais') return this.openPortals();
     if (n.id === 'quadro') return this.openBoard();
     if (n.id === 'armazem') return this.openStorage();
+    if (n.id === 'cronista') return Story.talk();
     if (n.id === 'cura') {
       p.hp = G.D.maxHp; p.sp = G.D.maxSp; G.pstatus = {}; G.fx.pillar(G.hero.pos, '#9bffb0', 4, 1, 0.8); Audio.fx('heal');
       G.buffs = G.buffs.filter((b) => b.id !== 'bencaoVila'); G.buffs.push({ id: 'bencaoVila', n: 'Bênção da Cidade', until: G.now + 300, fx: { for: 3, agi: 3, des: 3, int: 3 } }); G.recalc();
@@ -4179,7 +4698,7 @@ const UI = {
       const c = CLASSES[p.cls];
       if (!c.next.length) return this.dialog('Mestre Orion', `Saudações, ${c.n} ${p.name}! Você chegou ao ápice da sua linhagem. Os maiores desafios estão na <b>Torre do Abismo</b>, nas Ruínas Celestes...`, [{ t: 'Até mais' }]);
       if (c.tier === 0 && p.jobLv < 10) return this.dialog('Mestre Orion', `Bem-vindo(a), aprendiz! Quando chegar ao <b>nível de classe 10</b> (você está no ${p.jobLv}), volte e escolha entre 6 caminhos. Dica: o Prado das Flores, ao norte da Vila Aurora, é ótimo para treinar.`, [{ t: 'Entendi' }]);
-      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, seu próximo passo é <b>${CLASSES[c.next[0]].n}</b>. Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).<br><br><i>${CLASSES[c.next[0]].desc}</i>`, [{ t: 'Vou treinar!' }]);
+      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, você terá <b>dois caminhos</b> à frente:<br>${c.next.map((n) => `<br>• <b>${CLASSES[n].n}</b> — <i>${CLASSES[n].desc}</i>`).join('')}<br><br>Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).`, [{ t: 'Vou treinar!' }]);
       return this.openClasses();
     }
   },
@@ -4311,7 +4830,7 @@ const UI = {
     this.refreshT -= dt;
     if (this.dirty && this.refreshT <= 0) {
       this.refreshT = 0.15; this.dirty = false;
-      for (const id of ['status', 'inv', 'skills', 'quests']) if (this.open[id]) this.render(id);
+      for (const id of ['status', 'inv', 'skills', 'quests', 'talents']) if (this.open[id]) this.render(id);
       if (this.open.storage && this.storageDirty) { this.storageDirty = false; }
       this.renderHotbar(); this.renderTracker();
       $('#c-name').textContent = p.name; $('#c-cls').textContent = `${CLASSES[p.cls].n}`;
@@ -4421,6 +4940,171 @@ window.addEventListener('load', () => {
   window.addEventListener('beforeunload', () => { if (G.running) G.save(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.running) G.save(); });
 });
+
+</script>
+<script>
+// ===== História principal: "A Canção da Aurora" — capítulos com escolhas (Coração × Ambição) =====
+// Cada capítulo tem um objetivo; ao concluir, volte a uma Cronista (em qualquer cidade) e escolha seu caminho.
+// obj.k: kill (derrotar N monstros), boss (derrotar um chefe), collect (levar N itens), visit (chegar a um mapa)
+const STORY = [
+  { t: 'O Eco no Prado', lv: 1, obj: { k: 'kill', id: 'gotinha', n: 10 }, where: 'prado',
+    intro: 'Desde a última lua, o chão do Prado das Flores treme e as Gotinhas andam agitadas. À noite, alguns juram ouvir uma <b>canção</b> vinda debaixo da terra. Pode acalmá-las para mim?',
+    done: 'As Gotinhas se acalmaram... mas dentro de uma delas havia um <b>fragmento de cristal que cantarola</b>. Isto é antigo. O que fazemos com ele?',
+    choices: [
+      { t: 'Mostrar à vila e pedir ajuda aos anciões', side: 'luz', r: { fx: { vit: 1 }, items: [['pocaoVermelha', 10]] }, d: '+1 VIT permanente e 10 Poções Vermelhas' },
+      { t: 'Guardar segredo e vender as gelatinas', side: 'sombra', r: { zeny: 1200, items: [['asaVento', 5]] }, d: '1.200 zeny e 5 Penas do Vento' },
+    ] },
+  { t: 'O Espantalho que Despertou', lv: 6, obj: { k: 'boss', id: 'espantalhoRei' }, where: 'pomar',
+    intro: 'O fragmento brilhou ao passar pelo <b>Pomar Encantado</b>, ao sul. Dizem que um espantalho enorme começou a andar sozinho por lá. Investigue!',
+    done: 'O Espantalho Gigante caiu, e um <b>sininho de palha</b> rolou do chapéu dele. O pomareiro jura que era o amuleto da sorte da família.',
+    choices: [
+      { t: 'Devolver o sininho ao pomareiro', side: 'luz', r: { fx: { expPct: 3 }, items: [['macaVerde', 30]] }, d: '+3% de EXP permanente e 30 maçãs' },
+      { t: 'Ficar com o sininho', side: 'sombra', r: { items: [['sininhoEspantalho', 1]] }, d: 'Acessório Sininho de Palha (+2 SOR, +5% drop)' },
+    ] },
+  { t: 'Esporos da Febre', lv: 12, obj: { k: 'collect', id: 'loot_cogumelo_0', n: 8 }, where: 'bosque',
+    intro: 'Uma febre estranha se espalha pela vila — quem dorme sonha com a mesma melodia. Preciso de <b>8 Esporos Brilhantes</b> dos Cogumelos Saltitantes do Bosque Sussurrante.',
+    done: 'Com os esporos posso fazer duas coisas: um remédio para os doentes... ou um tônico concentrado só para você.',
+    choices: [
+      { t: 'Fazer o remédio para todos', side: 'luz', r: { fx: { maxHpPct: 5 } }, d: '+5% de HP máximo permanente' },
+      { t: 'Ficar com o tônico', side: 'sombra', r: { fx: { for: 2 } }, d: '+2 FOR permanente' },
+    ] },
+  { t: 'A Coroa Goblin', lv: 18, obj: { k: 'boss', id: 'reiGoblin' }, where: 'colinas',
+    intro: 'Os goblins das Colinas Verdes roubaram um segundo fragmento cantante e o puseram na coroa do <b>Rei Goblin</b>. Recupere-o.',
+    done: 'Derrotado, o Rei Goblin implora: "Sem o tesouro, meu povo passa fome!". O baú dele está cheio de moedas.',
+    choices: [
+      { t: 'Poupar o tesouro e propor uma trégua', side: 'luz', r: { fx: { flee: 5 }, items: [['cartola', 1]] }, d: '+5 esquiva permanente e uma Cartola Elegante' },
+      { t: 'Levar o tesouro inteiro', side: 'sombra', r: { zeny: 6000, items: [['oridecon', 5]] }, d: '6.000 zeny e 5 Pedras de Refino' },
+    ] },
+  { t: 'A Tartaruga Ancestral', lv: 26, obj: { k: 'boss', id: 'tartarugaAncestral' }, where: 'arquipelago',
+    intro: 'Os dois fragmentos apontam para o mar, a oeste. No <b>Arquipélago das Tartarugas</b> vive uma tartaruga tão antiga que carrega uma ilha nas costas.',
+    done: 'A Tartaruga Ancestral, cansada, revela que guardava o fragmento para que ninguém o usasse. No casco há uma <b>pérola</b> enorme.',
+    choices: [
+      { t: 'Deixar a pérola e agradecer à guardiã', side: 'luz', r: { fx: { mdef: 6, resist: { agua: 8 } } }, d: '+6 DEF mágica e +8% resistência a Água' },
+      { t: 'Arrancar a pérola', side: 'sombra', r: { fx: { crit: 3 }, zeny: 3000 }, d: '+3% de crítico permanente e 3.000 zeny' },
+    ] },
+  { t: 'A Colmeia Órfã', lv: 34, obj: { k: 'boss', id: 'rainhaVespa' }, where: 'selva',
+    intro: 'A <b>Rainha Vespa</b> da Selva Esmeralda engoliu um fragmento e ficou furiosa. Seus enxames atacam viajantes.',
+    done: 'Sem a rainha, as larvas da colmeia ficaram sozinhas. O mel real dela vale uma fortuna... e é um poderoso fortificante.',
+    choices: [
+      { t: 'Proteger a colmeia até a nova rainha nascer', side: 'luz', r: { fx: { agi: 2 }, items: [['mel', 15]] }, d: '+2 AGI permanente e 15 Potes de Mel' },
+      { t: 'Coletar o mel real', side: 'sombra', r: { fx: { atkPct: 4 } }, d: '+4% de ATQ permanente' },
+    ] },
+  { t: 'Pétalas Vermelhas', lv: 44, obj: { k: 'kill', id: 'raposaSakura', n: 20 }, where: 'sakura',
+    intro: 'Os fragmentos reunidos cantam mais alto perto da <b>Floresta das Cerejeiras</b>, a leste. As raposas de lá estão possuídas por chamas. Acalme 20 delas.',
+    done: 'As raposas levaram você a um santuário onde uma <b>máscara</b> de raposa repousa. Os aldeões deixam oferendas ali há séculos.',
+    choices: [
+      { t: 'Deixar uma oferenda no santuário', side: 'luz', r: { fx: { sor: 3 }, items: [['bolinhoSakura', 1]] }, d: '+3 SOR permanente e um Bolinho de Sakura' },
+      { t: 'Levar as oferendas', side: 'sombra', r: { zeny: 15000, items: [['flordeSakura', 1]] }, d: '15.000 zeny e o chapéu Flor de Sakura' },
+    ] },
+  { t: 'A Kitsune de Nove Caudas', lv: 52, obj: { k: 'boss', id: 'kitsune' }, where: 'sakura',
+    intro: 'A dona da máscara despertou: a <b>Kitsune Ancestral</b>. Ela diz que só entrega o fragmento a quem a vencer.',
+    done: '"Você é digno(a)", diz a Kitsune. "Posso ser selada para sempre... ou emprestar meu fogo a você, se aceitar um pacto."',
+    choices: [
+      { t: 'Selar a Kitsune em paz', side: 'luz', r: { fx: { matkPct: 5, maxSpPct: 5 } }, d: '+5% ATQ mágico e +5% SP permanentes' },
+      { t: 'Aceitar o pacto de fogo', side: 'sombra', r: { fx: { atkPct: 5, elemDmg: { fogo: 10 } } }, d: '+5% ATQ e +10% de dano contra monstros de Fogo' },
+    ] },
+  { t: 'O Navio que Não Afunda', lv: 60, obj: { k: 'boss', id: 'capitaoFantasma' }, where: 'naufragios',
+    intro: 'Na <b>Costa dos Naufrágios</b>, um navio fantasma aparece toda noite. O capitão roubou um fragmento para tentar desfazer a própria maldição.',
+    done: 'Derrotado, o Capitão Fantasma suplica: "Liberte minha tripulação!". O porão está cheio de ouro amaldiçoado.',
+    choices: [
+      { t: 'Libertar a tripulação', side: 'luz', r: { fx: { maxHpPct: 8 } }, d: '+8% de HP máximo permanente' },
+      { t: 'Ficar com o ouro amaldiçoado', side: 'sombra', r: { zeny: 40000, fx: { zenyPct: 10 } }, d: '40.000 zeny e +10% de zeny permanente' },
+    ] },
+  { t: 'Engrenagens de Jade', lv: 68, obj: { k: 'collect', id: 'loot_sentinelaJade_0', n: 10 }, where: 'jade',
+    intro: 'Nas <b>Montanhas de Jade</b>, autômatos antigos guardam o caminho para o próximo fragmento. Traga 10 Engrenagens das Sentinelas para eu estudar.',
+    done: 'Descobri: os autômatos foram feitos para PROTEGER a Canção. Posso consertá-los... ou usar as engrenagens para forjar algo para você.',
+    choices: [
+      { t: 'Consertar os guardiões de jade', side: 'luz', r: { fx: { def: 10, resistAll: 3 } }, d: '+10 DEF e +3% resistência elemental' },
+      { t: 'Forjar uma arma com as engrenagens', side: 'sombra', r: { items: [['oridecon', 8], ['pergaminhoProtecao', 2]], fx: { atk: 15 } }, d: '+15 ATQ permanente, 8 Pedras de Refino e 2 Pergaminhos de Proteção' },
+    ] },
+  { t: 'O Senhor das Sombras', lv: 78, obj: { k: 'boss', id: 'senhorSombras' }, where: 'ruinas',
+    intro: 'Todos os fragmentos, menos um, estão com você. O último está com o <b>Senhor das Sombras</b>, nas Ruínas Sombrias. Ele quer a Canção para apagar a aurora.',
+    done: 'O Senhor das Sombras cai, e a alma dele flutua, frágil. Ela ainda guarda um poder imenso.',
+    choices: [
+      { t: 'Purificar a alma dele', side: 'luz', r: { fx: { for: 3, agi: 3, vit: 3, int: 3, des: 3, sor: 3 } }, d: '+3 em todos os atributos' },
+      { t: 'Absorver o poder sombrio', side: 'sombra', r: { fx: { atkPct: 8, matkPct: 8 } }, d: '+8% ATQ e +8% ATQ mágico' },
+    ] },
+  { t: 'A Canção da Aurora', lv: 90, obj: { k: 'boss', id: 'devorador' }, where: 'estelar',
+    intro: 'Os fragmentos se unem e a Canção revela a verdade: ela prende o <b>Devorador de Estrelas</b>, que agora acorda no Observatório Estelar, no Abismo Estelar. É o fim da jornada.',
+    done: 'O Devorador se desfaz em poeira de estrelas. A Canção da Aurora está completa em suas mãos. O que você fará com ela?',
+    choices: [
+      { t: 'Restaurar a aurora para todos', side: 'luz', need: { luz: 6 }, r: { fx: { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5, maxHpPct: 10 }, items: [['aureola', 1]] }, d: 'Final da Luz: +5 em tudo, +10% HP e a Auréola' },
+      { t: 'Governar o continente', side: 'sombra', need: { sombra: 6 }, r: { fx: { atkPct: 12, matkPct: 12, crit: 5 }, items: [['chifresSombrios', 1]] }, d: 'Final da Sombra: +12% ATQ e ATQ mágico, +5% crítico e Chifres Sombrios' },
+      { t: 'Partir para além do horizonte', side: null, r: { fx: { expPct: 20, dropPct: 15, moveSpd: 10 }, items: [['coroaEstelar', 1]] }, d: 'Final do Viajante: +20% EXP, +15% drop, +10% movimento e a Coroa Estelar' },
+    ] },
+];
+const SIDE_N = { luz: 'Coração', sombra: 'Ambição' };
+const Story = {
+  get s() { return G.p.story; },
+  cur() { return STORY[this.s.ch]; },
+  objText(c, prog) {
+    const o = c.obj, m = MAPS[c.where] ? MAPS[c.where].n : '';
+    if (o.k === 'kill') return `Derrote ${o.n}× ${MONSTERS[o.id].n} (${Math.min(prog, o.n)}/${o.n}) — ${m}`;
+    if (o.k === 'boss') return `Derrote ${MONSTERS[o.id].n} (Nv. ${MONSTERS[o.id].lv}) — ${m}`;
+    if (o.k === 'collect') return `Leve ${o.n}× ${ITEMS[o.id].n} à Cronista (${Math.min(countItem(G.p, o.id), o.n)}/${o.n}) — ${m}`;
+    if (o.k === 'visit') return `Chegue a ${MAPS[o.id].n}`;
+    return '';
+  },
+  isDone() {
+    const c = this.cur(), s = this.s; if (!c) return false;
+    if (c.obj.k === 'collect') return countItem(G.p, c.obj.id) >= c.obj.n;
+    if (c.obj.k === 'kill') return s.prog >= c.obj.n;
+    return s.prog >= 1;
+  },
+  tracker() {
+    const c = this.cur(), s = this.s; if (!c) return null;
+    if (s.st === 'active') return this.isDone() && c.obj.k !== 'collect' ? `Capítulo ${s.ch + 1}: volte a uma Cronista` : `Capítulo ${s.ch + 1}: ${this.objText(c, s.prog)}`;
+    return G.p.baseLv >= c.lv ? `Capítulo ${s.ch + 1}: fale com a Cronista em uma cidade` : `Capítulo ${s.ch + 1} no nível ${c.lv}`;
+  },
+  onKill(id) {
+    const c = this.cur(), s = this.s; if (!c || s.st !== 'active') return;
+    if ((c.obj.k === 'kill' || c.obj.k === 'boss') && c.obj.id === id) {
+      s.prog++;
+      if (this.isDone()) { UI.log(`📖 Capítulo "${c.t}" concluído! Volte a uma Cronista em qualquer cidade.`, 'boss'); UI.banner('Capítulo concluído!', 'Fale com a Cronista para decidir'); Audio.fx('levelup'); }
+      UI.dirty = true;
+    }
+  },
+  onVisit(id) {
+    const c = this.cur(), s = this.s; if (!c || s.st !== 'active') return;
+    if (c.obj.k === 'visit' && c.obj.id === id) { s.prog = 1; UI.log(`📖 Você chegou a ${MAPS[id].n}. Volte à Cronista.`, 'boss'); }
+  },
+  talk() {
+    const p = G.p, s = this.s, c = this.cur();
+    const bar = `<div class="small m">Coração <b class="g">${s.light}</b> · Ambição <b class="r">${s.shadow}</b> — capítulo ${Math.min(s.ch + 1, STORY.length)}/${STORY.length}</div>`;
+    if (!c) {
+      const end = s.choices[STORY.length - 1];
+      return UI.dialog('Cronista Aurélia', `A Canção da Aurora está completa. Você escolheu: <b>${end != null ? STORY[STORY.length - 1].choices[end].t : '—'}</b>. Ainda há monstros pelo mundo, chefes para desafiar e essências para colecionar. Obrigada por escrever esta história comigo!${bar}`, [{ t: 'Até mais!' }]);
+    }
+    if (s.st !== 'active') {
+      if (p.baseLv < c.lv) return UI.dialog('Cronista Aurélia', `O próximo capítulo, <b>"${c.t}"</b>, começa quando você chegar ao <b>nível ${c.lv}</b>. Continue treinando!${bar}`, [{ t: 'Certo' }]);
+      return UI.dialog(`Capítulo ${s.ch + 1} — ${c.t}`, `${c.intro}<br><br><b>Objetivo:</b> ${this.objText(c, 0)}${bar}`, [{ t: 'Aceitar', f: () => { s.st = 'active'; s.prog = 0; UI.log(`📖 Capítulo ${s.ch + 1}: ${c.t} — ${this.objText(c, 0)}`, 'sys'); UI.dirty = true; } }, { t: 'Depois' }]);
+    }
+    if (!this.isDone()) return UI.dialog(`Capítulo ${s.ch + 1} — ${c.t}`, `Ainda falta: <b>${this.objText(c, s.prog)}</b>.${bar}`, [{ t: 'Já vou' }]);
+    this.showChoices();
+  },
+  showChoices() {
+    const s = this.s, c = this.cur();
+    const ok = (ch) => !ch.need || Object.entries(ch.need).every(([k, v]) => (k === 'luz' ? s.light : s.shadow) >= v);
+    const list = c.choices.map((ch, i) => ({ ch, i })).filter(({ ch }) => ok(ch));
+    const locked = c.choices.filter((ch) => !ok(ch));
+    const html = `${c.done}<br><br>${list.map(({ ch }) => `<div class="schoice"><b>${ch.t}</b>${ch.side ? ` <span class="${ch.side === 'luz' ? 'g' : 'r'} small">(${SIDE_N[ch.side]})</span>` : ''}<br><span class="small m">${ch.d}</span></div>`).join('')}${locked.map((ch) => `<div class="schoice locked"><b>${ch.t}</b> <span class="small">— exige ${Object.entries(ch.need).map(([k, v]) => `${v} de ${SIDE_N[k]}`).join(', ')}</span></div>`).join('')}<div class="small m">Coração ${s.light} · Ambição ${s.shadow}</div>`;
+    UI.dialog(`Capítulo ${s.ch + 1} — ${c.t}`, html, list.map(({ ch, i }) => ({ t: ch.t, f: () => this.choose(i) })));
+  },
+  choose(i) {
+    const p = G.p, s = this.s, c = this.cur(), ch = c.choices[i], r = ch.r || {};
+    if (c.obj.k === 'collect' && !takeItem(p, c.obj.id, c.obj.n)) { UI.log('Você não tem mais os itens necessários.', 'warn'); return; }
+    if (ch.side === 'luz') s.light++; else if (ch.side === 'sombra') s.shadow++;
+    if (r.fx) p.storyFx.push(r.fx);
+    if (r.zeny) p.zeny += r.zeny;
+    for (const [id, q] of r.items || []) addItem(p, id, q);
+    s.choices[s.ch] = i; s.ch++; s.st = 'offer'; s.prog = 0;
+    G.gainExp(Math.round(expNeed(Math.max(1, Math.min(p.baseLv, c.lv + 6))) * 0.6), Math.round(jobNeed(Math.min(p.jobLv, 40), CLASSES[p.cls].tier) * 0.5));
+    G.recalc(); G.fx.levelUp(G.hero.pos, ch.side === 'sombra' ? '#b07cff' : '#ffd36b'); Audio.fx('levelup');
+    UI.log(`📖 Você escolheu: ${ch.t}. Recompensa: ${ch.d}.`, 'lvl');
+    UI.banner(c.t, s.ch >= STORY.length ? 'Fim da história — obrigado por jogar!' : `Próximo capítulo no nível ${STORY[s.ch].lv}`);
+    UI.dirty = true; G.save();
+  },
+};
 
 </script>
 

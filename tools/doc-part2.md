@@ -15,20 +15,21 @@
 | Visual 2.5D: sprite 2D sobre cenário 3D | Terreno 3D low-poly com relevo, água, lava, árvores, casas e sombras. Heróis e monstros são sprites chibi 2D desenhados por código, sempre virados para a câmera, com visão de frente e de costas. |
 | Câmera isométrica rotacionável | Câmera inclinada que gira (botão direito + arrastar, ou Q/E), com zoom na roda do mouse. |
 | Clicar para andar e atacar | Clique no chão para andar (pathfinding A*), clique num monstro para atacar continuamente. Espaço ataca o mais próximo. |
-| Mundo grande de mapas conectados | **Continente em grade 6×5**: 26 campos e 4 cidades ligados por portais nas bordas, mais **8 masmorras com vários andares** (19 andares). Cada mapa tem 92–110 tiles de lado. |
+| Mundo grande de mapas conectados | **Continente em grade 8×6**: 43 campos e 5 cidades ligados por portais nas bordas, mais **13 masmorras com vários andares** (30 andares). Cada mapa tem 92–110 tiles de lado. |
 | Dois trilhos de progressão | Nível de base até 99 (pontos de atributo) e nível de classe (pontos de habilidade). |
-| Árvore de classes | Aprendiz → 6 primeiras classes (Guardião, Arcanista, Patrulheiro, Clérigo, Ladino, Mercador) → 6 classes avançadas (Cavaleiro Rúnico, Arquimago, Atirador de Elite, Sumo-Sacerdote, Sombra, Artífice). |
+| Árvore de classes | Aprendiz → 6 primeiras classes (Guardião, Arcanista, Patrulheiro, Clérigo, Ladino, Mercador) → **duas opções avançadas para cada uma** (Cavaleiro Rúnico ou Paladino, Arquimago ou Necromante, Atirador de Elite ou Domador de Feras, Sumo-Sacerdote ou Monge, Sombra ou Trovador, Artífice ou Alquimista). |
+| Escolhas que marcam o personagem | **Origem** e **dificuldade** na criação; **talentos** a cada 10 níveis (1 entre 3); e a história **A Canção da Aurora**, com 12 capítulos e decisões entre Coração e Ambição que mudam recompensas e o final. |
 | Seis atributos com custo crescente | FOR, AGI, VIT, INT, DES e SOR; o custo por ponto sobe a cada 10 pontos. |
 | Elemento × elemento, raça, tamanho | 10 elementos com tabela de vantagens, 10 raças e 3 tamanhos. Cada tipo de arma tem eficiência por tamanho. Armas elementais e buffs de encantamento. |
 | Efeitos de status | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio — causados por habilidades, monstros e chefes. Ervas e Panaceia curam. |
-| Sistema de cartas | **Essências**: cada uma das 147 espécies tem a sua (1% de chance; chefes, 30%), encaixada em equipamentos com espaços `[1]`/`[2]` do tipo certo (arma, armadura, escudo, capa, calçado, chapéu, acessório). Álbum no Bestiário. |
+| Sistema de cartas | **Essências**: cada uma das 242 espécies tem a sua (1% de chance; chefes, 30%), encaixada em equipamentos com espaços `[1]`/`[2]` do tipo certo (arma, armadura, escudo, capa, calçado, chapéu, acessório). Álbum no Bestiário. |
 | Refino com risco | +1 a +4 é seguro; acima disso a chance cai e a falha **quebra o item**, a não ser com Pergaminho de Proteção. Cada tentativa gasta uma Pedra de Refino. |
-| Forja | 190 receitas: minérios de 10 faixas (Madeira → Cobre → Ferro → Aço → Prata → Mithril → …) dropados por região viram armas e armaduras, às vezes já refinadas. |
+| Forja | 241 receitas: minérios de 10 faixas (Madeira → Cobre → Ferro → Aço → Prata → Mithril → …) dropados por região viram armas e armaduras, às vezes já refinadas. |
 | Equipamentos em 8 espaços | Arma, escudo, chapéu, armadura, capa, calçado e 2 acessórios. Armas de duas mãos (arco, katar, machado, lança) bloqueiam o escudo. |
-| Chapéus visíveis | 26 chapéus desenhados no sprite (orelhas de gato, auréola, elmo de dragão, cartola, coroa solar…). |
+| Chapéus visíveis | 34 chapéus desenhados no sprite (orelhas de gato, auréola, elmo de dragão, cartola, coroa solar…). |
 | Monstros elite | 3% dos monstros nascem como **elite**: maiores, com aura dourada, 4× HP e 3× recompensas. |
-| Chefes de mundo e de masmorra | 21 chefes com anúncio, ataque em área telegrafado (dá para desviar), status, fúria abaixo de 35% de HP e retorno após alguns minutos. |
-| Mascotes | 10 mascotes domesticáveis com petiscos; seguem o herói e dão bônus. |
+| Chefes de mundo e de masmorra | 34 chefes com anúncio, ataque em área telegrafado (dá para desviar), status, fúria abaixo de 35% de HP e retorno após alguns minutos. |
+| Mascotes | 16 mascotes domesticáveis com petiscos; seguem o herói e dão bônus. |
 | Economia | Loja diferente em cada cidade, venda de materiais, zeny de monstros, armazém compartilhado entre cidades e caçadas do quadro. |
 | Ciclo social (adaptado ao offline) | Cada cidade tem loja, ferreiro (refino + forja), mestre de classes, curandeira (cura + bênção), guia de portais (teleporte para lugares visitados), armazém e quadro de caçadas. Entrar numa cidade define o ponto de retorno. |
 | Trilha por região | Música procedural por bioma e efeitos sonoros sintetizados. |
@@ -43,7 +44,7 @@
 | Atalhos | **1–9** (arraste habilidades e itens para a barra) |
 | Magia em área | Aperte o atalho e clique no chão (círculo de mira). Esc cancela. |
 | Sentar (regeneração ×2) | **X** |
-| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa-múndi · **J** caçadas · **B** bestiário · **P** mascotes · **O** opções · **Esc** fecha |
+| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa-múndi · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **O** opções · **Esc** fecha |
 
 ## 10. Mundo e rota de progressão
 
@@ -53,7 +54,14 @@ Começa-se na **Vila Aurora** (sul do continente). Rota sugerida:
 2. **Nv. 10–30:** Colinas Verdes (Rei Goblin, Mina Abandonada), Lagoa Espelhada, Bosque Sussurrante, Praia Coral e Porto Maré, Bosque Outonal, Savana Rubra, Selva Esmeralda.
 3. **Nv. 30–50:** Recife Cintilante (Templo Submerso), Pântano Sombrio (Cripta), Planalto de Pedra (Caverna de Cristal), Oásis, Dunas (Pirâmide), Estepe Ventosa, Cânion. Classe 40 + base 45 → classe avançada.
 4. **Nv. 50–80:** Vale das Névoas, Brejo dos Lamentos, Tundra e Vila Floco, Pico Nevado, Geleira Eterna, Terras Vulcânicas (Coração do Vulcão), Ruínas Sombrias.
-5. **Nv. 80–99:** Jardim Suspenso, Cume Celestial, Cidade Celestina, Ruínas Celestes e a **Torre do Abismo**, onde espera o último chefe.
+5. **Nv. 80–99:** Jardim Suspenso, Cume Celestial, Cidade Celestina, Ruínas Celestes e a **Torre do Abismo**.
+
+Novas regiões a leste e ao sul ampliam o mapa:
+
+- **Sul (Nv. 2–68):** Pomar Encantado (Espantalho Gigante), Bosque dos Cervos, Mangue Sussurrante, Arquipélago das Tartarugas, Vale dos Cogumelos Gigantes (Caverna Fúngica), Deserto de Sal, Costa dos Naufrágios (Navio Fantasma) e Recife Abissal (Kraken).
+- **Leste (Nv. 44–99):** Aldeia Sakura (cidade), Floresta das Cerejeiras (Kitsune), Planície Tempestuosa, Montanhas de Jade (Templo de Jade), Floresta Petrificada, Terra dos Gigantes (Fortaleza), Bosque Lunar, Pântano Cristalino, Fiorde Congelado e o **Abismo Estelar** (Observatório), lar do Devorador de Estrelas, o desafio final da história.
+
+A **Cronista Aurélia**, presente em todas as cidades, conduz a história principal. Cada capítulo pede um objetivo (derrotar monstros, um chefe, levar itens) e termina numa escolha.
 
 Os mapas são gerados de forma determinística (semente por mapa) com relevo por ruído, lagos/oceano/lava, caminhos entre portais, decoração temática por bioma (cerca de 30 biomas: flores, outono, selva, mangue, deserto, neve, vulcão, recife, ruínas, céu…), partículas (folhas, esporos, cinzas, neve, chuva, vagalumes) e iluminação própria.
 

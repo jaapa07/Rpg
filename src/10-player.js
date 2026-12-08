@@ -8,6 +8,7 @@ function newPlayer(name, look) {
     hp: 60, sp: 15, zeny: 500, skills: {}, inv: [], storage: [], equip: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])),
     hotbar: [null, null, null, null, null, null, null, { kind: 'item', id: 'pocaoVermelha' }, { kind: 'item', id: 'asaRetorno' }],
     look, map: 'vila', x: 32, z: 38, save: 'vila', visited: ['vila'], quests: [], kills: {}, cards: {}, bossTimers: {}, playTime: 0, pet: null, pets: [],
+    origin: 'campones', diff: 'normal', talents: [], story: { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] }, storyFx: [],
     opts: { autoLoot: true, music: true, sfx: true, showNames: true },
   };
 }
@@ -16,6 +17,7 @@ function migratePlayer(p) {
   p.equip = p.equip || {}; p.inv = p.inv || []; p.visited = p.visited || ['vila']; p.skills = p.skills || {}; p.hotbar = p.hotbar || []; p.kills = p.kills || {}; p.quests = p.quests || []; p.opts = p.opts || {};
   for (const s of EQUIP_SLOTS) if (!(s in p.equip)) p.equip[s] = null;
   if (p.equip.acc) { p.equip.acc1 = p.equip.acc; delete p.equip.acc; }
+  p.talents = p.talents || []; p.storyFx = p.storyFx || []; p.diff = p.diff || 'normal'; p.origin = p.origin || null; p.story = p.story || { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] };
   p.storage = p.storage || []; p.cards = p.cards || {}; p.save = p.save || 'vila'; p.pets = p.pets || [];
   const okItem = (e) => e && ITEMS[e.id];
   p.inv = p.inv.filter(okItem); p.storage = p.storage.filter(okItem);
@@ -75,7 +77,10 @@ function calcStats(p, buffs = [], status = {}) {
     for (const es of e.ess || []) if (ITEMS[es]) addFx(b, ITEMS[es].fx);
   }
   for (const sid in p.skills) { const sk = SKILLS[sid], lv = p.skills[sid]; if (sk && sk.type === 'passive' && lv > 0) addFx(b, sk.passive(lv)); }
-  if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus);
+  if (p.origin && ORIGINS[p.origin]) addFx(b, ORIGINS[p.origin].fx);
+  for (const t of p.talents || []) if (TALENTS[t]) addFx(b, TALENTS[t].fx);
+  for (const f of p.storyFx || []) addFx(b, f);
+  if (p.pet && PETS[p.pet]) addFx(b, PETS[p.pet].bonus, 1 + (b.petPct || 0) / 100);
   let welemBuff = null;
   for (const bf of buffs) { addFx(b, bf.fx); if (bf.welem) welemBuff = bf.welem; }
   const D = { bonus: b };
@@ -111,6 +116,8 @@ function calcStats(p, buffs = [], status = {}) {
   D.resistAll = b.resistAll || 0; D.double = b.double || 0; D.sizeFix = !!b.sizeFix; D.poisonChance = b.poisonChance || 0;
   D.dropPct = b.dropPct || 0; D.zenyPct = b.zenyPct || 0; D.discount = Math.min(30, b.discount || 0); D.sellPct = b.sellPct || 0;
   D.statusRes = Math.min(80, D.vit * 0.6 + D.sor * 0.2);
+  D.expPct = b.expPct || 0; D.potionPct = b.potionPct || 0;
+  const DF = DIFFICULTY[p.diff] || DIFFICULTY.normal; D.diffDmg = DF.mobDmg; D.diffExp = DF.exp; D.diffDrop = DF.drop;
   return D;
 }
 
@@ -144,7 +151,7 @@ function mobDamage(mob, D, magic = false) {
     const chance = clamp(80 + md.hit - D.flee, 5, 95);
     if (Math.random() * 100 >= chance) return { miss: true, dmg: 0 };
   }
-  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1);
+  let dmg = rand(md.atk[0], md.atk[1]) * (mob.enraged ? 1.25 : 1) * (mob.elite ? 1.5 : 1) * (D.diffDmg || 1);
   if (magic) dmg = dmg * 1.05 * 100 / (100 + D.mdef);
   else dmg = dmg * 120 / (120 + D.def * 2) - D.vitDef;
   const atkElem = magic && md.caster ? md.caster : md.elem;

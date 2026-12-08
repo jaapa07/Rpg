@@ -79,6 +79,7 @@ const G = {
     this.hero.pos.set(pos.x, 0, pos.z);
     p.map = id; p.x = pos.x; p.z = pos.z;
     if (!p.visited.includes(id)) p.visited.push(id);
+    Story.onVisit(id);
     if (d.town && p.save !== id) { p.save = id; UI.log(`📍 Ponto de retorno definido: ${d.n}.`, 'sys'); }
     // NPCs
     if (d.town) this.spawnNpcs();
@@ -104,6 +105,7 @@ const G = {
       { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
       { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
       { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
+      { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
     for (const n of list) {
@@ -158,6 +160,7 @@ const G = {
       if (k === 'o') UI.toggle('options');
       if (k === 'b') UI.toggle('bestiary');
       if (k === 'p') UI.toggle('pets');
+      if (k === 't') UI.toggle('talents');
       if (k === 'x' || k === 'insert') this.toggleSit();
       if (k === ' ' || k === 'tab') { e.preventDefault(); this.attackNearest(); }
       if (e.altKey) e.preventDefault();
@@ -293,6 +296,7 @@ const G = {
   },
   hitMob(m, r, sk, lv) {
     this.dealDamage(m, r, true);
+    if (sk && sk.lifesteal && !r.miss) { const hv = Math.round(r.dmg * sk.lifesteal(lv)); this.p.hp = Math.min(this.D.maxHp, this.p.hp + hv); if (hv > 0) UI.float(this.hero.pos.clone().setY(this.hero.pos.y + 2), '+' + fmt(hv), 'heal'); }
     if (r.miss || m.dead) return;
     if (sk && sk.status) this.mobStatus(m, sk.status[0], sk.status[1](lv));
     if (sk && sk.stun) { m.stunUntil = Math.max(m.stunUntil, this.now + sk.stun * (m.def.boss ? 0.3 : 1)); }
@@ -353,7 +357,7 @@ const G = {
         for (let i = 0; i < n; i++) this.after(i * 0.14, () => {
           if (!this.map) return;
           this.fx.projectile(from, t, col, elem === 'agua' ? 'ice' : 'orb', 16, () => {
-            if (t.dead) return; const r = magicDamage(D, t, sk.mult(lv), elem); this.hitMob(t, r, sk, lv);
+            if (t.dead) return; const r = sk.physical ? phys(t, sk.mult(lv)) : magicDamage(D, t, sk.mult(lv), elem); this.hitMob(t, r, sk, lv);
             this.fx.burst(t.sprite.position.clone().setY(t.sprite.position.y + t.h * 0.4), col, 10, 2.5, 0.45, 0.3);
             if (elem === 'sagrado') this.fx.pillar(t.pos, col, 3, 0.5, 0.5);
           });
@@ -424,13 +428,15 @@ const G = {
     mob.dead = true; mob.hp = 0; Audio.fx('mobdie');
     this.fx.burst(mob.pos.clone().setY(mob.pos.y + mob.h * 0.4), d.sprite.c, 16, 2.5, 0.6, 0.35);
     let mul = 1; const diff = p.baseLv - d.lv; if (diff > 15) mul = 0.4; else if (diff > 10) mul = 0.7; else if (diff < -5) mul = 1.15;
-    this.gainExp(Math.round(d.exp * mul * E), Math.round(d.jexp * mul * E));
+    const xm = mul * E * this.D.diffExp * (1 + this.D.expPct / 100);
+    this.gainExp(Math.round(d.exp * xm), Math.round(d.jexp * xm));
     const z = Math.round(d.lv * rand(2, 4) * (d.boss ? 25 : 1) * E * (1 + this.D.zenyPct / 100)); p.zeny += z;
     for (const [id, ch] of d.drops) {
-      const chance = ch * (1 + this.D.sor * 0.003 + this.D.dropPct / 100) * (mob.elite ? 3 : 1);
+      const chance = ch * (1 + this.D.sor * 0.003 + this.D.dropPct / 100) * (mob.elite ? 3 : 1) * (ITEMS[id].type === 'essence' && ch < 0.1 ? Math.min(1.5, this.D.diffDrop) : this.D.diffDrop);
       if (Math.random() < chance) { const a = rand(0, TAU), rr = rand(0.3, 1.1); this.drops.push(new DropEntity(this.scene, id, 1, mob.pos.x + Math.cos(a) * rr, mob.pos.z + Math.sin(a) * rr, mob.pos.y + 0.6)); if (ITEMS[id].type === 'essence') { UI.log(`✨ Uma ${ITEMS[id].n} caiu no chão!`, 'rare'); p.cards[mob.id] = (p.cards[mob.id] || 0) + 1; } else if (ITEMS[id].unique) UI.log(`🌟 ${ITEMS[id].n} caiu no chão!`, 'rare'); }
     }
     p.kills[mob.id] = (p.kills[mob.id] || 0) + 1;
+    Story.onKill(mob.id);
     for (const q of p.quests) if (q.mob === mob.id && q.count < q.need) { q.count++; if (q.count >= q.need) this.completeQuest(q); }
     if (mob.elite) UI.log(`★ Você derrotou um ${d.n} de elite! (EXP, zeny e drops ×3)`, 'rare');
     if (d.boss) {
@@ -449,11 +455,12 @@ const G = {
     while (p.jobLv < cls.maxJob && p.jexp >= jobNeed(p.jobLv, cls.tier)) { p.jexp -= jobNeed(p.jobLv, cls.tier); p.jobLv++; p.skillPts++; jobUp = true; }
     if (p.jobLv >= cls.maxJob) p.jexp = 0;
     if (p.baseLv >= BASE_MAX) p.exp = 0;
+    if (lvUp && this.pendingTalent()) this.after(1.2, () => UI.openTalents());
     if (lvUp) { this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp; this.fx.levelUp(this.hero.pos); Audio.fx('levelup'); UI.log(`⭐ Nível de base ${p.baseLv}! Você ganhou pontos de atributo.`, 'lvl'); UI.banner('Nível ' + p.baseLv + '!', 'Distribua seus pontos de atributo (C)'); this.save(); }
     if (jobUp) {
       this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +1 ponto de habilidade.`, 'lvl');
       if (cls.tier === 0 && p.jobLv === 10) UI.log('Você já pode escolher uma classe! Fale com o Mestre de Classes em qualquer cidade.', 'tip');
-      if (cls.tier === 1 && p.jobLv === 40) UI.log(`Com nível de base 45 você já pode virar ${CLASSES[cls.next[0]].n}! Fale com o Mestre de Classes.`, 'tip');
+      if (cls.tier === 1 && p.jobLv === 40) UI.log(`Com nível de base 45 você já pode escolher entre ${cls.next.map((c) => CLASSES[c].n).join(' ou ')}! Fale com o Mestre de Classes.`, 'tip');
     }
     UI.dirty = true;
   },
@@ -487,7 +494,7 @@ const G = {
     Audio.fx('die'); UI.log('Você desmaiou...', 'warn'); UI.showDeath();
   },
   respawn() {
-    const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * 0.01);
+    const p = this.p; const loss = Math.floor(expNeed(p.baseLv) * (DIFFICULTY[p.diff] || DIFFICULTY.normal).deathLoss);
     p.exp = Math.max(0, p.exp - loss); p.dead = false; this.hero.dead = false;
     this.buffs = []; this.pstatus = {}; this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp;
     this.loadMap(p.save || 'vila'); if (loss) UI.log(`Você perdeu ${fmt(loss)} de experiência.`, 'warn');
@@ -521,7 +528,7 @@ const G = {
       this.cooldowns['item'] = this.now + 0.35;
       const top = () => this.hero.pos.clone().setY(this.hero.pos.y + 2);
       if (it.tame) return this.tryTame(e);
-      if (it.heal || it.healPct) { const v = Math.round((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
+      if (it.heal || it.healPct) { const v = Math.round(((it.heal || 0) * (1 + this.D.vit * 0.02) + (it.healPct || 0) * this.D.maxHp / 100) * (1 + this.D.potionPct / 100)); p.hp = Math.min(this.D.maxHp, p.hp + v); UI.float(top(), '+' + fmt(v), 'heal'); }
       if (it.sp || it.spPct) { const v = Math.round((it.sp || 0) + (it.spPct || 0) * this.D.maxSp / 100); p.sp = Math.min(this.D.maxSp, p.sp + v); UI.float(top().setY(top().y + 0.3), '+' + v + ' SP', 'sp'); }
       if (it.cure) { if (it.cure === 'all') this.pstatus = {}; else for (const c of it.cure) delete this.pstatus[c]; this.recalc(); UI.log('Você se sente melhor.', 'sys'); }
       if (it.food) { this.buffs = this.buffs.filter((b) => b.id !== 'food_' + e.id); this.buffs.push({ id: 'food_' + e.id, n: it.n, until: this.now + it.dur, fx: it.food }); this.recalc(); UI.log(`${it.n}: bônus ativo por ${Math.round(it.dur / 60)} min.`, 'sys'); Audio.fx('buff'); }
@@ -636,7 +643,7 @@ const G = {
     const w = p.equip.weapon; if (w && !CLASSES[cls].weapons.includes(ITEMS[w.id].wtype)) this.unequip('weapon');
     if (p.equip.shield && this.canEquip(p.equip.shield)) this.unequip('shield');
     const gift = tier === 1 ? { guardiao: 'w_espada_1', arcanista: 'w_cajado_1', patrulheiro: 'w_arco_1', clerigo: 'w_maca_1', ladino: 'w_adaga_1', mercador: 'w_machado_1' }[cls]
-      : { cavaleiroRunico: 'w_lanca_4', arquimago: 'w_cajado_4', atiradorElite: 'w_arco_4', sumoSacerdote: 'w_maca_4', sombra: 'w_katar_4', artifice: 'w_machado_4' }[cls];
+      : { cavaleiroRunico: 'w_lanca_4', arquimago: 'w_cajado_4', atiradorElite: 'w_arco_4', sumoSacerdote: 'w_maca_4', sombra: 'w_katar_4', artifice: 'w_machado_4', paladino: 'w_espada_4', necromante: 'w_livro_4', domador: 'w_arco_4', monge: 'w_soqueira_4', trovador: 'w_instrumento_4', alquimista: 'w_machado_4' }[cls];
     const g = addItem(p, gift, 1); if (!this.canEquip(g)) this.equip(g);
     addItem(p, tier === 1 ? 'pocaoLaranja' : 'pocaoBranca', 10);
     if (tier === 2) addItem(p, 'oridecon', 5);
@@ -644,6 +651,13 @@ const G = {
     this.fx.levelUp(this.hero.pos, CLASSES[cls].color); Audio.fx('levelup');
     UI.log(`🎉 Você agora é ${CLASSES[cls].n}! Recebeu ${ITEMS[gift].n}.`, 'lvl'); UI.banner(CLASSES[cls].n, tier === 2 ? 'Classe avançada desbloqueada!' : 'Uma nova jornada começa!');
     this.save();
+  },
+  // talentos: um a cada 10 níveis de base
+  pendingTalent() { const p = this.p; const i = TALENT_TIERS.findIndex(([lv]) => p.baseLv >= lv && !TALENT_TIERS.find((t) => t[0] === lv)[1].some((k) => p.talents.includes(k))); return i >= 0 ? TALENT_TIERS[i] : null; },
+  pickTalent(id) {
+    const t = this.pendingTalent(); if (!t || !t[1].includes(id)) return;
+    this.p.talents.push(id); this.recalc(); this.fx.levelUp(this.hero.pos, '#ffd36b'); Audio.fx('levelup');
+    UI.log(`🌟 Talento aprendido: ${TALENTS[id].n} — ${TALENTS[id].d}`, 'lvl'); this.save();
   },
   learnSkill(id) {
     const p = this.p, sk = SKILLS[id];

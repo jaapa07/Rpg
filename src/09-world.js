@@ -365,7 +365,7 @@ class GameMap {
           break;
         }
         case 'deadtree': {
-          const dm = lam('#3a2a3a');
+          const dm = lam(d.deadC || '#3a2a3a');
           B.add(S.cylT, dm, o.x, y - 0.1, o.z, 0.2 * s, 2 * s, 0.2 * s, ry);
           for (let i = 0; i < 3; i++) { const a = ry + i * 2.1; B.add(S.cylT, dm, o.x + Math.cos(a) * 0.35 * s, y + (1.3 + i * 0.25) * s, o.z + Math.sin(a) * 0.35 * s, 0.08 * s, 0.9 * s, 0.08 * s, -a, null, 0, 0.9); }
           break;
@@ -593,6 +593,9 @@ const PART_CFG = {
   ash: { n: 160, colors: ['#ff7a3a', '#ffb43b', '#5a4a4a'], size: 0.15, box: [28, 8, 28], y0: 0, add: true, like: 'embers' },
   motes: { n: 90, colors: ['#ffe27a', '#ffffff', '#ffd0f0'], size: 0.2, box: [28, 6, 28], y0: 0.3, add: true, like: 'sparkles' },
   rain: { n: 260, colors: ['#bfd8ff'], size: 0.12, box: [30, 12, 30], y0: 0, like: 'snow' },
+  sakura: { n: 130, colors: ['#ffb3d0', '#ffd0e4', '#ffffff', '#ff8ab8'], size: 0.22, box: [30, 9, 30], y0: 0, like: 'petals' },
+  stars: { n: 140, colors: ['#ffffff', '#c8a8ff', '#ffe27a', '#8fe8ff'], size: 0.18, box: [30, 8, 30], y0: 0.3, add: true, like: 'sparkles' },
+  salt: { n: 120, colors: ['#ffffff', '#e8eef8'], size: 0.12, box: [30, 4, 30], y0: 0.2, like: 'sand' },
   fountain: { n: 40, colors: ['#bfefff', '#ffffff'], size: 0.14, local: true, add: true },
 };
 class Particles {
