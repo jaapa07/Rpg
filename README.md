@@ -17,7 +17,7 @@ Pronto. É um arquivo único, sem servidor e sem internet. O progresso fica salv
 
 O jogo tem controles de toque e pode ser **instalado** como aplicativo (PWA), que abre em tela cheia e funciona offline:
 
-1. Publique pelo GitHub Pages: no repositório, **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. Em um ou dois minutos o jogo fica em `https://<seu-usuário>.github.io/rpg/`.
+1. Publique pelo GitHub Pages: no repositório, **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. Em um ou dois minutos o jogo fica em **https://jaapa07.github.io/Rpg/** (com R maiúsculo, igual ao nome do repositório).
 2. Abra esse link no celular **na horizontal**.
 3. Instale:
    - **Android (Chrome):** botão **📲 Instalar jogo** na tela de título, ou menu ⋮ → *Instalar app*.
