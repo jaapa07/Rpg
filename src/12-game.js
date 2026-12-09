@@ -773,7 +773,7 @@ const G = {
     h.moving = false;
     if (this.path && this.path.length && !p.dead && !this.casting && !stunned) {
       const [tx, tz] = this.path[0]; const dx = tx - h.pos.x, dz = tz - h.pos.z, dd = Math.hypot(dx, dz);
-      const step = D.moveSpd * dt;
+      const step = D.moveSpd * dt * (this.moveScale || 1);
       if (dd <= step) { h.pos.x = tx; h.pos.z = tz; this.path.shift(); if (!this.path.length) this.path = null; }
       else { h.pos.x += dx / dd * step; h.pos.z += dz / dd * step; }
       h.face(dx, dz, this.yaw); h.moving = true;

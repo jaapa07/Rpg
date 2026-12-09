@@ -139,7 +139,7 @@ G.shake = (a) => Juice.shake(a);
     const _u = C.prototype.update;
     C.prototype.update = function (dt, map) {
       _u.apply(this, arguments);
-      if (this === G.hero && this.inst && this.moving && !this.sitting && !this.dead && G.D) this.inst.loop('walk', 1.15 * clamp(G.D.moveSpd / 4.3, 0.8, 1.9));
+      if (this === G.hero && this.inst && this.moving && !this.sitting && !this.dead && G.D) this.inst.loop('walk', 1.15 * clamp(G.D.moveSpd * (G.moveScale || 1) / 4.3, 0.5, 1.9));
     };
   }
   // ---------- diálogo: botões sempre visíveis ----------
@@ -181,6 +181,7 @@ body.touch #chat { top: 180px; bottom: auto; height: 80px; }
 body.touch.tutoring #chat { display: none; }
 body.touch #tutor { left: 10px; right: auto; top: auto; bottom: 200px; width: 330px; max-height: 110px; overflow-y: auto; }
 body.touch #tutor, body.touch #alerts { z-index: 3; }
+body.touch #tutor { pointer-events: none; } body.touch #tutor button { pointer-events: auto; }
 `;
   document.head.appendChild(st);
   const v = document.createElement('div'); v.id = 'lowhpv'; document.body.appendChild(v);

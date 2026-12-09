@@ -1,6 +1,6 @@
 // ===== Tutorial guiado para personagens novos (seta no mundo + destaque nos botões) =====
 const TUT = [
-  { id: 'andar', t: () => TouchUI.on ? 'Ande um pouco: use o <b>joystick</b> (canto esquerdo) ou <b>toque no chão</b>.' : 'Ande um pouco: <b>clique no chão</b> ou use <b>WASD</b>.',
+  { id: 'andar', t: () => TouchUI.on ? 'Ande um pouco: encoste o polegar em qualquer ponto da <b>metade esquerda da tela</b> e arraste (o joystick aparece ali), ou <b>toque no chão</b>.' : 'Ande um pouco: <b>clique no chão</b> ou use <b>WASD</b>.',
     start: (p) => { p.tut.x0 = G.hero.pos.x; p.tut.z0 = G.hero.pos.z; }, tick: (p) => Math.hypot(G.hero.pos.x - p.tut.x0, G.hero.pos.z - p.tut.z0) > 5 },
   { id: 'atributos', t: () => `Distribua seus <b>pontos de atributo</b>: abra o <b>Personagem</b> (👤${TouchUI.on ? '' : ' / C'}) e aperte <b>+</b> em FOR, AGI ou VIT.`,
     hl: () => G.p.statPts > 0 ? (UI.open.status ? '#w-status .plus:not([disabled])' : '#menu [data-open=status]') : null, on: { stat: () => true }, skipIf: (p) => p.statPts === 0 },

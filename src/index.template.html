@@ -212,6 +212,10 @@ body.touch #hud, body.touch #windows, body.touch #dialog { touch-action: manipul
 body.touch #tip { display: none !important; }
 body.touch #joy { display: block; position: absolute; left: 26px; bottom: 26px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(rgba(255,255,255,.28), rgba(255,255,255,.08) 70%); border: 2px solid rgba(255,255,255,.55); touch-action: none; box-shadow: 0 0 20px rgba(0,0,0,.2); }
 #joy .knob { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c8d4ff); box-shadow: 0 4px 10px rgba(0,0,0,.35); pointer-events: none; }
+#joyzone { display: none; }
+body.touch #joyzone { display: block; position: absolute; left: 0; bottom: 0; width: 42%; height: 64%; pointer-events: auto; touch-action: none; }
+body.touch #joy:not(.on) { opacity: .6; }
+body.touch #joy.on { z-index: 6; }
 #joy.on { border-color: #fff; background: radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.12) 70%); }
 body.touch #actions { display: block; position: absolute; right: 18px; bottom: 22px; width: 196px; height: 186px; pointer-events: none; }
 #actions button { position: absolute; pointer-events: auto; border-radius: 50%; touch-action: none; padding: 0; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
@@ -249,6 +253,7 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
 <canvas id="game"></canvas>
 <div id="tags"></div><div id="floats"></div>
 <div id="hud" style="display:none">
+  <div id="joyzone"></div>
   <div id="charbox">
     <div class="nm"><span id="c-name"></span><span id="c-cls"></span></div>
     <div class="lvls"><span id="c-lv"></span><span id="c-jlv"></span></div>

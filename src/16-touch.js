@@ -51,19 +51,29 @@ const TouchUI = {
   },
   // ---------- joystick e botões de ação ----------
   buildPad() {
-    const joy = $('#joy'), knob = joy.querySelector('.knob');
-    const R = 62;
+    // joystick flutuante: aparece onde o polegar toca (metade esquerda da tela) e acompanha o dedo
+    const joy = $('#joy'), knob = joy.querySelector('.knob'), zone = $('#joyzone');
+    const R = 60, J = this.joy;
+    const place = () => { joy.style.left = (J.cx - joy.offsetWidth / 2) + 'px'; joy.style.top = (J.cy - joy.offsetHeight / 2) + 'px'; joy.style.bottom = 'auto'; };
     const move = (e) => {
-      const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy), sc = r.width / joy.offsetWidth || 1;
-      const max = R * sc; if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-      this.joy.x = dx / max; this.joy.y = dy / max;
-      knob.style.transform = `translate(${dx / sc}px, ${dy / sc}px)`;
+      let dx = e.clientX - J.cx, dy = e.clientY - J.cy, d = Math.hypot(dx, dy);
+      if (d > R) { const k = (d - R) / d; J.cx += dx * k; J.cy += dy * k; dx -= dx * k; dy -= dy * k; d = R; place(); }
+      J.x = dx / R; J.y = dy / R;
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
     };
-    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio.init(); this.joy.active = true; this.joy.id = e.pointerId; joy.setPointerCapture(e.pointerId); joy.classList.add('on'); move(e); });
-    joy.addEventListener('pointermove', (e) => { if (this.joy.active && e.pointerId === this.joy.id) move(e); });
-    const end = (e) => { if (e.pointerId !== this.joy.id) return; this.joy.active = false; this.joy.x = this.joy.y = 0; knob.style.transform = ''; joy.classList.remove('on'); if (G.running && !G.action) G.path = null; };
-    joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+    const start = (e) => {
+      if (J.active) return; e.preventDefault(); e.stopPropagation(); Audio.init();
+      const m = joy.offsetWidth / 2 + 6;
+      J.active = true; J.id = e.pointerId; J.cx = clamp(e.clientX, m, window.innerWidth - m); J.cy = clamp(e.clientY, m, window.innerHeight - m);
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      J.el = e.currentTarget; joy.classList.add('on'); place(); move(e);
+    };
+    const end = (e) => { if (!J.active || e.pointerId !== J.id) return; J.active = false; J.x = J.y = 0; knob.style.transform = ''; joy.classList.remove('on'); joy.style.left = joy.style.top = joy.style.bottom = ''; if (G.running && !G.action) G.path = null; G.moveScale = 1; };
+    for (const el of [joy, zone]) {
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointermove', (e) => { if (J.active && e.pointerId === J.id) move(e); });
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    }
     const act = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Audio.init(); if (G.running && !G.paused) f(); });
     act('#ab-atk', () => { if (G.targeting) { G.targeting = null; G.aim.visible = false; return; } if (!G.p.dead && !G.attackNearest()) UI.log('Nenhum monstro por perto.', 'sys'); });
     act('#ab-sit', () => G.toggleSit());
@@ -79,23 +89,30 @@ const TouchUI = {
     if (Pad.x || Pad.y) { x += Pad.x; y += Pad.y; }
     const k = this.keys;
     if (k.w || k.arrowup) y -= 1; if (k.s || k.arrowdown) y += 1; if (k.a || k.arrowleft) x -= 1; if (k.d || k.arrowright) x += 1;
-    const mag = Math.hypot(x, y);
-    if (mag < 0.18) { if (this.driving) { this.driving = false; if (!g.action) g.path = null; } return; }
+    let mag = Math.hypot(x, y);
+    if (mag < 0.16) { if (this.driving) { this.driving = false; g.moveScale = 1; if (!g.action) g.path = null; } return; }
     const p = g.p, h = g.hero; if (p.dead || g.casting || g.paused) return;
     if (h.sitting) g.toggleSit();
     if (g.targeting) return;
+    // velocidade analógica: empurrar pouco = andar devagar
+    mag = Math.min(1, mag); g.moveScale = this.joy.active || Pad.x || Pad.y ? clamp(0.35 + (mag - 0.16) / 0.5 * 0.65, 0.35, 1) : 1;
     const s = Math.sin(g.yaw), c = Math.cos(g.yaw);
     let dx = c * x + s * y, dz = -s * x + c * y; const d = Math.hypot(dx, dz); dx /= d; dz /= d;
-    const L = 1.4, hx = h.pos.x, hz = h.pos.z, map = g.map;
+    const L = 0.7, hx = h.pos.x, hz = h.pos.z, map = g.map;
     const ok = (tx, tz) => !map.blocked(tx, tz) && map.lineFree(hx, hz, tx, tz);
-    let tx = hx + dx * L, tz = hz + dz * L;
-    if (!ok(tx, tz)) {
-      // desliza junto às paredes
-      if (Math.abs(dx) > 0.2 && ok(hx + Math.sign(dx) * L, hz)) { tx = hx + Math.sign(dx) * L; tz = hz; }
-      else if (Math.abs(dz) > 0.2 && ok(hx, hz + Math.sign(dz) * L)) { tx = hx; tz = hz + Math.sign(dz) * L; }
-      else { g.path = null; return; }
+    // tenta a direção pedida e, se houver obstáculo, desvia aos poucos (desliza pelas paredes e contorna árvores)
+    let found = null;
+    for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4]) {
+      const ca = Math.cos(a), sa = Math.sin(a), rx = dx * ca - dz * sa, rz = dx * sa + dz * ca;
+      const tx = hx + rx * L, tz = hz + rz * L;
+      if (ok(tx, tz)) { found = [tx, tz, a]; break; }
     }
-    this.driving = true; g.action = null; g.path = [[tx, tz]];
+    if (!found) { g.path = null; this.driving = true; return; }
+    if (found[2]) g.moveScale *= Math.cos(found[2]) * 0.4 + 0.6;
+    // alvo um pouco mais longe na direção livre (movimento contínuo mesmo com FPS baixo), sem atravessar nada
+    const ux = (found[0] - hx) / L, uz = (found[1] - hz) / L; let far = L;
+    for (const f of [2.2, 1.6, 1.1]) if (ok(hx + ux * f, hz + uz * f)) { far = f; break; }
+    this.driving = true; g.action = null; g.path = [[hx + ux * far, hz + uz * far]];
   },
   bindKeys() {
     const MOVE = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
