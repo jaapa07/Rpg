@@ -405,7 +405,7 @@ Ev.on('use', () => Act.dailyProg('use', 1));
     for (const n of Act.nodes) if (!n.ready && n.kind !== 'chest' && this.now > n.back) { n.ready = true; n.obj.visible = true; }
     Act.updFish(dt); Act.updEvent(dt); Act.updMount(dt);
     // aviso de interação
-    const n = Act.near(), w = !n && !Act.fish && Act.waterNear(), el = $('#actprompt'), btn = $('#ab-act');
+    const busy = this.p.dead || $('#dialog').style.display !== 'none' && $('#dialog').style.display !== '', n = busy ? null : Act.near(), w = !busy && !n && !Act.fish && Act.waterNear(), el = $('#actprompt'), btn = $('#ab-act');
     const txt = Act.fish ? (Act.fish.st === 'bite' ? '🎣 Puxar!' : '🎣 Esperando...') : n ? (n.kind === 'chest' ? '🎁 Abrir baú' : n.kind === 'ore' ? '⛏️ Minerar' : '🌿 Colher') : w && !this.map.def.town ? '🎣 Pescar' : '';
     if (txt !== Act.prompt) { Act.prompt = txt; el.innerHTML = txt ? `<b>F</b> ${txt}` : ''; el.style.display = txt ? 'block' : 'none'; btn.style.display = txt ? 'block' : 'none'; btn.textContent = txt ? txt.split(' ')[0] : '✋'; }
   };

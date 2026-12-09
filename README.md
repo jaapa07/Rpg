@@ -52,6 +52,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | 🌀 **Fim de jogo** | **Fenda Infinita** (a partir do nível 60): andares sem fim, cada vez mais fortes, com chefe a cada 5 andares, recorde salvo e baús com equipamentos únicos. Depois do 99, a EXP vira **Nível Lenda** (+0,4% de ATQ, ATQ mágico e HP por nível). |
 | 💾 **Save portátil** | Exporte o progresso (arquivo ou código) e importe em outro aparelho. |
 | 🎮 **Controle** | Funciona com controle de Xbox, PlayStation ou genérico, no PC e no celular. |
+| ✨ **Sensação de jogo** | Arco visível em cada golpe, pausa de impacto e tremida de câmera em críticos e golpes finais, monstros que recuam e se achatam ao apanhar e surgem com animação, poeira nos passos, caminhada no ritmo da velocidade, zeny flutuando ao derrotar, vinheta vermelha com HP baixo, janelas animadas e **poção automática** com HP baixo (desligável em Opções). |
 | 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém, quadro de caçadas, a Cronista (história), o **Pescador**, a **Cozinheira**, a **Mestra da Arena** e a **Domadora** (montarias). |
 | 🎵 **Som** | Trilha procedural por região (incluindo temas para Sakura, Jade, mar, Bosque Lunar, Abismo, Terra dos Gigantes e a Fenda) e **música de chefe**, mais efeitos sintetizados com WebAudio. |
 
