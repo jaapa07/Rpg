@@ -54,21 +54,29 @@ function lam(color, opts = {}) {
 class Batcher {
   constructor() { this.parts = new Map(); this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); }
   add(geo, mat, x, y, z, sx, sy, sz, ry = 0, color = null, rx = 0, rz = 0) {
-    const key = geo.uuid + mat.uuid;
-    if (!this.parts.has(key)) this.parts.set(key, { geo, mat, list: [] });
+    // blocos de 20×20 metros: a câmera e a sombra descartam os blocos fora de vista
+    const key = geo.uuid + mat.uuid + ':' + Math.floor(x / 20) + ',' + Math.floor(z / 20);
+    if (!this.parts.has(key)) this.parts.set(key, { geo, mat, list: [], pts: [], smax: 0 });
+    const P = this.parts.get(key); P.pts.push(x, y, z); P.smax = Math.max(P.smax, sx, sy, sz);
     this.e.set(rx, ry, rz); this.q.setFromEuler(this.e);
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), this.q, new THREE.Vector3(sx, sy, sz));
     this.parts.get(key).list.push({ m, color });
   }
   build(group, shadows = true) {
-    for (const { geo, mat, list } of this.parts.values()) {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
+    for (const { geo: g0, mat, list, pts, smax } of this.parts.values()) {
+      // geometria "procuradora" que compartilha os buffers, com a esfera envolvente do bloco
+      if (!g0.boundingSphere) g0.computeBoundingSphere();
+      const geo = new THREE.BufferGeometry(); geo.index = g0.index; for (const a in g0.attributes) geo.setAttribute(a, g0.attributes[a]);
+      const bb = new THREE.Box3(); for (let i = 0; i < pts.length; i += 3) bb.expandByPoint(new THREE.Vector3(pts[i], pts[i + 1], pts[i + 2]));
+      geo.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); geo.boundingSphere.radius += (g0.boundingSphere.radius + g0.boundingSphere.center.length()) * smax;
+      geo.userData.proxy = true;
+      const im = new THREE.InstancedMesh(geo, mat, list.length); im.frustumCulled = true;
       const anyColor = list.some((it) => it.color);
       list.forEach((it, i) => { im.setMatrixAt(i, it.m); if (anyColor) im.setColorAt(i, new THREE.Color(it.color || '#ffffff')); });
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
-      im.castShadow = shadows; im.receiveShadow = true;
+      im.castShadow = shadows && !mat.userData.noShadow; im.receiveShadow = true;
       group.add(im);
-      if (mat.userData.ol && !GFX_LOW && TouchUI.quality === 'alta') { const o = new THREE.InstancedMesh(geo, mat.userData.ol, list.length); list.forEach((it, i) => o.setMatrixAt(i, it.m)); group.add(o); }
+      if (mat.userData.ol && !GFX_LOW && TouchUI.quality === 'alta') { const o = new THREE.InstancedMesh(geo, mat.userData.ol, list.length); o.frustumCulled = true; list.forEach((it, i) => o.setMatrixAt(i, it.m)); group.add(o); }
     }
   }
 }
@@ -221,6 +229,7 @@ class GameMap {
         for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const k = this.ti(x + dx, z + dz); this.block[k] = 1; this.pathMask[k] = 0; this.tile[k] = T_GRASS; }
       });
       for (let a = 0; a < 8; a++) { const ang = a * TAU / 8 + 0.39; this.decor.push({ k: 'lamp', x: cx + Math.cos(ang) * 8.3, z: cz + Math.sin(ang) * 8.3 }); }
+      if (typeof VIS3D !== 'undefined' && VIS3D) this.townExtras(cx, cz);
     }
     const density = d.treeDensity || 0.03;
     for (let z = 2; z < H - 2; z++) for (let x = 2; x < W - 2; x++) {
@@ -244,6 +253,55 @@ class GameMap {
       } else if (d.ruins && r() < 0.008) {
         this.decor.push({ k: 'pillar', x: x + 0.5, z: z + 0.5, s: 0.8 + r() * 0.6, c: r() }); this.block[k] = 1;
       }
+    }
+    if (typeof VIS3D !== 'undefined' && VIS3D) this.placeCover();
+  }
+  // Vila: feira, poço, moinho, estátua, acampamento, placas e cercas (só no visual 3D)
+  townExtras(cx, cz) {
+    const put = (k, x, z, rot = 0, rad = 1, extra) => {
+      const tx = Math.floor(cx + x), tz = Math.floor(cz + z);
+      this.decor.push(Object.assign({ k, x: tx + 0.5, z: tz + 0.5, rot, c: 0.5, s: 1 }, extra || {}));
+      for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) { const k2 = this.ti(tx + dx, tz + dz); if (!this.pathMask[k2]) this.block[k2] = 1; }
+    };
+    // feira (nordeste)
+    put('stall', 12, -15, 0, 1, { c: 0.1 }); put('stall', 17, -15, 0, 1, { c: 0.6 }); put('stall', 14.5, -19.5, Math.PI, 1, { c: 0.35 });
+    put('barrels', 20, -12, 0.4, 0); put('barrels', 9.5, -18.5, 2.2, 0); put('bench', 14.5, -11.5, Math.PI, 0);
+    // poço e jardim (sudoeste)
+    put('well', -14, 14, 0.3, 1); put('bench', -11, 17, 0.5, 0); put('fence', -18, 18, 0, 0); put('fence', -18, 10, 0, 0);
+    // moinho (sudeste)
+    put('windmill', 16, 16, -0.6, 2);
+    for (let i = 0; i < 4; i++) put('fence', 11 + i * 2.1, 21, 0, 0);
+    put('barrels', 12, 13, 1, 0);
+    // estátua do herói (leste) e acampamento (noroeste)
+    put('statue', 14, 5.5, -Math.PI / 2, 1);
+    put('campfire', -15, -14, 0, 0); put('tent', -18.5, -16.5, 0.7, 1); put('log', -13, -16.5, 0.3, 0); put('barrels', -18, -11, 0, 0);
+    // placas nas saídas
+    put('sign', 3, -24, 0, 0); put('sign', 24, 3, Math.PI / 2, 0); put('sign', -3, 24, Math.PI, 0); put('sign', -24, -3, -Math.PI / 2, 0);
+  }
+  // vegetação rasteira e detalhes (sem colisão), só no visual 3D
+  placeCover() {
+    const d = this.def, W = this.W, H = this.H, r = mulberry32(this.seed + 313), b = d.biome || '';
+    if (d.cave || d.dungeon) return;
+    const G1 = { grass: 4, flowers: 2, fern: 1, shrooms: 0.6, stump: 0.25, log: 0.2 };
+    const T = d.town ? { flowers: 3, grass: 2 }
+      : ['dunas', 'canion', 'oasis', 'savana', 'sal', 'praia', 'recife', 'arquipelago', 'naufragios'].includes(b) ? { grass: 1 }
+      : ['tundra', 'pico', 'geleira', 'fiorde', 'vulcao', 'sombrio', 'estelar', 'celeste', 'gigantes', 'petrificada', 'tempestade'].includes(b) ? { stump: 0.4, grass: 0.4 }
+      : ['pantano', 'brejo', 'mangue', 'cristalPantano', 'lagoa'].includes(b) ? { reeds: 2, fern: 2, grass: 2, shrooms: 1, log: 0.4 }
+      : ['selva', 'bosque', 'fungos', 'cervos', 'lunar'].includes(b) ? { fern: 3, grass: 2, shrooms: 1.5, log: 0.5, stump: 0.4, flowers: 0.5 }
+      : G1;
+    const kinds = Object.keys(T), tot = kinds.reduce((a, k) => a + T[k], 0);
+    const dens = (d.town ? 0.02 : ['dunas', 'canion', 'praia', 'sal'].includes(b) ? 0.006 : 0.045) * (GFX_LOW ? 0.45 : 1);
+    const pick = () => { let v = r() * tot; for (const k of kinds) { v -= T[k]; if (v <= 0) return k; } return kinds[0]; };
+    const waterAdj = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => this.tile[this.ti(x + a, z + c)] === T_WATER);
+    for (let z = 2; z < H - 2; z++) for (let x = 2; x < W - 2; x++) {
+      const k = this.ti(x, z), t = this.tile[k];
+      if (t === T_WATER) { if (d.lakes && !d.lava && r() < 0.035 && waterAdj(x, z)) this.decor.push({ k: 'lily', x: x + r(), z: z + r(), s: 0.7 + r() * 0.6, c: r() }); continue; }
+      if (this.block[k] || this.pathMask[k] || t === T_CLIFF) continue;
+      if (r() >= dens * (waterAdj(x, z) ? 2.5 : 1)) continue;
+      let kind = pick(); if (waterAdj(x, z) && (d.lakes || T.reeds) && r() < 0.6) kind = 'reeds';
+      if ((kind === 'log' || kind === 'stump') && d.town) kind = 'flowers';
+      this.decor.push({ k: kind, x: x + 0.2 + r() * 0.6, z: z + 0.2 + r() * 0.6, s: 0.75 + r() * 0.5, c: r(), cover: true });
+      if (kind === 'log' || kind === 'stump') this.block[k] = 1;
     }
   }
   heightAt(x, z) {
@@ -506,7 +564,7 @@ class GameMap {
   }
   dispose() {
     this.group.traverse((o) => {
-      if (o.geometry && !Object.values(SHARED).includes(o.geometry)) o.geometry.dispose();
+      if (o.geometry && !o.geometry.userData.proxy && !Object.values(SHARED).includes(o.geometry)) o.geometry.dispose();
       if (o.material && !Object.values(MATS).includes(o.material)) { if (o.material.map && !Object.values(SHARED).includes(o.material.map)) o.material.map.dispose(); o.material.dispose(); }
     });
   }

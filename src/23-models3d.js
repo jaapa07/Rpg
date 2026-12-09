@@ -6,6 +6,7 @@ const M3D = {
   GLOW: { glow: 1.7, fire: 1.8, lampglow: 1.7, crystal: 1.2, crystal2: 1.3, window: 1.15 },
   // geometria estática do cenário (cache permanente) + material toon compartilhado com contorno
   staticGeo(name, parts, colors) { const k = name + parts.join() + JSON.stringify(colors || {}); return this.statics[k] || (this.statics[k] = this.geometry(name, parts, colors)); },
+  coverMat() { if (!this._cm) { this._cm = this.toon(); this._cm.userData.noShadow = true; } return this._cm; },
   propMat() { if (!this._pm) { this._pm = this.toon(); this._pm.userData.ol = this.outlineMat(0.028); } return this._pm; },
   has(name) { return VIS3D && !!MODEL_DATA && !!MODEL_DATA[name]; },
   buf(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; },
@@ -273,6 +274,7 @@ class Mob3D extends MobEntity {
     else if (this.dot && now < this.dot.until) this.mat.color.set(this.dot.tint);
     else if (now < this.slowUntil) this.mat.color.setRGB(0.7, 0.9, 1);
     else if (this.enraged) this.mat.color.setRGB(1.2, 0.7, 0.7);
+    else if (this.tint) this.mat.color.set(this.tint);
     else this.mat.color.setRGB(1, 1, 1);
     this.mat.apply(I);
     if (this.showHpT > 0) this.showHpT -= dt;
@@ -287,17 +289,31 @@ HeroEntity.prototype.act = function () { this.atkT = 0.3; };
 HeroEntity.prototype.hurt = function () { };
 
 // ---------------- Cenário 3D (substitui as formas primitivas quando o modelo do Blender existe) ----------------
+const COVER = new Set(['prop_grass', 'prop_flowers', 'prop_fern', 'prop_shrooms', 'prop_reeds', 'prop_lily']);
 function propAdd(B, name, colors, x, y, z, s, ry, parts = ['body'], sy) {
   if (!M3D.has(name)) return false;
-  B.add(M3D.staticGeo(name, parts, colors), M3D.propMat(), x, y, z, s, sy || s, s, ry);
+  B.add(M3D.staticGeo(name, parts, colors), COVER.has(name) ? M3D.coverMat() : M3D.propMat(), x, y, z, s, sy || s, s, ry);
   return true;
 }
 function propLight(map, o, y, color, chance, inten = 1.4, h = 1.5) {
   if (map.lights.length < 6 && o.c > chance) { const pl = new THREE.PointLight(color, inten, 9, 1.6); pl.position.set(o.x, y + h, o.z); map.group.add(pl); map.lights.push(pl); }
 }
+const frac = (v) => v - Math.floor(v);
+const SWAMPY = ['pantano', 'brejo', 'mangue', 'cristalPantano', 'lagoa'];
+const PINKY = ['sakura', 'jardim'];
 const PROP3D = {
-  round(B, o, y, s, ry, d) { const lp = d.leaf || ['#5ab84a', '#6cc85a', '#4aa84a', '#7ad06a'], l = lp[Math.floor(o.c * lp.length)]; return propAdd(B, 'prop_round', { leaf: l, leaf2: shade(l, 0.14), leaf3: shade(l, -0.1) }, o.x, y - 0.05, o.z, s, ry, d.fruit && o.c > 0.7 ? ['body', 'fruit'] : ['body']); },
-  tall(B, o, y, s, ry, d) { const lp = d.leaf2 || d.leaf || ['#2f7a3a', '#3a8a42', '#28683a'], l = lp[Math.floor(o.c * lp.length)]; return propAdd(B, 'prop_tall', { leaf: l, leaf3: shade(l, -0.12) }, o.x, y - 0.05, o.z, s * 0.9, ry); },
+  // variações de árvore: carvalho, bétula, salgueiro e cerejeira conforme o bioma
+  _variant(B, o, y, s, ry, d, leafs, kind) {
+    const h = frac(o.c * 9.73 + o.x * 0.13), b = d.biome || '';
+    const l = leafs[Math.floor(o.c * leafs.length)], col = { leaf: l, leaf2: shade(l, 0.14), leaf3: shade(l, -0.1) };
+    if (PINKY.includes(b) && kind === 'round') return propAdd(B, 'prop_blossom', col, o.x, y - 0.05, o.z, s, ry, h < 0.6 ? ['body', 'petals'] : ['body']);
+    if (SWAMPY.includes(b) && h < 0.35) return propAdd(B, 'prop_willow', col, o.x, y - 0.05, o.z, s * 1.05, ry);
+    if (h < 0.3) return propAdd(B, 'prop_oak', Object.assign(col, { fruit2: d.fruit ? '#ff5a5a' : '#ffb43b' }), o.x, y - 0.05, o.z, s * (kind === 'tall' ? 1.1 : 0.95), ry, (d.fruit || o.c > 0.8) ? ['body', 'fruit'] : ['body']);
+    if (h < 0.44 && kind === 'round' && !['savana', 'dourado', 'celeste', 'outonal'].includes(b)) return propAdd(B, 'prop_birch', col, o.x, y - 0.05, o.z, s, ry);
+    return null;
+  },
+  round(B, o, y, s, ry, d) { const v = PROP3D._variant(B, o, y, s, ry, d, d.leaf || ['#5ab84a', '#6cc85a', '#4aa84a', '#7ad06a'], 'round'); if (v !== null) return v; const lp = d.leaf || ['#5ab84a', '#6cc85a', '#4aa84a', '#7ad06a'], l = lp[Math.floor(o.c * lp.length)]; return propAdd(B, 'prop_round', { leaf: l, leaf2: shade(l, 0.14), leaf3: shade(l, -0.1) }, o.x, y - 0.05, o.z, s, ry, d.fruit && o.c > 0.7 ? ['body', 'fruit'] : ['body']); },
+  tall(B, o, y, s, ry, d) { const v = PROP3D._variant(B, o, y, s, ry, d, d.leaf2 || d.leaf || ['#2f7a3a', '#3a8a42', '#28683a'], 'tall'); if (v !== null) return v; const lp = d.leaf2 || d.leaf || ['#2f7a3a', '#3a8a42', '#28683a'], l = lp[Math.floor(o.c * lp.length)]; return propAdd(B, 'prop_tall', { leaf: l, leaf3: shade(l, -0.12) }, o.x, y - 0.05, o.z, s * 0.9, ry); },
   palm(B, o, y, s, ry) { return propAdd(B, 'prop_palm', null, o.x, y - 0.05, o.z, s, ry); },
   cactus(B, o, y, s, ry) { return propAdd(B, 'prop_cactus', null, o.x, y - 0.05, o.z, s, ry, o.c > 0.5 ? ['body', 'flower'] : ['body']); },
   pine(B, o, y, s, ry) { return propAdd(B, 'prop_pine', null, o.x, y - 0.05, o.z, s * 0.85, ry); },
@@ -311,6 +327,31 @@ const PROP3D = {
   bush(B, o, y, s, ry, d) { const lp = d.leaf || ['#5ab84a', '#6cc85a'], l = lp[Math.floor(o.c * lp.length)]; return propAdd(B, 'prop_bush', { leaf: l, leaf2: shade(l, 0.14), leaf3: shade(l, -0.1) }, o.x, y - 0.05, o.z, s, ry, o.c > 0.75 ? ['body', 'fruit'] : ['body']); },
   torch(B, o, y, s, ry, d, map) { if (!propAdd(B, 'prop_torch', null, o.x, y - 0.05, o.z, 1, ry)) return false; propLight(map, o, y, '#ff9a4a', 0.6, 1.3, 1.8); return true; },
   lamp(B, o, y) { return propAdd(B, 'prop_lamp', null, o.x, y, o.z, 1, 0); },
+  // vegetação rasteira
+  grass(B, o, y, s, ry, d) { const g = d.pal.grass || d.pal.g2; return propAdd(B, 'prop_grass', { grass: shade(g, -0.08), grass2: shade(d.pal.g1, 0.08) }, o.x, y - 0.03, o.z, s, ry); },
+  flowers(B, o, y, s, ry, d) { const fl = d.pal.flowers || ['#ff8fb8', '#fff27a', '#ffffff', '#c59bff'], i = Math.floor(o.c * fl.length); return propAdd(B, 'prop_flowers', { flower: fl[i], flower2: fl[(i + 1) % fl.length], grass: shade(d.pal.g2, -0.1), grass2: d.pal.g1 }, o.x, y - 0.02, o.z, s, ry); },
+  fern(B, o, y, s, ry, d) { const l = (d.leaf2 || d.leaf || ['#3f9a42'])[0]; return propAdd(B, 'prop_fern', { leaf: l, leaf2: shade(l, 0.15), leaf3: shade(l, -0.1) }, o.x, y - 0.03, o.z, s * 0.9, ry); },
+  shrooms(B, o, y, s, ry, d) { const sc = d.shroomC || ['#e0563f', '#c59bff', '#ffb43b']; return propAdd(B, 'prop_shrooms', { cap: sc[Math.floor(o.c * sc.length)] }, o.x, y - 0.02, o.z, s, ry); },
+  log(B, o, y, s, ry) { return propAdd(B, 'prop_log', null, o.x, y - 0.06, o.z, s * 0.9, ry); },
+  stump(B, o, y, s, ry) { return propAdd(B, 'prop_stump', null, o.x, y - 0.04, o.z, s, ry); },
+  reeds(B, o, y, s, ry, d) { return propAdd(B, 'prop_reeds', { grass: shade((d.pal.grass || d.pal.g2), -0.1), grass2: d.pal.g1 }, o.x, y - 0.05, o.z, s, ry); },
+  lily(B, o, y, s, ry, d, map) { return propAdd(B, 'prop_lily', { petal: o.c > 0.5 ? '#ffc8dc' : '#ffffff' }, o.x, map.waterLevel + 0.03, o.z, s, ry, o.c > 0.35 ? ['body'] : ['body']); },
+  // vila
+  stall(B, o, y, s, ry) { const cl = ['#e85a5a', '#5a8ae8', '#6ac86a'][Math.floor(o.c * 3)]; return propAdd(B, 'prop_stall', { cloth: cl }, o.x, y, o.z, 1, o.rot); },
+  barrels(B, o, y) { return propAdd(B, 'prop_barrels', null, o.x, y, o.z, 1, o.rot); },
+  bench(B, o, y) { return propAdd(B, 'prop_bench', null, o.x, y, o.z, 1, o.rot); },
+  fence(B, o, y) { return propAdd(B, 'prop_fence', null, o.x, y, o.z, 1, o.rot); },
+  sign(B, o, y) { return propAdd(B, 'prop_sign', null, o.x, y, o.z, 1, o.rot); },
+  well(B, o, y) { return propAdd(B, 'prop_well', null, o.x, y, o.z, 1, o.rot); },
+  tent(B, o, y) { return propAdd(B, 'prop_tent', null, o.x, y, o.z, 1, o.rot); },
+  statue(B, o, y) { return propAdd(B, 'prop_statue', null, o.x, y, o.z, 1, o.rot); },
+  campfire(B, o, y, s, ry, d, map) { if (!propAdd(B, 'prop_campfire', null, o.x, y, o.z, 1, 0)) return false; const pl = new THREE.PointLight('#ff9a4a', 1.4, 9, 1.6); pl.position.set(o.x, y + 1, o.z); map.group.add(pl); map.lights.push(pl); map.updaters.push((t) => { pl.intensity = 1.2 + Math.sin(t * 13) * 0.15 + Math.sin(t * 7.3) * 0.1; }); return true; },
+  windmill(B, o, y, s, ry, d, map) {
+    if (!propAdd(B, 'prop_windmill', null, o.x, y, o.z, 1, o.rot)) return false;
+    const geo = M3D.staticGeo('prop_blades', ['body'], {}), bl = new THREE.Mesh(geo, M3D.propMat()); bl.castShadow = true;
+    const g = new THREE.Group(); g.position.set(o.x, y, o.z); g.rotation.y = o.rot; const piv = new THREE.Group(); piv.position.set(0, 4.4, 1.55); piv.add(bl); g.add(piv); map.group.add(g);
+    map.updaters.push((t) => { piv.rotation.z = t * 0.6; }); return true;
+  },
   house(B, o, y, s, ry, d, map) {
     if (!M3D.has('prop_house')) return false;
     const geo = M3D.staticGeo('prop_house', d.snowRoof ? ['body', 'snowroof'] : ['body'], { wall: d.wallC || '#f4e8d0', roof: o.c, roof2: shade(o.c, -0.2) });

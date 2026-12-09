@@ -99,6 +99,7 @@ class MobEntity {
     else if (this.dot && now < this.dot.until) this.mat.color.set(this.dot.tint);
     else if (now < this.slowUntil) this.mat.color.setRGB(0.7, 0.9, 1);
     else if (this.enraged) this.mat.color.setRGB(1, 0.75, 0.75);
+    else if (this.tint) this.mat.color.set(this.tint);
     else this.mat.color.setRGB(1, 1, 1);
     if (this.showHpT > 0) this.showHpT -= dt;
   }

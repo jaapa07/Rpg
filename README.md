@@ -36,21 +36,23 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 |---|---|
 | 🗺️ **Mundo** | Continente em grade 8×6: **5 cidades**, **43 campos** de 92–110 tiles e **13 masmorras** com 30 andares. São 78 mapas e cerca de 50 biomas (cerejeiras, jade, fiorde, recife abissal, terra dos gigantes, abismo estelar…). |
 | 👾 **Monstros** | **242 espécies** (52 famílias), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
-| ⚔️ **Itens** | **1.160 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
+| ⚔️ **Itens** | **1.205 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
 | 🃏 **Essências (cartas)** | Uma por monstro (242), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
 | 🔨 **Ferreiro** | Refino até +10 com risco de quebra, e **forja** com 241 receitas a partir de minérios. |
-| 🧙 **Classes** | Aprendiz → 6 classes → **2 caminhos avançados para cada uma** (12 classes avançadas, como Paladino, Necromante, Domador de Feras, Monge, Trovador e Alquimista), com **99 habilidades**. |
+| 🧙 **Classes** | Aprendiz → **8 classes** (incluindo **Espadachim** e **Invocador**) → **16 classes avançadas** (Samurai, Ninja, Xamã, Conjurador, Paladino, Necromante…) → **16 classes Transcendentes** (Shogun, Mestre Ninja, Arquiconjurador, Lich, Santo, Engenheiro…), liberadas pela **Provação da Transcendência** (classe nv 50 + nível 70: 3 ondas e um Guardião). São **179 habilidades** com poderes bem diferentes: **invocações** (lobos, golems, fênix, dragão, anjos, clones de sombra), **zonas** no chão (meteoros, chuva de flechas, totens, pétalas, notas musicais), **raios em cadeia**, **teleporte**, **transformações**, **escudos** e **parar o tempo**. |
+| 🎣 **Atividades** | **Pesca** com minijogo (26 peixes por região, até na lava, com álbum e recordes) · **coleta** de ervas e minérios nos mapas · **baús escondidos** em cada mapa (cuidado com mímicos) · **culinária** com 8 pratos de bônus · **3 missões diárias** · **Arena** com ondas infinitas, campeões e loja de medalhas · **eventos do mundo** (Slime Dourado, Chuva de Estrelas, Invasão) · **6 montarias** (até +55% de velocidade). |
+| 🌳 **Cenário** | Árvores variadas por bioma (carvalho, bétula, salgueiro, cerejeira em flor), grama, flores, samambaias, cogumelos, troncos, juncos e vitórias-régias; cidades com feira, poço, moinho de vento girando, estátua, acampamento com fogueira e placas. |
 | 📖 **História com escolhas** | *A Canção da Aurora*: 12 capítulos contados pela Cronista. Cada capítulo termina numa decisão entre **Coração** e **Ambição** que dá recompensas diferentes e libera finais distintos. |
 | 🌟 **Talentos** | A cada 10 níveis você escolhe 1 entre 3 talentos (27 no total) que definem o seu estilo. |
 | 🎭 **Criação** | 8 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
 | 🧪 **Status** | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio. 10 elementos, 10 raças e 3 tamanhos. |
 | 🐾 **Mascotes** | 16 mascotes domesticáveis com bônus. |
 | 🎓 **Tutorial** | Passo a passo guiado para personagens novos, com seta no mundo e destaque nos botões (pode pular). |
-| 🏆 **Conquistas e títulos** | 45 conquistas com recompensas e 21 títulos; o título escolhido aparece junto ao nome e dá um bônus. |
+| 🏆 **Conquistas e títulos** | 52 conquistas com recompensas e 21 títulos; o título escolhido aparece junto ao nome e dá um bônus. |
 | 🌀 **Fim de jogo** | **Fenda Infinita** (a partir do nível 60): andares sem fim, cada vez mais fortes, com chefe a cada 5 andares, recorde salvo e baús com equipamentos únicos. Depois do 99, a EXP vira **Nível Lenda** (+0,4% de ATQ, ATQ mágico e HP por nível). |
 | 💾 **Save portátil** | Exporte o progresso (arquivo ou código) e importe em outro aparelho. |
 | 🎮 **Controle** | Funciona com controle de Xbox, PlayStation ou genérico, no PC e no celular. |
-| 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém, quadro de caçadas e a Cronista (história). |
+| 🏘️ **Cidades** | Loja, ferreiro, mestre de classes, curandeira, guia de portais, armazém, quadro de caçadas, a Cronista (história), o **Pescador**, a **Cozinheira**, a **Mestra da Arena** e a **Domadora** (montarias). |
 | 🎵 **Som** | Trilha procedural por região (incluindo temas para Sakura, Jade, mar, Bosque Lunar, Abismo, Terra dos Gigantes e a Fenda) e **música de chefe**, mais efeitos sintetizados com WebAudio. |
 
 | | |
@@ -63,7 +65,8 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | ![Tutorial guiado](docs/img/tutorial.jpg) | ![Conquistas e títulos](docs/img/conquistas.jpg) |
 | ![Fenda Infinita](docs/img/fenda.jpg) | ![No celular](docs/img/celular.jpg) |
 | ![Heróis 3D modelados no Blender](docs/img/herois-3d.jpg) | ![Monstros 3D animados](docs/img/monstros-3d.jpg) |
-| ![Cenário 3D (árvores, pedras, casas)](docs/img/cenario-3d.jpg) | |
+| ![Cenário 3D (árvores, pedras, casas)](docs/img/cenario-3d.jpg) | ![Classes e invocações](docs/img/classes.jpg) |
+| ![Pesca](docs/img/pesca.jpg) | ![Montaria](docs/img/montaria.jpg) |
 
 ## Controles
 
@@ -74,7 +77,9 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | Câmera | Botão direito + arrastar ou **Q/E** · roda do mouse para zoom |
 | Habilidades e itens | **1–9** (arraste para a barra) |
 | Sentar | **X** |
-| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **H** conquistas · **O** opções |
+| Interagir (colher, minerar, abrir baú, pescar) | **F** (no celular, o botão ✋/🎣 que aparece) |
+| Montar / desmontar | **R** (no celular, 🐎) |
+| Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **H** conquistas · **L** atividades · **O** opções |
 | Controle | Analógico esquerdo anda, direito gira a câmera · **A** ataca/conversa · **B** cancela/fecha · **X/Y/LB/RB/LT/RT** atalhos 1–6 · direcional ↑←→ atalhos 7–9, ↓ senta · **Start** personagem · **Select** mapa |
 
 ## Documentação

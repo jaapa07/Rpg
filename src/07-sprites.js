@@ -891,6 +891,8 @@ function itemIcon(id) {
     case 'cape': P(ctx).moveTo(-10, -16); ctx.lineTo(10, -16); ctx.quadraticCurveTo(18, 4, 16, 18); ctx.quadraticCurveTo(0, 12, -16, 18); ctx.quadraticCurveTo(-18, 4, -10, -16); fillStroke(ctx, grad(ctx, 0, 0, 18, col)); rrect(ctx, -11, -18, 22, 5, 2, '#ffd04a'); break;
     case 'boots': rrect(ctx, -12, -16, 11, 26, 3, col); rrect(ctx, 2, -14, 11, 26, 3, shade(col, -0.1)); ell(ctx, -8, 12, 10, 5, shade(col, -0.2)); ell(ctx, 7, 14, 10, 5, shade(col, -0.25)); break;
     case 'herb': for (let i = -1; i <= 1; i++) ell(ctx, i * 7, -2 - Math.abs(i) * -4, 5, 13, grad(ctx, i * 7, 0, 12, col), OUT, 1.6, i * 0.5); line(ctx, 0, 8, 0, 16, '#6a4a2a', 2.5); break;
+    case 'fish': P(ctx).moveTo(-16, 0); ctx.quadraticCurveTo(-4, -14, 10, -2); ctx.lineTo(18, -10); ctx.lineTo(16, 0); ctx.lineTo(18, 10); ctx.lineTo(10, 2); ctx.quadraticCurveTo(-4, 14, -16, 0); ctx.closePath(); fillStroke(ctx, grad(ctx, -4, -2, 16, col)); circ(ctx, -9, -2, 2.2, '#222', null); line(ctx, -2, -6, -2, 6, shade(col, -0.25), 1.5); break;
+    case 'rod': line(ctx, -16, 18, 14, -18, '#5a3a1a', 4.5); line(ctx, -16, 18, 14, -18, col, 2.5); line(ctx, 14, -18, 14, 8, '#eeeeee', 1); circ(ctx, 14, 10, 3, '#ff4a4a'); rrect(ctx, -14, 8, 8, 6, 2, '#888'); break;
     case 'food': ell(ctx, 0, 8, 17, 6, '#f4f4f4'); ell(ctx, 0, 2, 13, 9, grad(ctx, 0, 0, 13, col)); circ(ctx, -4, -2, 2.5, 'rgba(255,255,255,.7)', null); break;
     case 'hat': ctx.save(); ctx.translate(0, 18); drawHat(ctx, ic.hat, 0, 0, 22, false); ctx.restore(); break;
     case 'ring': P(ctx).arc(0, 4, 11, 0, TAU); ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#e8c04a'; ctx.lineWidth = 4; ctx.stroke(); circ(ctx, 0, -8, 6, grad(ctx, 0, -8, 6, col)); break;

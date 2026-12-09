@@ -19,6 +19,8 @@ def main():
         builders += all_props()
     except ImportError:
         pass
+    from props2 import all_props2
+    builders += all_props2()
     out = {}
     for name, fn in builders:
         if only and name not in only: continue
