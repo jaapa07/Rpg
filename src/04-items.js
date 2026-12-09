@@ -41,7 +41,7 @@ const MATERIALS = [
   { k: 'celestial', n: 'Celestial', lv: 90, c: '#ffe27a' },
 ];
 const ELEM_ADJ = { fogo: 'Flamejante', agua: 'Glacial', terra: 'Telúric*', vento: 'Tempestuos*', sagrado: 'Sagrad*', sombrio: 'Sombri*', veneno: 'Peçonhent*', fantasma: 'Espectral', morto: 'Macabr*' };
-const FEM = ['Soqueira', 'Harpa', 'Lira', 'Flauta', 'Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
+const FEM = ['Pistola', 'Soqueira', 'Harpa', 'Lira', 'Flauta', 'Adaga', 'Espada', 'Lança', 'Maça', 'Couraça', 'Cota', 'Armadura', 'Túnica', 'Veste', 'Égide', 'Capa', 'Sandálias', 'Botas', 'Grevas'];
 // concorda adjetivo com o substantivo: 'Rúnic*' → Rúnico/Rúnica/Rúnicos/Rúnicas
 function agree(word, noun) {
   const first = noun.split(' ')[0], f = FEM.includes(first), pl = /s$/.test(first);
@@ -59,6 +59,7 @@ const WTYPE_GEN = {
   adaga: { mul: 0.75, n: 'Adaga', crit: 3 }, espada: { mul: 1, n: 'Espada' }, lanca: { mul: 1.1, n: 'Lança' }, machado: { mul: 1.22, n: 'Machado' },
   maca: { mul: 1, n: 'Maça' }, cajado: { mul: 0.45, n: 'Cajado', matk: 0.95 }, arco: { mul: 0.95, n: 'Arco' }, katar: { mul: 1.05, n: 'Katar', crit: 6 },
   soqueira: { mul: 0.86, n: 'Soqueira', crit: 2 }, instrumento: { mul: 0.62, n: 'Alaúde', matk: 0.6 }, livro: { mul: 0.3, n: 'Grimório', matk: 1.05 },
+  pistola: { mul: 0.9, n: 'Pistola', crit: 1 }, chicote: { mul: 0.82, n: 'Chicote', matk: 0.35 },
 };
 const ELEM_ROT = ['fogo', 'agua', 'vento', 'terra', 'sagrado', 'sombrio', 'veneno'];
 const wPrice = (t) => Math.round(60 * Math.pow(t + 1, 2.7));

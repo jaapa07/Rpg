@@ -210,6 +210,12 @@ function drawWeapon(ctx, wtype, color, x, y, ang, s = 1) {
       P(ctx).ellipse(0, -8, 13, 16, 0, 0, TAU); fillStroke(ctx, grad(ctx, 0, -8, 16, c || '#d8a04a')); circ(ctx, 0, -10, 4.5, '#3a2a1a', null);
       for (const dx of [-1.5, 1.5]) line(ctx, dx, -54, dx, 4, '#f4f4f4', 0.8);
       break;
+    case 'pistola':
+      rrect(ctx, -4, -30, 8, 28, 2, c || '#4a4a58'); rrect(ctx, -3, -34, 6, 6, 1, shade(c || '#4a4a58', 0.25)); rrect(ctx, -5, -4, 10, 14, 3, '#6a4a2a');
+      rrect(ctx, -9, -10, 6, 3, 1, '#c9a23a'); circ(ctx, 0, -12, 2.5, '#c9a23a', null); break;
+    case 'chicote':
+      rrect(ctx, -2.5, -4, 5, 14, 2, '#5a3a22'); P(ctx).moveTo(0, -4); ctx.bezierCurveTo(14, -18, -16, -30, 6, -46); ctx.bezierCurveTo(16, -52, 10, -58, 2, -60);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = c || '#6a3a1a'; ctx.lineWidth = 2.6; ctx.stroke(); circ(ctx, 0, -4, 3, '#c9a23a', null); break;
     case 'livro':
       rrect(ctx, -14, -22, 28, 32, 3, c || '#6a3aa8'); rrect(ctx, -11, -20, 22, 28, 2, '#f4ecd8', null); rrect(ctx, -14, -22, 6, 32, 2, shade(c || '#6a3aa8', -0.25));
       circ(ctx, 3, -6, 5, c || '#6a3aa8', OUT, 1.4); line(ctx, -2, -6, 8, -6, '#ffd04a', 1.2); line(ctx, 3, -11, 3, -1, '#ffd04a', 1.2);
@@ -910,7 +916,7 @@ function itemIcon(id) {
       // armas
       const ang = ic.t === 'arco' ? 0.6 : 0.75;
       if (ic.t === 'soqueira' || ic.t === 'livro') { drawWeapon(ctx, ic.t, col, 0, 8, 0, 1); break; }
-      ctx.translate(-2, 12); drawWeapon(ctx, ic.t, col, 0, 0, ang, ic.t === 'adaga' || ic.t === 'katar' ? 0.85 : ic.t === 'arco' ? 0.6 : ic.t === 'lanca' ? 0.45 : ic.t === 'instrumento' ? 0.55 : 0.55);
+      ctx.translate(-2, 12); drawWeapon(ctx, ic.t, col, 0, 0, ang, ic.t === 'adaga' || ic.t === 'katar' || ic.t === 'pistola' ? 0.85 : ic.t === 'arco' ? 0.6 : ic.t === 'chicote' ? 0.62 : ic.t === 'lanca' ? 0.45 : ic.t === 'instrumento' ? 0.55 : 0.55);
     }
   }
   const url = c.toDataURL();

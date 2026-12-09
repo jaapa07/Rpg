@@ -284,7 +284,7 @@ const G = {
   skillRange(sk) {
     const lv = this.skillLv(sk.id);
     if (sk.type === 'dash') return sk.range(lv);
-    if (sk.type === 'melee') return Math.max(1.6, this.D.wtype === 'arco' ? 1.6 : this.D.range);
+    if (sk.type === 'melee') return Math.max(1.6, isRangedW(this.D.wtype) ? 1.6 : this.D.range);
     if (sk.type === 'ranged' || (sk.type === 'line' && sk.bow)) return this.D.range;
     if (sk.type === 'line') return 6;
     if (sk.physical) return sk.bow ? this.D.range + 1 : sk.range || 8;
@@ -385,7 +385,8 @@ const G = {
       }
       case 'ranged': {
         const t = a.target, n = sk.hits(lv);
-        for (let i = 0; i < n; i++) this.after(i * 0.12, () => { if (!this.map) return; Audio.fx('arrow'); this.fx.projectile(from, t, elem ? col : '#ffffff', 'arrow', 22, () => { if (t.dead) return; this.hitMob(t, phys(t, sk.mult(lv)), sk, lv); if (elem) this.fx.burst(t.pos.clone().setY(t.pos.y + t.h * 0.5), col, 8, 2, 0.35); }); });
+        const gun = D.wtype === 'pistola' && !sk.nobow;
+        for (let i = 0; i < n; i++) this.after(i * (gun ? 0.09 : 0.12), () => { if (!this.map) return; Audio.fx(gun ? 'shot' : 'arrow'); this.fx.projectile(from, t, elem ? col : gun ? '#ffe08a' : '#ffffff', gun ? 'bullet' : 'arrow', gun ? 34 : 22, () => { if (t.dead) return; this.hitMob(t, phys(t, sk.mult(lv)), sk, lv); if (elem) this.fx.burst(t.pos.clone().setY(t.pos.y + t.h * 0.5), col, 8, 2, 0.35); }); });
         break;
       }
       case 'line': {
@@ -809,9 +810,9 @@ const G = {
   basicAttack(t) {
     const h = this.hero, D = this.D;
     h.act(D.wtype === 'arco' ? 'shoot' : 'attack'); this.unhide();
-    if (D.wtype === 'arco') {
-      Audio.fx('arrow');
-      this.fx.projectile(new THREE.Vector3(h.pos.x, h.pos.y + 1.1, h.pos.z), t, D.welem !== 'neutro' ? ELEM[D.welem].c : '#ffffff', 'arrow', 22, () => { if (!t.dead) { const r = physDamage(D, t, 1); this.hitMob(t, r, null, 0); if (!r.miss) Audio.fx(r.crit ? 'crit' : 'hit'); } });
+    if (isRangedW(D.wtype)) {
+      const gun = D.wtype === 'pistola'; Audio.fx(gun ? 'shot' : 'arrow');
+      this.fx.projectile(new THREE.Vector3(h.pos.x, h.pos.y + 1.1, h.pos.z), t, D.welem !== 'neutro' ? ELEM[D.welem].c : gun ? '#ffe08a' : '#ffffff', gun ? 'bullet' : 'arrow', gun ? 34 : 22, () => { if (!t.dead) { const r = physDamage(D, t, 1); this.hitMob(t, r, null, 0); if (!r.miss) Audio.fx(r.crit ? 'crit' : 'hit'); } });
     } else {
       Audio.fx('swing');
       const dbl = D.double && ['adaga', 'espada', 'katar', 'punho'].includes(D.wtype) && Math.random() * 100 < D.double;

@@ -207,6 +207,10 @@ class FXManager {
       obj = new THREE.Group();
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.8, 5), new THREE.MeshBasicMaterial({ color: '#8a5a32' })); shaft.rotation.x = Math.PI / 2; obj.add(shaft);
       const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 5), new THREE.MeshBasicMaterial({ color: '#dfe8f0' })); tip.rotation.x = Math.PI / 2; tip.position.z = 0.45; obj.add(tip);
+    } else if (kind === 'bullet') {
+      obj = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 5), new THREE.MeshBasicMaterial({ color })); b.rotation.x = Math.PI / 2; obj.add(b);
+      const hb = new THREE.Mesh(sharedGeo().sph, this.additive(color, 0.5)); hb.scale.setScalar(0.12); hb.position.z = 0.22; obj.add(hb);
     } else {
       obj = new THREE.Group();
       const core = new THREE.Mesh(sharedGeo().sph, new THREE.MeshBasicMaterial({ color: '#ffffff' })); core.scale.setScalar(kind === 'ice' ? 0.13 : 0.15); obj.add(core);
@@ -221,7 +225,7 @@ class FXManager {
       if (dist < 0.35 || (target.dead && kind !== 'arrow' && false)) { onHit && onHit(); return false; }
       dir.normalize(); o.position.addScaledVector(dir, Math.min(dist, speed * dt));
       o.lookAt(tp);
-      trailT += dt; if (trailT > 0.05 && kind !== 'arrow') { trailT = 0; this.burst(o.position.clone(), color, 2, 0.4, 0.3, 0.2, 0.2); }
+      trailT += dt; if (trailT > 0.05 && kind !== 'arrow' && kind !== 'bullet') { trailT = 0; this.burst(o.position.clone(), color, 2, 0.4, 0.3, 0.2, 0.2); }
     });
   }
   meteor(p, onImpact) {

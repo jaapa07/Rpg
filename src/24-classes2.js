@@ -2,6 +2,7 @@
 // Mecânicas novas de habilidade: invocações (aliados que lutam), zonas persistentes, raios em cadeia,
 // teleporte-corte (blink), transformações (avatar) e escudos que absorvem dano.
 const TRANS_BASE_LV = 70, TRANS_JOB_LV = 50;
+const CLASS_GIFT = {};
 
 // ---------- Classes ----------
 Object.assign(CLASSES, {
@@ -320,7 +321,7 @@ const Powers = {
     const step = () => {
       if (!cur || cur.dead || !G.map || i >= n) return;
       hitSet.add(cur); const t = cur, el = sk.rainbow ? elems[i % 4] : sk.elem, col = el ? ELEM[el].c : '#ffffff', mult = sk.mult(lv) * k;
-      G.fx.projectile(from, t, col, sk.bow ? 'arrow' : el === 'agua' ? 'ice' : 'orb', sk.bow ? 30 : 24, () => {
+      G.fx.projectile(from, t, sk.gun ? '#ffe08a' : col, sk.bow ? 'arrow' : sk.gun ? 'bullet' : el === 'agua' ? 'ice' : 'orb', sk.bow || sk.gun ? 32 : 24, () => {
         if (t.dead) return;
         const r = sk.magic ? magicDamage(G.D, t, mult, el) : physDamage(G.D, t, mult, el || null, { sure: true });
         G.hitMob(t, r, sk, lv); G.fx.burst(t.pos.clone().setY(t.pos.y + t.h * 0.5), col, 10, 2.5, 0.4, 0.28);
@@ -330,7 +331,7 @@ const Powers = {
       cur = this.near(t.pos, 6.5, hitSet); k *= 0.88; i++;
       if (cur) G.after(0.12, step);
     };
-    Audio.fx(sk.bow ? 'arrow' : 'magic', sk.elem); step();
+    Audio.fx(sk.bow ? 'arrow' : sk.gun ? 'shot' : 'magic', sk.elem); step();
   },
   // ---- corte-teleporte ----
   blink(sk, lv, t, wasHidden) {
@@ -459,10 +460,10 @@ const Powers = {
     }
     return null;
   };
-  const GIFT = { guardiao: 'w_espada_1', arcanista: 'w_cajado_1', patrulheiro: 'w_arco_1', clerigo: 'w_maca_1', ladino: 'w_adaga_1', mercador: 'w_machado_1', espadachim: 'w_espada_1', invocador: 'w_livro_1',
+  const GIFT = CLASS_GIFT; Object.assign(GIFT, { guardiao: 'w_espada_1', arcanista: 'w_cajado_1', patrulheiro: 'w_arco_1', clerigo: 'w_maca_1', ladino: 'w_adaga_1', mercador: 'w_machado_1', espadachim: 'w_espada_1', invocador: 'w_livro_1',
     cavaleiroRunico: 'w_lanca_4', arquimago: 'w_cajado_4', atiradorElite: 'w_arco_4', sumoSacerdote: 'w_maca_4', sombra: 'w_katar_4', artifice: 'w_machado_4', paladino: 'w_espada_4', necromante: 'w_livro_4', domador: 'w_arco_4', monge: 'w_soqueira_4', trovador: 'w_instrumento_4', alquimista: 'w_machado_4',
     samurai: 'w_espada_4', ninja: 'w_katar_4', xama: 'w_cajado_4', conjurador: 'w_livro_4',
-    senhorRunas: 'w_lanca_7', magoAstral: 'w_cajado_7', arqueiroDivino: 'w_arco_7', santo: 'w_maca_7', ceifador: 'w_katar_7', engenheiro: 'w_machado_7', cruzado: 'w_espada_7', lich: 'w_livro_7', reiFeras: 'w_arco_7', mestreChi: 'w_soqueira_7', maestro: 'w_instrumento_7', homunculista: 'w_machado_7', shogun: 'w_espada_7', mestreNinja: 'w_katar_7', grandeXama: 'w_cajado_7', arquiconjurador: 'w_livro_7' };
+    senhorRunas: 'w_lanca_7', magoAstral: 'w_cajado_7', arqueiroDivino: 'w_arco_7', santo: 'w_maca_7', ceifador: 'w_katar_7', engenheiro: 'w_machado_7', cruzado: 'w_espada_7', lich: 'w_livro_7', reiFeras: 'w_arco_7', mestreChi: 'w_soqueira_7', maestro: 'w_instrumento_7', homunculista: 'w_machado_7', shogun: 'w_espada_7', mestreNinja: 'w_katar_7', grandeXama: 'w_cajado_7', arquiconjurador: 'w_livro_7' });
   G.changeClass = function (cls) {
     const p = this.p; if (this.canAdvance(cls)) return;
     const tier = CLASSES[cls].tier;

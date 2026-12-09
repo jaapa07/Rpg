@@ -151,7 +151,7 @@ class TintProxy {
 function angLerp(a, b, t) { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * t; }
 
 // ---------------- Herói / NPC 3D ----------------
-const HERO_WCOL = { espada: '#dfe8f0', adaga: '#dfe8f0', cajado: '#7fe0ff', arco: '#a8703a', maca: '#b8c4d0', lanca: '#dfe8f0', machado: '#c8d0d8', soqueira: '#c8d0d8', instrumento: '#d8a04a', livro: '#6a3aa8', katar: '#dfe8f0' };
+const HERO_WCOL = { espada: '#dfe8f0', adaga: '#dfe8f0', cajado: '#7fe0ff', arco: '#a8703a', maca: '#b8c4d0', lanca: '#dfe8f0', machado: '#c8d0d8', soqueira: '#c8d0d8', instrumento: '#d8a04a', livro: '#6a3aa8', katar: '#dfe8f0', pistola: '#4a4a58', chicote: '#6a3a1a' };
 const HAT_COVER = new Set(['bandana', 'elmo', 'gorro', 'capuz', 'caveira', 'alado', 'elmoDragao', 'cartola', 'cogumelo', 'pirata', 'capitao', 'boina']);
 class Hero3D {
   constructor(scene, look, isNpc = false) {

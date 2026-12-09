@@ -21,14 +21,16 @@ const ELEM_TABLE = {
 function elemMod(atk, def) { return ELEM_TABLE[atk || 'neutro'][ELEM_LIST.indexOf(def || 'neutro')]; }
 const RACES = { fera: 'Fera', planta: 'Planta', inseto: 'Inseto', amorfo: 'Amorfo', morto: 'Morto-vivo', demonio: 'Demônio', elemental: 'Elemental', peixe: 'Aquático', dragao: 'Dragão', humano: 'Humanoide', anjo: 'Anjo' };
 const SIZES = { P: 'Pequeno', M: 'Médio', G: 'Grande' };
-const WTYPES = ['punho', 'adaga', 'espada', 'lanca', 'machado', 'maca', 'cajado', 'arco', 'katar', 'soqueira', 'instrumento', 'livro'];
-const WEAPON_NAMES = { punho: 'Punhos', adaga: 'Adaga', espada: 'Espada', lanca: 'Lança', machado: 'Machado', maca: 'Maça', cajado: 'Cajado', arco: 'Arco', katar: 'Katar', soqueira: 'Soqueira', instrumento: 'Instrumento', livro: 'Grimório' };
+const WTYPES = ['punho', 'adaga', 'espada', 'lanca', 'machado', 'maca', 'cajado', 'arco', 'katar', 'soqueira', 'instrumento', 'livro', 'pistola', 'chicote'];
+const RANGED_W = ['arco', 'pistola'];
+const isRangedW = (w) => RANGED_W.includes(w);
+const WEAPON_NAMES = { punho: 'Punhos', adaga: 'Adaga', espada: 'Espada', lanca: 'Lança', machado: 'Machado', maca: 'Maça', cajado: 'Cajado', arco: 'Arco', katar: 'Katar', soqueira: 'Soqueira', instrumento: 'Instrumento', livro: 'Grimório', pistola: 'Pistola', chicote: 'Chicote' };
 const WEAPON_SIZE = {
   punho: { P: 1, M: 1, G: 1 }, adaga: { P: 1, M: 0.75, G: 0.5 }, espada: { P: 0.75, M: 1, G: 0.75 }, lanca: { P: 0.75, M: 0.75, G: 1 },
   machado: { P: 0.5, M: 0.75, G: 1 }, maca: { P: 0.75, M: 1, G: 1 }, cajado: { P: 1, M: 1, G: 1 }, arco: { P: 1, M: 1, G: 0.75 }, katar: { P: 0.75, M: 1, G: 0.75 },
-  soqueira: { P: 1, M: 1, G: 0.75 }, instrumento: { P: 0.75, M: 1, G: 0.75 }, livro: { P: 1, M: 1, G: 1 },
+  soqueira: { P: 1, M: 1, G: 0.75 }, instrumento: { P: 0.75, M: 1, G: 0.75 }, livro: { P: 1, M: 1, G: 1 }, pistola: { P: 1, M: 1, G: 1 }, chicote: { P: 1, M: 0.75, G: 0.6 },
 };
-const WEAPON_ASPD = { punho: 1.05, adaga: 1.15, espada: 1, lanca: 0.92, machado: 0.85, maca: 0.95, cajado: 0.9, arco: 0.95, katar: 1.1, soqueira: 1.14, instrumento: 0.95, livro: 0.88 };
+const WEAPON_ASPD = { punho: 1.05, adaga: 1.15, espada: 1, lanca: 0.92, machado: 0.85, maca: 0.95, cajado: 0.9, arco: 0.95, katar: 1.1, soqueira: 1.14, instrumento: 0.95, livro: 0.88, pistola: 1.02, chicote: 1.0 };
 const TWO_HANDED = ['arco', 'katar', 'machado', 'lanca'];
 const STATS = ['for', 'agi', 'vit', 'int', 'des', 'sor'];
 const STAT_NAMES = { for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR' };

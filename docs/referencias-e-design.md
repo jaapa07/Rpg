@@ -239,13 +239,13 @@ Os mapas são gerados de forma determinística (semente por mapa) com relevo por
 | Masmorras | 13 |
 | Monstros (espécies) | 242 |
 | Chefes | 34 |
-| Itens no total | 1160 |
-| Armas | 233 |
+| Itens no total | 1196 |
+| Armas | 269 |
 | Armaduras, escudos, capas e calçados | 78 |
 | Chapéus | 34 |
 | Acessórios | 37 |
 | Essências (cartas) | 242 |
-| Receitas de forja | 241 |
+| Receitas de forja | 275 |
 | Classes | 19 |
 | Habilidades | 99 |
 | Mascotes | 16 |

@@ -110,6 +110,7 @@ const Audio = {
       case 'crit': this.tone(260, t, 0.12, 'square', 0.14, d, 0.002, 1400); this.noise(t, 0.1, 0.25, d, 900); this.tone(880, t + 0.03, 0.15, 'triangle', 0.08, d); break;
       case 'miss': this.noise(t, 0.12, 0.06, d, 4000); break;
       case 'hurt': this.tone(140, t, 0.12, 'sawtooth', 0.1, d, 0.002, 700); break;
+      case 'shot': this.noise(t, 0.09, 0.32, d, 1800); this.tone(120, t, 0.08, 'square', 0.12, d, 0.002, 1600); this.noise(t + 0.02, 0.18, 0.06, d, 6000); break;
       case 'arrow': this.noise(t, 0.12, 0.12, d, 3000); this.tone(900, t, 0.06, 'triangle', 0.05, d); break;
       case 'magic': { const f = opt === 'fogo' ? 300 : opt === 'agua' ? 700 : opt === 'vento' ? 1000 : opt === 'sagrado' ? 1200 : 500;
         this.tone(f, t, 0.25, 'triangle', 0.1, d); this.tone(f * 1.5, t + 0.05, 0.25, 'sine', 0.08, d); this.noise(t, 0.2, 0.05, d, 2000); break; }

@@ -95,7 +95,7 @@ function calcStats(p, buffs = [], status = {}) {
   D.welem = welemBuff || (w && w.elem ? w.elem : 'neutro');
   const wref = p.equip.weapon ? p.equip.weapon.ref : 0, wt = w ? w.tier || 0 : 0;
   const watk = w ? w.atk + wref * refineAtk(wt) + (wref > 7 ? (wref - 7) * refineAtk(wt) : 0) : 0;
-  const ranged = D.wtype === 'arco';
+  const ranged = isRangedW(D.wtype);
   const main = ranged ? D.des : D.for, sec = ranged ? D.for : D.des;
   const mast = 1 + ((b.wmast && b.wmast[D.wtype]) || 0) / 100;
   D.atk = Math.floor((main + Math.pow(Math.floor(main / 10), 2) + Math.floor(sec / 5) + Math.floor(D.sor / 5) + p.baseLv / 4 + watk * (1 + main / 200) + (b.atk || 0)) * (1 + (b.atkPct || 0) / 100) * mast * (ranged ? 0.92 : 1.08));
@@ -113,7 +113,7 @@ function calcStats(p, buffs = [], status = {}) {
   D.aspd = Math.min(5, cls.aspd * WEAPON_ASPD[D.wtype] * (p.equip.shield ? 0.95 : 1) * (1 + D.agi * 0.012 + D.des * 0.003) * (1 + (b.aspdPct || 0) / 100));
   D.maxHp = Math.floor(((40 + cls.hp * p.baseLv + cls.hp * p.baseLv * p.baseLv * 0.06) * (1 + D.vit / 100) + (b.maxHp || 0)) * (1 + (b.maxHpPct || 0) / 100));
   D.maxSp = Math.floor(((12 + cls.sp * p.baseLv * 1.2) * (1 + D.int / 100) + (b.maxSp || 0)) * (1 + (b.maxSpPct || 0) / 100));
-  D.range = ranged ? 7 + (b.range || 0) : D.wtype === 'lanca' ? 2.2 : 1.6;
+  D.range = ranged ? (D.wtype === 'pistola' ? 6.5 : 7) + (b.range || 0) : D.wtype === 'lanca' ? 2.2 : D.wtype === 'chicote' ? 2.6 : 1.6;
   D.moveSpd = 4.3 * Math.max(0.4, 1 + (b.moveSpd || 0) / 100) * (status.lento ? 0.6 : 1);
   D.castMul = Math.max(0.15, (1 - D.des / 150) * (1 - (b.castPct || 0) / 100));
   D.hpRegen = (D.maxHp * 0.012 + D.vit * 0.3 + 1) * (1 + (b.hpRegenPct || 0) / 100);

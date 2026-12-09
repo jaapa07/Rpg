@@ -407,6 +407,20 @@ def weapons(m):
     # katar
     A(W('katar'), 'grip', hb, ('box', {'sx': 0.1, 'sy': 0.08, 'sz': 0.06}), loc=(hp[0], hp[1] - 0.06, hp[2]))
     A(W('katar'), 'weapon', hb, g_extrude([(-0.04, 0.0), (0.04, 0.0), (0.015, 0.36), (0.0, 0.42), (-0.015, 0.36)], 0.02), loc=(hp[0], hp[1] - 0.08, hp[2]), rot=(math.pi / 2 - 0.15, 0, 0), smooth=False)
+    # pistola (cano para a frente)
+    A(W('pistola'), 'grip', hb, ('box', {'sx': 0.05, 'sy': 0.07, 'sz': 0.16}), loc=(hp[0], hp[1] - 0.02, hp[2] - 0.02), rot=(0.25, 0, 0))
+    A(W('pistola'), 'weapon', hb, ('box', {'sx': 0.06, 'sy': 0.3, 'sz': 0.075}), loc=(hp[0], hp[1] - 0.14, hp[2] + 0.08))
+    A(W('pistola'), 'metal', hb, ('cyl', {'r1': 0.022, 'r2': 0.022, 'h': 0.12, 'seg': 8}), loc=(hp[0], hp[1] - 0.3, hp[2] + 0.09), rot=(math.pi / 2, 0, 0))
+    A(W('pistola'), 'gold', hb, ('torus', {'R': 0.035, 'r': 0.008, 'seg': 10, 'sseg': 4}), loc=(hp[0], hp[1] - 0.06, hp[2] + 0.0), rot=(0, math.pi / 2, 0))
+    A(W('pistola'), 'gold', hb, ('box', {'sx': 0.065, 'sy': 0.03, 'sz': 0.08}), loc=(hp[0], hp[1] - 0.02, hp[2] + 0.08))
+    # chicote (cabo na mão, tira caindo em curva)
+    A(W('chicote'), 'grip', hb, ('cyl', {'r1': 0.024, 'r2': 0.028, 'h': 0.22, 'seg': 7}), loc=hp, rot=up)
+    wp = []
+    for i in range(14):
+        t = i / 13
+        wp.append((hp[0] + 0.06 * math.sin(t * 5.0), hp[1] - 0.2 - 0.35 * t, hp[2] + 0.14 - 0.75 * t * t + 0.12 * math.sin(t * 3.1)))
+    A(W('chicote'), 'weapon', hb, ('tube', {'path': wp, 'radii': [0.022] + [0.022 - 0.014 * i / 12 for i in range(12)] + [0.006], 'seg': 5}))
+    A(W('chicote'), 'gold', hb, ('sphere', {'seg': 6, 'rings': 4}), loc=(hp[0], hp[1] - 0.02, hp[2] - 0.08), scale=0.03)
     # arco (mão esquerda, vertical)
     hl = (0.322, -0.02, 0.585)
     pts = [(hl[0], hl[1] - 0.12 * math.cos(t * math.pi / 2) * 0 - 0.1 * (1 - t * t), hl[2] + t * 0.62) for t in [i / 6 - 1 for i in range(13)]]

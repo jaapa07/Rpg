@@ -130,7 +130,7 @@ G.shake = (a) => Juice.shake(a);
     const _a = C.prototype.act;
     C.prototype.act = function (kind) {
       const r = _a.apply(this, arguments);
-      if (this === G.hero && (kind === 'attack' || kind === undefined) && G.D && G.D.wtype !== 'arco' && !GFX_LOW) {
+      if (this === G.hero && (kind === 'attack' || kind === undefined) && G.D && !isRangedW(G.D.wtype) && !GFX_LOW) {
         const el = G.D.welem && G.D.welem !== 'neutro' && ELEM[G.D.welem] ? ELEM[G.D.welem].c : '#ffffff';
         G.after(0.06, () => Juice.slash(this, el, ['machado', 'maca', 'lanca'].includes(G.D.wtype)));
       }
