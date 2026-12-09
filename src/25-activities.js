@@ -406,7 +406,7 @@ Ev.on('use', () => Act.dailyProg('use', 1));
     Act.updFish(dt); Act.updEvent(dt); Act.updMount(dt);
     // aviso de interação
     const busy = this.p.dead || $('#dialog').style.display !== 'none' && $('#dialog').style.display !== '', n = busy ? null : Act.near(), w = !busy && !n && !Act.fish && Act.waterNear(), el = $('#actprompt'), btn = $('#ab-act');
-    const txt = Act.fish ? (Act.fish.st === 'bite' ? '🎣 Puxar!' : '🎣 Esperando...') : n ? (n.kind === 'chest' ? '🎁 Abrir baú' : n.kind === 'ore' ? '⛏️ Minerar' : '🌿 Colher') : w && !this.map.def.town ? '🎣 Pescar' : '';
+    const txt = Act.fish ? (Act.fish.st === 'bite' ? '🎣 Puxar!' : '🎣 Esperando...') : n ? (n.kind === 'chest' ? '🎁 Abrir baú' : n.kind === 'ore' ? '⛏️ Minerar' : n.kind === 'marco' ? '🗿 Mirante' : '🌿 Colher') : w && !this.map.def.town ? '🎣 Pescar' : '';
     if (txt !== Act.prompt) { Act.prompt = txt; el.innerHTML = txt ? `<b>F</b> ${txt}` : ''; el.style.display = txt ? 'block' : 'none'; btn.style.display = txt ? 'block' : 'none'; btn.textContent = txt ? txt.split(' ')[0] : '✋'; }
   };
   // escada de velocidade da montaria
@@ -498,6 +498,9 @@ UI.r_atividades = function () {
     ⚔️ <b>Arena</b>: ondas infinitas com a Mestra Valquíria; troque medalhas por montarias e itens.<br>
     🌠 <b>Eventos do mundo</b>: Slime Dourado, Chuva de Estrelas e Invasões acontecem nos mapas de tempos em tempos.<br>
     🐎 <b>Montarias</b>: até +55% de velocidade.<br>
+    ☠ <b>Procurados</b>: a Capitã Brisa (Guilda) dá cartazes de monstros nomeados; suba de rank E até S.<br>
+    🗿 <b>Mirantes</b>: um por mapa de campo (feixe de luz azul), com histórias e +EXP permanente.<br>
+    🧭 <b>Jornada (G)</b>: quanto do jogo você completou e o que fazer a seguir.<br>
     🌀 <b>Fenda Infinita</b> (nv 60) e ✦ <b>Provação da Transcendência</b> (classe 2, nv 70, classe nv 50).</div>`;
   }
   b.innerHTML = h;

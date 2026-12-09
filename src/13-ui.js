@@ -107,7 +107,7 @@ const UI = {
   },
   // ---------- utilitários ----------
   log(msg, cls = '') {
-    const c = $('#chat'); const l = el('div', 'ln ' + cls); l.textContent = msg; c.appendChild(l);
+    const c = $('#chat'); const l = el('div', 'ln ' + cls); l.textContent = String(msg).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''); c.appendChild(l);
     while (c.children.length > 80) c.removeChild(c.firstChild);
     c.scrollTop = c.scrollHeight;
   },
