@@ -129,6 +129,7 @@ const Saga = {
       ['Protagonista', 'c'], [p.name, 'n'], ['', ''],
       ['Mundo', 'c'], [`${Object.keys(MAPS).length} mapas · ${Object.keys(MONSTERS).length} monstros · ${Object.keys(CLASSES).length} classes`, 'n'], ['', ''],
       ['Modelos 3D e animações', 'c'], ['Feitos em Blender, gerados por código', 'n'], ['', ''],
+      ['Árvores, arbustos e pedras extras', 'c'], ['KayKit Forest Nature Pack — Kay Lousberg (kaylousberg.com), CC0', 'n'], ['', ''],
       ['Motor gráfico', 'c'], ['three.js', 'n'], ['', ''],
       ['Música e efeitos', 'c'], ['Sintetizados em tempo real (Web Audio)', 'n'], ['', ''],
       ['Agradecimento especial', 'c'], [`A você, ${p.name}, por escrever esta história.`, 'n'],

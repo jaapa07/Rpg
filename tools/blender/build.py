@@ -21,6 +21,8 @@ def main():
         pass
     from props2 import all_props2
     builders += all_props2()
+    from kaykit import all_kaykit
+    builders += all_kaykit()
     out = {}
     for name, fn in builders:
         if only and name not in only: continue

@@ -53,9 +53,10 @@ Object.assign(M3D, {
   M3D.coverMat = function () { const first = !this._cm; const m = _cm.call(this); if (first) windify(m, 0.03, 0.25, 'cover', false); return m; };
 }
 {
-  const kindOf = {}; for (const k in WIND_KIND) for (const n of WIND_KIND[k].names) kindOf[n] = k;
+  let kindOf = null; // montado no primeiro uso (outros arquivos podem acrescentar modelos ao vento)
   const _pa = propAdd;
   propAdd = function (B, name, colors, x, y, z, s, ry, parts = ['body'], sy) {
+    if (!kindOf) { kindOf = {}; for (const k in WIND_KIND) for (const n of WIND_KIND[k].names) kindOf[n] = k; }
     const kind = kindOf[name];
     if (!kind || !M3D.has(name)) return _pa.apply(this, arguments);
     B.add(M3D.staticGeo(name, parts, colors), M3D.windMat(kind), x, y, z, s, sy || s, s, ry);
