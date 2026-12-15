@@ -261,11 +261,11 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
     <div class="bar" id="b-sp"><span class="lab">SP</span><div class="fill"></div><div class="txt"></div></div>
     <div class="bar thin" id="b-exp"><span class="lab">EXP</span><div class="fill"></div><div class="txt"></div></div>
     <div class="bar thin" id="b-jexp"><span class="lab">CLASSE</span><div class="fill"></div><div class="txt"></div></div>
-    <div id="zeny"></div>
+    <button id="campBtn" title="Pausa e evolução (U)">Pausa · U</button><button id="echo" hidden title="Pulso de Aurora (V)"></button><div id="zeny"></div>
   </div>
   <div id="buffs"></div>
   <div id="alerts"></div>
-  <div id="mapbox"><canvas id="minimap" width="170" height="170"></canvas><div id="mapname"></div><div id="coords"></div></div>
+  <div id="mapbox"><canvas id="minimap" width="170" height="170"></canvas><div id="mapname"></div><div id="nextStop"></div><div id="coords"></div></div>
   <div id="savedot">💾 salvo</div>
   <div id="tracker"></div>
   <div id="target"></div>
@@ -295,19 +295,19 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
 <div id="fade"></div>
 <div id="title">
   <div id="title-deco"></div>
-  <div class="logo"><h1>Ecos de <span>Aurora</span></h1><p>Uma aventura offline</p></div>
+  <div class="logo"><h1>Ecos de <span>Aurora</span></h1><p>A Canção da Aurora</p></div>
   <div id="title-menu">
     <button id="btn-continue" style="display:none">Continuar</button>
     <div id="save-info"></div>
     <button id="btn-new">Novo jogo</button>
-    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">⛶ Tela cheia</button><button id="btn-import">📥 Importar save</button></div>
-    <div id="ios-hint">No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia e offline.</div>
+    <div class="small-btns"><button id="btn-install" style="display:none">📲 Instalar jogo</button><button id="btn-full">Tela cheia</button><button id="btn-import">Importar save</button></div>
+    <div class="small-btns"><button hidden id="restore"></button></div><div id="ios-hint">No iPhone/iPad: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia e offline.</div>
   </div>
   <div id="create">
     <div class="prevbox"><canvas id="create-prev" width="200" height="280"></canvas><button id="turn">↻ Girar</button></div>
     <div>
       <h2>Crie seu personagem</h2>
-      <div class="crow"><label>Nome</label><input id="cname" maxlength="16" placeholder="Seu nome" autocomplete="off"> <button id="rand-name" title="Nome aleatório">🎲</button></div>
+      <div class="crow"><label>Nome</label><input id="cname" maxlength="16" placeholder="2 a 16 caracteres" autocomplete="off"> <button id="rand-name" title="Nome aleatório">↻</button></div>
       <div class="crow"><label>Penteado</label><div class="opts" id="opt-style"></div></div>
       <div class="crow"><label>Cor do cabelo</label><div class="opts" id="opt-hair"></div></div>
       <div class="crow"><label>Tom de pele</label><div class="opts" id="opt-skin"></div></div>
@@ -317,10 +317,102 @@ body.touch #dialog .btnrow button { padding: 9px 16px; font-size: 15px; }
       <div class="btnrow" style="justify-content:flex-start"><button id="btn-back">Voltar</button><button id="btn-create" class="big" style="min-width:200px">Começar aventura</button></div>
     </div>
   </div>
-  <div class="credits">Feito com three.js (MIT) · arte, música e mundo gerados por código</div>
+  <div class="credits">ECOS DE AURORA　/　RPG OFFLINE</div>
 </div>
 <div id="tut-arrow">⬇</div>
 <div id="rotate"><div class="ph">📱</div><div>Gire o celular para jogar <b>na horizontal</b>.</div><button id="rotate-ok">Jogar assim mesmo</button></div>
+<dialog id="camp" aria-label="Pausa e evolução"></dialog><style>:root{--head1:#285c76;--head2:#193855;--panel:#faf8f3;--muted:#575e78}
+#vale{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+#title::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#031327e6,#0b1c3e9c 37%,transparent 72%);pointer-events:none}
+#title-deco,.creating .logo,.creating .credits,#save-info:empty{display:none}
+body:not(.creating) #title{align-items:flex-start;padding-left:6vw}
+.logo,#title-menu{width:min(46vw,660px)}
+.logo h1{font-size:min(6.25vw,98px);font-weight:400;letter-spacing:-.04em;text-shadow:0 3px 16px #122345}
+.logo h1 span{color:#ffe1a0;font-style:italic}
+.logo p{font:bold 12px Arial,sans-serif;letter-spacing:.31em;color:#9df2e9}
+.logo:before{content:'───   ✧   ───';color:#ffdf9c;font:22px Georgia}
+#title-menu button,#create .big,#camp button.primary{background:linear-gradient(115deg,#ffebbb,#f2bf73);color:#352337;border:1px solid #ffedbd;box-shadow:0 4px 16px #05183159;border-radius:8px;font-size:18px}
+#title-menu .small-btns{flex-wrap:wrap;justify-content:center}
+#title-menu .small-btns button,#title-menu:has(#btn-continue:not([style*="none"])) #btn-new{color:white;background:#0c233bdb;border:1px solid #8fdad983;font-size:14px}
+#title-menu .small-btns button:hover,#title-menu #btn-new:hover{filter:brightness(1.25)}
+#save-info{text-align:center;max-width:340px;line-height:1.6}
+#create{width: min(940px,94vw);border:2px solid #ecd8ac;align-items:flex-start}
+#create .prevbox{margin:auto 0;flex-shrink:0;background:radial-gradient(ellipse at 50% 70%,#ffe4af,#8dd1cc 55%,#2e6383)}
+#create .crow{margin:10px 0}#create .cdesc{line-height:1.4}
+#create .opt.sel{outline:2px solid #20847f;outline-offset:1px}
+#create .opt:not(.sw){min-height:29px}
+#charbox,#mapbox,#hotbar,#menu,#tracker,#chat,.npctag{color:#f6fbff;background:linear-gradient(125deg,#0a2138f5,#142d45ed);border:1px solid #e1c48196;box-shadow:0 3px 12px #081b3744}
+#tracker{max-width:280px;border-radius:9px;padding:7px 10px;line-height:1.45}#tracker:empty{display:none}
+#c-cls,#coords,.lvls{color:#a2e3e3}#zeny,#mapname{color:#ffdc92}
+#c-cls{max-width:50%;text-align:right}#charbox .nm{overflow:hidden;white-space:nowrap}#charbox .nm span{overflow:hidden;text-overflow:ellipsis}
+#chat{height:106px;width:clamp(170px,calc(50vw - 258px),355px);line-height:1.35}
+#menu button,.slot{color:white;background:linear-gradient(#345473,#223c58);border:1px solid #8198ab55;box-shadow:none}
+#menu button:hover,.slot:hover{background:#406886;border-color:#ffdd90}
+body:not(.touch) #menu{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+body:not(.touch) #menu button{min-width:0;width:clamp(31px,calc(8.33vw - 46px),44px);padding:4px 0}
+.npctag{padding:3px 5px;color:#ffe3a0;border-radius:10px;width:max-content;min-width:140px}
+.bar.thin{height:12px}.bar.thin .txt,.bar.thin .lab{font-size:10px;line-height:10px}
+#campBtn,#echo{position:absolute;bottom:4px;left:8px;color:#a6faf0;background:none;border:0;box-shadow:none;font-size:12px;padding:4px;font-weight:bold}
+#echo{left:108px;color:#ffe5a0}#echo:disabled{opacity:.8}
+#camp{width:min(730px,94vw);max-height:92vh;background:linear-gradient(130deg,#0e253d,#183756);color:#e5eff9;border:1px solid #f3cd82;border-radius:18px;padding:22px;box-shadow:0 12px 60px #02132499;font:14px/1.5 Arial,sans-serif;overflow:auto}
+#camp::backdrop{background:#061322ad}
+#camp h2{font:30px Georgia;color:#ffdc96;margin:4px 0 12px}
+#camp small{color:#90ece2;letter-spacing:2px;font-weight:bold}
+#camp section{border-top:1px solid #9ad5e833;padding:10px 0}
+#camp b{color:#ffe4b4}#camp progress{display:block;accent-color:#50d6bc;width:100%;height:10px}
+#camp .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#camp button{padding:9px 15px;margin-right:6px}#camp select{font:inherit;padding:4px;border-radius:5px;max-width:100%}
+#camp footer{position:sticky;bottom:-22px;background:#14304b;padding:10px 0}
+#dialog{z-index:110}#banner{text-shadow:0 2px 5px #081329,0 0 18px #162640}
+@media(max-width:1000px){
+ body:not(.touch) #menu{grid-template-columns:repeat(4,1fr)}
+ body:not(.touch) #chat{width:calc(50vw - 215px)}
+ body:not(.touch) .slot{width:36px;height:36px}
+ .slot img,body.touch .slot img{width:94%;height:94%}
+ body.touch #menu button{min-width:30px;width:3.5vw;height:39px}
+ body.touch #menu{left:57%;gap:2px}
+ body.touch .slot{width:calc((100vw - 490px)/9);height:40px}
+}
+@media(max-width:810px){
+ body:not(.touch) #menu{bottom:70px}body:not(.touch) #chat{bottom:70px;width:165px}
+ #create{gap:12px;padding:15px}#create .prevbox{max-width:150px}#create-prev{max-width:100%;height:auto}
+}
+@media(max-aspect-ratio:1/1){
+ body:not(.creating) #title{padding:0;align-items:center}#title::after{background:#07183577}
+ .logo,#title-menu{width:96vw}.logo h1{font-size:12vw}
+ body.touch #menu{left:50%;top:157px}body.touch #alerts{top:205px}
+ body.touch .slot{width:48px;height:48px}body.touch #hotbar{bottom:222px}
+ body.touch #tutor{bottom:300px}body.touch #tracker{top:258px}
+}
+@media(max-height:560px){
+ .credits{display:none}.logo{margin-bottom:12px}.logo h1{font-size:48px}
+ #title-menu{gap:7px}#title-menu button{padding:8px 18px}
+ body.touch #charbox{width:234px}body.touch #menu{left:55%;gap:2px}
+ body.touch #menu button{min-width:30px;width:3.55vw;height:40px}
+ body.touch #tracker{max-width:215px;font-size:11px;top:170px}
+ body.touch #tutor{top:190px!important;bottom:auto;width:260px}
+ body.touch #alerts{top:155px;max-width:300px}
+ body.touch #chat{top:191px;width:242px}
+ body.touch #buffs{left:252px;top:62px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+#nextStop{color:#ffe395;font-size:11px;max-width:170px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body.touch #nextStop{max-width:118px}
+#coords{display:none}#nextStop:empty+#coords{display:block}
+#target{color:#fff;background:#102940ed;border-color:#ffdc9699}#target .tinfo{color:#f0f3ff}
+#target .tinfo .r{color:#ffb4ab}
+#tracker{max-height:calc(100vh - 470px);overflow:auto}
+body.touch #tracker{max-height:calc(100vh - 402px);overflow:auto;pointer-events:auto}
+#campBtn:hover,#echo:hover{background:#285375}
+#campBtn,#echo{min-height:22px}
+#campBtn:focus-visible,#echo:focus-visible{outline:2px solid white}
+@media(max-height:630px){body:not(.touch) #tracker{max-height:70px}}
+@media(max-width:1150px){body:not(.touch) #alerts{top:155px;left:10px}body:not(.touch) #buffs{top:215px}}
+@media(max-width:970px) and (orientation:landscape){
+ body.touch #menu{left:56%;max-width:calc(100vw - 385px);overflow:auto}
+ body.touch #target{left:56%;min-width:220px}
+}
+</style>
 <!--SCRIPTS-->
 </body>
 </html>

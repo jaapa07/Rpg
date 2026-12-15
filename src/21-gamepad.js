@@ -18,7 +18,7 @@ const Pad = {
     const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
     if (rx || ry) { G.yaw -= rx * dt * 2.4; G.pitch = clamp(G.pitch + ry * dt * 1.2, 0.55, 1.25); }
     const b = gp.buttons.map((x) => x.pressed || x.value > 0.5), pr = (i) => b[i] && !this.prev[i];
-    const dlg = $('#dialog').style.display === 'block';
+    const dlg = $('#dialog').style.display === 'flex';
     if (pr(0)) { // A
       if (dlg) { const bt = $('#dialog .btnrow button'); if (bt) bt.click(); }
       else if (G.targeting) { const m = G.nearestMob(14); if (m) { const t = G.targeting; G.targeting = null; G.aim.visible = false; G.trySkill(t.id, m, m.pos.clone()); } }

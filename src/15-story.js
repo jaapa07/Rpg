@@ -93,7 +93,7 @@ const Story = {
   get s() { return G.p.story; },
   cur() { return STORY[this.s.ch]; },
   objText(c, prog) {
-    const o = c.obj, m = MAPS[c.where] ? MAPS[c.where].n : '';
+    const o = c.obj, m = MAPS[destinations[STORY.indexOf(c)]?.[0]||c.where]?.n||'';
     if (o.k === 'kill') return `Derrote ${o.n}× ${MONSTERS[o.id].n} (${Math.min(prog, o.n)}/${o.n}) — ${m}`;
     if (o.k === 'boss') return `Derrote ${MONSTERS[o.id].n} (Nv. ${MONSTERS[o.id].lv}) — ${m}`;
     if (o.k === 'collect') return `Leve ${o.n}× ${ITEMS[o.id].n} à Cronista (${Math.min(countItem(G.p, o.id), o.n)}/${o.n}) — ${m}`;
@@ -114,7 +114,7 @@ const Story = {
   onKill(id) {
     const c = this.cur(), s = this.s; if (!c || s.st !== 'active') return;
     if ((c.obj.k === 'kill' || c.obj.k === 'boss') && c.obj.id === id) {
-      s.prog++;
+      if(this.isDone())return; s.prog++;
       if (this.isDone()) { UI.log(`📖 Capítulo "${c.t}" concluído! Volte a uma Cronista em qualquer cidade.`, 'boss'); UI.banner('Capítulo concluído!', 'Fale com a Cronista para decidir'); Audio.fx('levelup'); }
       UI.dirty = true;
     }

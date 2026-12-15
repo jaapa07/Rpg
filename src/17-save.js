@@ -27,7 +27,7 @@ const SaveIO = {
   },
   b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); },
   unb64(s) { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; },
-  current() { if (G.running && G.p) G.save(); return localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); },
+  current() { if (G.running && G.p) {G.save();return G.lastRaw} return localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); },
   async exportDialog() {
     const raw = this.current();
     if (!raw) return UI.dialog('Exportar save', 'Não há nenhum jogo salvo ainda.', [{ t: 'Ok' }]);
@@ -71,10 +71,10 @@ const SaveIO = {
     try {
       const p = await this.decode(txt);
       if (!p || !p.name || !p.st || !p.cls) throw new Error('Esse arquivo não é um save do Ecos de Aurora.');
-      migratePlayer(p);
+      validate(p);
       if (!confirm(`Importar ${p.name} — ${CLASSES[p.cls].n} Nv. ${p.baseLv}? O save atual deste aparelho será substituído.`)) return;
-      G.running = false;
-      localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      if(G.running&&!G.save())throw Error("Não foi possível guardar o jogo atual.");backup();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(p));G.running=false;
       location.reload();
     } catch (e) { if (msg) msg.textContent = '⚠ ' + (e.message || 'Não foi possível ler o save.'); }
   },

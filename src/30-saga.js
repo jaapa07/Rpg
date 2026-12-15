@@ -145,7 +145,7 @@ const Saga = {
     el.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) showEnd(); });
     const close = () => { el.remove(); this.cr = null; G.paused = false; };
     el.querySelector('.cr-go').onclick = () => { close(); UI.banner('✦ Pós-jogo', 'Aurora ainda guarda segredos'); };
-    el.querySelector('.cr-title').onclick = () => { close(); G.save(); location.reload(); };
+    el.querySelector('.cr-title').onclick = () => { close(); if(G.save())location.reload(); };
     Audio.fx('levelup');
   },
   // ---------- objetivo no HUD ----------
@@ -163,7 +163,7 @@ const Saga = {
   UI.begin = function (p, isNew) { Saga._newGame = !!isNew; return _begin.apply(this, arguments); };
   const _os = UI.onStart;
   UI.onStart = function () {
-    if (Saga._newGame && G.p && !Saga.D().pro) { Saga._newGame = false; const help = $('#dialog'); const hv = help && help.style.display; if (help) help.style.display = 'none'; Saga.prologue(() => { if (help && hv === 'block') help.style.display = 'block'; _os.call(UI); }); return; }
+    if (Saga._newGame && G.p && !Saga.D().pro) { Saga._newGame = false; const help = $('#dialog'); const hv = help && help.style.display; if (help) help.style.display = 'none'; Saga.prologue(() => { if(help&&hv)help.style.display=hv; _os.call(UI); }); return; }
     return _os.apply(this, arguments);
   };
   const _ch = Story.choose;

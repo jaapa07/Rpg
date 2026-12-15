@@ -15,7 +15,7 @@ function newPlayer(name, look) {
 }
 // migra saves antigos
 function migratePlayer(p) {
-  p.equip = p.equip || {}; p.inv = p.inv || []; p.visited = p.visited || ['vila']; p.skills = p.skills || {}; p.hotbar = p.hotbar || []; p.kills = p.kills || {}; p.quests = p.quests || []; p.opts = p.opts || {};
+  p.bossTimers=p.bossTimers||{};p.equip = p.equip || {}; p.inv = p.inv || []; p.visited = p.visited || ['vila']; p.skills = p.skills || {}; p.hotbar = p.hotbar || []; p.kills = p.kills || {}; p.quests = p.quests || []; p.opts = p.opts || {};
   for (const s of EQUIP_SLOTS) if (!(s in p.equip)) p.equip[s] = null;
   if (p.equip.acc) { p.equip.acc1 = p.equip.acc; delete p.equip.acc; }
   p.talents = p.talents || []; p.storyFx = p.storyFx || []; p.diff = p.diff || 'normal'; p.origin = p.origin || null; p.story = p.story || { ch: 0, step: 0, prog: 0, light: 0, shadow: 0, choices: [] };
@@ -25,7 +25,7 @@ function migratePlayer(p) {
   const okItem = (e) => e && ITEMS[e.id];
   p.inv = p.inv.filter(okItem); p.storage = p.storage.filter(okItem);
   for (const s of EQUIP_SLOTS) if (p.equip[s] && !okItem(p.equip[s])) p.equip[s] = null;
-  if (!MAPS[p.map]) { p.map = 'vila'; p.x = 32; p.z = 38; }
+  if (!Object.hasOwn(MAPS,p.map)) { p.map = 'vila'; p.x = 32; p.z = 38; }
   p.visited = p.visited.filter((m) => MAPS[m]);
   if (!CLASSES[p.cls]) p.cls = 'aprendiz';
   for (const k in p.skills) if (!SKILLS[k]) delete p.skills[k];

@@ -5,30 +5,31 @@ const QUALITY = {
   media: { n: 'Média', pr: 1.5, shadows: true },
   baixa: { n: 'Baixa (celular fraco)', pr: 1, shadows: false },
 };
+const prefs={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const TouchUI = {
   on: false, joy: { active: false, x: 0, y: 0, id: null }, keys: {}, assign: null,
   isTouchDevice() { return matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches); },
   init() {
-    const saved = localStorage.getItem(TOUCH_KEY);
+    const saved = prefs.getItem(TOUCH_KEY);
     this.on = saved ? saved === '1' : this.isTouchDevice();
     this.apply();
     this.buildPad();
     this.bindCanvas();
     this.bindKeys();
-    this.setQuality(localStorage.getItem(GFX_KEY) || (this.isTouchDevice() ? 'media' : 'alta'), true);
+    this.setQuality(prefs.getItem(GFX_KEY) || (this.isTouchDevice() ? 'media' : 'alta'), true);
     $('#rotate-ok').onclick = () => document.body.classList.add('rot-ok');
     $('#btn-full').onclick = () => this.fullscreen();
     if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('#btn-full').style.display = 'none';
     this.pwa();
   },
   apply() { document.body.classList.toggle('touch', this.on); },
-  setTouch(v) { this.on = v; localStorage.setItem(TOUCH_KEY, v ? '1' : '0'); this.apply(); },
+  setTouch(v) { this.on = v; if(G.running&&Tutorial.active())Tutorial.render(); prefs.setItem(TOUCH_KEY, v ? '1' : '0'); this.apply(); },
   // ---------- qualidade gráfica ----------
   setQuality(q, silent) {
     if (!QUALITY[q]) q = 'alta';
-    const was = this.quality; this.quality = q; localStorage.setItem(GFX_KEY, q);
+    const was = this.quality; this.quality = q; prefs.setItem(GFX_KEY, q);
     GFX_LOW = q === 'baixa';
-    const f = localStorage.getItem('ecosAurora.fps30'); G.fpsCap = (f ? f === '1' : q === 'baixa') ? 30 : 0;
+    const f = prefs.getItem('ecosAurora.fps30'); G.fpsCap = (f ? f === '1' : q === 'baixa') ? 30 : 0;
     const Q = QUALITY[q], r = G.renderer; if (!r) return;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
     if (r.shadowMap.enabled !== Q.shadows) {
@@ -41,7 +42,7 @@ const TouchUI = {
       if (G.running && G.map && (was === 'baixa') !== (q === 'baixa')) G.loadMap(G.map.id, { x: G.hero.pos.x, z: G.hero.pos.z });
     }
   },
-  setFps30(on) { localStorage.setItem('ecosAurora.fps30', on ? '1' : '0'); G.fpsCap = on ? 30 : 0;
+  setFps30(on) { prefs.setItem('ecosAurora.fps30', on ? '1' : '0'); G.fpsCap = on ? 30 : 0;
   },
   fullscreen() {
     const d = document.documentElement;

@@ -43,15 +43,11 @@ const UI = {
   // ---------- título e criação ----------
   initTitle() {
     Audio.play('titulo');
-    const deco = $('#title-deco');
-    ['gotinha', 'coelhopa', 'cogumelo', 'brotinho', 'raposaBrasa', 'medusinha', 'coruja', 'reiGotao'].forEach((id, i) => {
-      const c = makeMonsterCanvas(MONSTERS[id].sprite, MONSTERS[id].boss); c.className = 'tmob'; c.style.left = (6 + i * 12) + '%'; c.style.animationDelay = (i * 0.35) + 's'; c.style.width = (MONSTERS[id].boss ? 130 : 80) + 'px'; deco.appendChild(c);
-    });
     const save = G.loadSave();
     if (save) { $('#btn-continue').style.display = ''; $('#save-info').textContent = `${save.name} — ${CLASSES[save.cls].n} Nv. ${save.baseLv} / Classe ${save.jobLv} — ${MAPS[save.map].n}${save.diff ? ` — ${DIFFICULTY[save.diff].n}` : ''}`; }
     $('#btn-import').onclick = () => { Audio.init(); SaveIO.importDialog(); };
     $('#btn-continue').onclick = () => { Audio.init(); Audio.fx('click'); const s = G.loadSave(); if (s) this.begin(s); };
-    $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Começar um novo jogo vai apagar o progresso salvo. Continuar?')) return; this.openCreate(); };
+    $('#btn-new').onclick = () => { Audio.init(); Audio.fx('click'); if (save && !confirm('Ao criar o personagem, o progresso atual passará para a cópia anterior. Continuar?')) return; this.openCreate(); };
     document.body.addEventListener('pointerdown', () => { Audio.init(); if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume(); }, { once: true });
   },
   openCreate() {
@@ -75,7 +71,7 @@ const UI = {
     $('#rand-name').onclick = () => { const a = ['Lu', 'Ka', 'Mi', 'Ra', 'Te', 'Jo', 'Ni', 'Sa', 'Bel', 'Dan', 'Iri', 'Yu']; const b = ['na', 'ro', 'ka', 'el', 'ris', 'mi', 'tô', 'lia', 'zen', 'dor', 'ane', 'kai']; $('#cname').value = pick(a) + pick(b) + (Math.random() < 0.3 ? pick(b) : ''); };
     $('#btn-create').onclick = () => {
       const name = ($('#cname').value || '').trim().slice(0, 16);
-      if (name.length < 2) { $('#cname').focus(); $('#cname').classList.add('err'); return; }
+      if (name.length < 2 || /[<>]/.test(name)) { $('#cname').focus(); $('#cname').classList.add('err'); $('#cname').setCustomValidity('Use de 2 a 16 caracteres, sem sinais de maior ou menor.'); $('#cname').reportValidity(); $('#cname').oninput=()=>{$('#cname').setCustomValidity('');$('#cname').classList.remove('err')}; return; }
       clearInterval(this._ci);
       const p = newPlayer(name, look); starterKit(p); p.origin = origin; p.diff = diff;
       for (const [id, q] of ORIGINS[origin].items) addItem(p, id, q); p.zeny += ORIGINS[origin].zeny || 0; p.hp = 999; p.sp = 999;
@@ -85,9 +81,11 @@ const UI = {
     draw();
   },
   begin(p, isNew) {
+    if(!M3D.loaded){M3D.ready.then(()=>UI.begin(p,isNew));return}
     $('#title').style.display = 'none'; $('#hud').style.display = '';
+    if(isNew){try{backup()}catch{if(!confirm('Não foi possível guardar uma cópia anterior. Iniciar mesmo assim?')){location.reload();return}}}
     G.start(p);
-    if (isNew) { G.recalc(); p.hp = G.D.maxHp; p.sp = G.D.maxSp; this.showHelp(); }
+    if (isNew) { G.recalc(); p.hp = G.D.maxHp; p.sp = G.D.maxSp; G.save(); }
   },
   onStart() { setTimeout(() => Tutorial.begin(), 400); this.dirty = true; this.log(`Bem-vindo(a) a Ecos de Aurora, ${G.p.name}!`, 'lvl'); },
   onMap(map) { $('#mapname').textContent = map.def.n; this.closeNpcWins(); this.dirty = true; },
@@ -95,12 +93,12 @@ const UI = {
     this.dialog('Como jogar', `
       <div class="help">
       ${TouchUI.on ? `<p><b>Joystick</b> (canto esquerdo) para andar, ou <b>toque no chão</b>. <b>Toque em um monstro</b> para atacar; o botão <b>⚔</b> ataca o mais próximo.</p>
-      <p><b>Pinça com dois dedos</b> dá zoom; <b>girar dois dedos</b> gira a câmera (ou use ⟲ ⟳). <b>☰</b> abre o menu.</p>
+      <p><b>Pinça com dois dedos</b> dá zoom; <b>girar dois dedos</b> gira a câmera (ou use ⟲ ⟳). <b>barra superior</b> dá acesso aos menus.</p>
       <p>Toque numa habilidade ou item para <b>usar</b> ou <b>pôr na barra</b>; segure um atalho para esvaziá-lo. Dica: jogue com o celular <b>na horizontal</b> e instale o jogo na tela inicial para tela cheia.</p>` : `<p><b>Clique no chão</b> ou use <b>WASD / setas</b> para andar. <b>Clique em um monstro</b> para atacar sem parar.</p>
       <p><b>Botão direito + arrastar</b> gira a câmera; <b>roda do mouse</b> dá zoom. <b>Q/E</b> também giram.</p>
       <p><b>1–9</b>: atalhos (arraste habilidades e itens para a barra). <b>Espaço</b>: atacar o monstro mais próximo. <b>X</b>: sentar e regenerar mais rápido.</p>`}
       <p><b>C</b> status e equipamentos · <b>I</b> inventário · <b>K</b> habilidades · <b>M</b> mapa-múndi · <b>J</b> história e caçadas · <b>B</b> bestiário · <b>P</b> mascotes · <b>T</b> talentos · <b>O</b> opções.</p>
-      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> e escolha uma de 6 classes; depois cada uma tem <b>2 caminhos avançados</b>. A cada 10 níveis você escolhe um <b>talento</b>.</p>
+      <p>Comece no <b>Prado das Flores</b> (portal a leste). No nível de classe 10, fale com o <b>Mestre Orion</b> e escolha uma de ${CLASSES.aprendiz.next.length} classes. Consulte os caminhos em <b>Pausa (U)</b>. Você ganha um talento a cada 10 níveis de base até o 90. O primeiro capítulo libera o <b>Pulso (V)</b>.</p>
       <p>A <b>Cronista Aurélia</b>, em cada cidade, conta a história <i>A Canção da Aurora</i>: suas escolhas entre <b>Coração</b> e <b>Ambição</b> mudam as recompensas e o final.</p>
       <p>Monstros deixam <b>Essências</b> raras: encaixe-as nos equipamentos com espaço [1]. O jogo salva sozinho no navegador.</p>
       </div>`, [{ t: 'Vamos lá!' }]);
@@ -324,19 +322,19 @@ const UI = {
       <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
       <div class="crow2">Visual: <button class="mini ${VIS3D ? 'on' : ''}" data-vis="3d">3D (Blender)</button> <button class="mini ${VIS3D ? '' : 'on'}" data-vis="2d">2D clássico</button></div>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
-      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">📥 Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
+      `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
     b.querySelectorAll('input[data-k]').forEach((i) => (i.onchange = () => { p.opts[i.dataset.k] = i.checked; Audio.setMusic(p.opts.music); Audio.setSfx(p.opts.sfx); }));
     $('#o-fps').onchange = (e) => TouchUI.setFps30(e.target.checked);
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
     b.querySelectorAll('button[data-vis]').forEach((x) => (x.onclick = () => { G.setVisual(x.dataset.vis === '3d'); this.render('options'); }));
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
-    $('#o-save').onclick = () => { G.save(); this.log('Jogo salvo.', 'sys'); };
+    $('#o-save').onclick = () => { if(G.save())this.log('Jogo salvo.', 'sys'); };
     $('#o-exp').onclick = () => SaveIO.exportDialog();
     $('#o-imp').onclick = () => SaveIO.importDialog();
     $('#o-help').onclick = () => this.showHelp();
-    $('#o-title').onclick = () => { G.save(); location.reload(); };
-    $('#o-del').onclick = () => { if (confirm('Apagar todo o progresso salvo?')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
+    $('#o-title').onclick = () => { if(G.save())location.reload(); };
+    $('#o-del').onclick = () => { if (confirm('Apagar o progresso e a cópia anterior?')) { localStorage.removeItem(SAVE_KEY);localStorage.removeItem(OLD_SAVE_KEY);localStorage.removeItem(previousKey); G.running=false;location.reload(); } };
   },
   // ---------- NPCs ----------
   openNpc(n) {
@@ -357,8 +355,8 @@ const UI = {
     if (n.id === 'mestre') {
       const c = CLASSES[p.cls];
       if (!c.next.length) return this.dialog('Mestre Orion', `Saudações, ${c.n} ${p.name}! Você chegou ao ápice da sua linhagem. Os maiores desafios estão na <b>Torre do Abismo</b>, nas Ruínas Celestes...`, [{ t: 'Até mais' }]);
-      if (c.tier === 0 && p.jobLv < 10) return this.dialog('Mestre Orion', `Bem-vindo(a), aprendiz! Quando chegar ao <b>nível de classe 10</b> (você está no ${p.jobLv}), volte e escolha entre 6 caminhos. Dica: o Prado das Flores, ao norte da Vila Aurora, é ótimo para treinar.`, [{ t: 'Entendi' }]);
-      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, você terá <b>dois caminhos</b> à frente:<br>${c.next.map((n) => `<br>• <b>${CLASSES[n].n}</b> — <i>${CLASSES[n].desc}</i>`).join('')}<br><br>Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).`, [{ t: 'Vou treinar!' }]);
+      if (c.tier === 0 && p.jobLv < 10) return this.dialog('Mestre Orion', `Bem-vindo(a), aprendiz! Quando chegar ao <b>nível de classe 10</b> (você está no ${p.jobLv}), volte e escolha entre ${c.next.length} caminhos. Dica: o Prado das Flores, ao norte da Vila Aurora, é ótimo para treinar.`, [{ t: 'Entendi' }]);
+      if (c.tier === 1 && (p.jobLv < 40 || p.baseLv < 45)) return this.dialog('Mestre Orion', `${c.n} ${p.name}, confira suas próximas classes:<br>${c.next.map((n) => `<br>• <b>${CLASSES[n].n}</b> — <i>${CLASSES[n].desc}</i>`).join('')}<br><br>Requisitos: nível de classe 40 (você: ${p.jobLv}) e nível de base 45 (você: ${p.baseLv}).`, [{ t: 'Vou treinar!' }]);
       return this.openClasses();
     }
   },
@@ -503,15 +501,17 @@ const UI = {
     bar('#b-hp', p.hp, D.maxHp, `${fmt(p.hp)} / ${fmt(D.maxHp)}`);
     bar('#b-sp', p.sp, D.maxSp, `${fmt(p.sp)} / ${fmt(D.maxSp)}`);
     const en = expNeed(p.baseLv), jn = jobNeed(p.jobLv, CLASSES[p.cls].tier);
-    bar('#b-exp', p.exp, en, p.baseLv >= BASE_MAX ? 'MÁX' : `${(p.exp / en * 100).toFixed(1)}%`);
-    bar('#b-jexp', p.jexp, jn, p.jobLv >= CLASSES[p.cls].maxJob ? 'MÁX' : `${(p.jexp / jn * 100).toFixed(1)}%`);
+    $('#b-exp .lab').textContent=p.baseLv>=BASE_MAX?'LENDA':'EXP';
+    if(p.baseLv>=BASE_MAX)bar('#b-exp',p.legendExp,legendNeed(p.legend),(100*p.legendExp/legendNeed(p.legend)).toFixed(1)+'%');
+    else bar('#b-exp', p.exp, en, `${(p.exp / en * 100).toFixed(1)}%`);
+    bar('#b-jexp', p.jobLv>=CLASSES[p.cls].maxJob?jn:p.jexp, jn, p.jobLv >= CLASSES[p.cls].maxJob ? 'MÁX' : `${(p.jexp / jn * 100).toFixed(1)}%`);
     $('#b-hp').classList.toggle('low', p.hp < D.maxHp * 0.25);
     // buffs
     const bf = $('#buffs'); const bh = G.buffs.map((b) => `<div class="buff" title="${b.n}">${b.n.split(' ').map((w) => w[0]).join('').slice(0, 2)}<i>${Math.ceil(b.until - G.now)}</i></div>`).join('') + Object.keys(G.pstatus).map((k) => `<div class="buff deb" title="${STATUS[k].n}" style="border-color:${STATUS[k].c}">${STATUS[k].n.slice(0, 2)}<i>${Math.ceil(G.pstatus[k] - G.now)}</i></div>`).join('');
     if (bf._h !== bh) { bf.innerHTML = bh; bf._h = bh; }
     // cooldowns da hotbar
     document.querySelectorAll('#hotbar .slot').forEach((s, i) => { const sl = p.hotbar[i]; const cd = s.querySelector('.cd'); if (sl && sl.kind === 'skill') { const r = (G.cooldowns[sl.id] || 0) - G.now; cd.style.height = r > 0 ? Math.min(100, r / (SKILLS[sl.id].cd || 1) * 100) + '%' : '0'; } else cd.style.height = '0'; });
-    this.drawMinimap();
+    if(this.lastMap!==G.map || G.now >= (this.nextMini||0)){this.lastMap=G.map; this.nextMini=G.now+.1;this.drawMinimap()}
     this.updateTags();
     this.updateTarget();
   },
@@ -534,7 +534,7 @@ const UI = {
     const map = G.map; if (!map) return;
     const c = $('#minimap'), ctx = c.getContext('2d'), S = c.width; const k = S / map.W;
     ctx.clearRect(0, 0, S, S); ctx.drawImage(map.minimap, 0, 0, S, S);
-    for (const pt of map.portals) { ctx.fillStyle = pt.at ? '#ff9ad6' : '#7fe0ff'; ctx.beginPath(); ctx.arc((pt.x + 0.5) * k, (pt.z + 0.5) * k, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); }
+    for (const pt of map.portals) { ctx.fillStyle = pt.dun ? '#ff9ad6' : '#7fe0ff'; ctx.beginPath(); ctx.arc((pt.x + 0.5) * k, (pt.z + 0.5) * k, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); }
     for (const n of G.npcs) { ctx.fillStyle = '#ffd76b'; ctx.fillRect(n.x * k - 2, n.z * k - 2, 4, 4); }
     for (const m of G.mobs) { if (m.dead) continue; ctx.fillStyle = m.def.boss ? '#ff3a8a' : m.elite ? '#ffd04a' : m.state === 'chase' ? '#ff5a3a' : '#e8e8e8'; const r = m.def.boss ? 5 : m.elite ? 4 : 2; ctx.fillRect(m.pos.x * k - r / 2, m.pos.z * k - r / 2, r, r); }
     const h = G.hero.pos; ctx.save(); ctx.translate(h.x * k, h.z * k); ctx.rotate(-G.yaw + Math.PI);
@@ -552,8 +552,8 @@ const UI = {
     // herói: barras sob os pés
     const hpos = G.hero.pos; const s = G.screenOf(new THREE.Vector3(hpos.x, hpos.y, hpos.z));
     const he = this.tag('hero', 'herobar');
-    he.innerHTML = `<div class="hb"><i style="width:${p.hp / G.D.maxHp * 100}%" class="${p.hp < G.D.maxHp * 0.25 ? 'low' : ''}"></i></div><div class="sb"><i style="width:${p.sp / G.D.maxSp * 100}%"></i></div>`;
-    he.style.transform = `translate(${s.x - 30}px, ${s.y + 6}px)`;
+    const hpKey=[p.hp,p.sp,G.D.maxHp,G.D.maxSp].join('/'); if(he.hpKey!==hpKey){he.hpKey=hpKey;he.innerHTML = `<div class="hb"><i style="width:${p.hp / G.D.maxHp * 100}%" class="${p.hp < G.D.maxHp * 0.25 ? 'low' : ''}"></i></div><div class="sb"><i style="width:${p.sp / G.D.maxSp * 100}%"></i></div>`;
+    } he.style.transform = `translate(${s.x - 30}px, ${s.y + 6}px)`;
     const cb = $('#castbar'); if (cb.style.display === 'block') cb.style.transform = `translate(${s.x - 60}px, ${s.y - 150}px)`;
     // monstros
     const hov = G.hover && G.hover.kind === 'mob' ? G.hover.ent : null;

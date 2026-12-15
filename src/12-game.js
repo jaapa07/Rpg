@@ -31,8 +31,8 @@ const G = {
       requestAnimationFrame(loop);
       if (this.fpsCap && t - last < 1000 / this.fpsCap - 4) return;
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
-      if (this.running && !this.paused) this.update(dt);
-      if (this.map) this.renderer.render(this.scene, this.camera);
+      if (this.running && !this.paused && !camp.open && !document.hidden) this.update(dt);
+      if (this.map && !this.paused && !document.hidden) this.renderer.render(this.scene, this.camera);
     };
     requestAnimationFrame(loop);
   },
@@ -100,7 +100,7 @@ const G = {
     // monstros
     for (const [mid, n] of d.spawns) for (let i = 0; i < n; i++) { const s = map.randomSpawn(pos, 8); this.spawnMob(mid, s.x, s.z, true); }
     if (p.pet) this.setPet(p.pet);
-    if (d.boss && (p.bossTimers[id] || 0) <= p.playTime) this.respawnQ.push({ id: d.boss, t: 8, boss: true });
+    if (d.boss) {const wait=(p.bossTimers[id]||0)-p.playTime; this.respawnQ.push({id:d.boss,t:wait>0?wait:8,boss:true})}
     Audio.play(d.music);
     UI.onMap(map);
     this.updateCamera(1);
@@ -463,7 +463,10 @@ const G = {
     if (mob.elite) UI.log(`★ Você derrotou um ${d.n} de elite! (EXP, zeny e drops ×3)`, 'rare');
     if (d.boss && this.map.def.endless) { /* chefe da Fenda: não volta */ }
     else if (d.boss) {
-      p.bossTimers[this.map.id] = p.playTime + 300;
+      if(this.map.def.boss===mob.id&&!mob.bounty){
+       p.bossTimers[this.map.id] = p.playTime + 300;
+       this.respawnQ=this.respawnQ.filter(r=>!r.boss);this.respawnQ.push({id:mob.id,t:300,boss:true});this.save();
+      }
       UI.log(`🏆 Você derrotou ${d.n}! Ele voltará em 5 minutos.`, 'boss'); this.fx.levelUp(mob.pos, '#ff9ad6');
     } else if (!mob.pet) this.respawnQ.push({ id: mob.id, t: rand(9, 16) });
     if (this.action && this.action.target === mob) this.action = null;
@@ -478,19 +481,19 @@ const G = {
       if (up) { this.recalc(); this.fx.levelUp(this.hero.pos, '#ff9ad6'); Audio.fx('levelup'); UI.log(`🌠 Nível Lenda ${p.legend}! +0,4% de ATQ, ATQ mágico e HP.`, 'lvl'); UI.banner('Lenda ' + p.legend + '!', 'Seu poder continua crescendo'); Ev.emit('legend', p.legend); this.save(); }
     }
     if (p.jobLv < cls.maxJob) p.jexp += j;
-    let lvUp = false, jobUp = false;
+    const oldJob=p.jobLv; let lvUp = false, jobUp = false;
     while (p.baseLv < BASE_MAX && p.exp >= expNeed(p.baseLv)) { p.exp -= expNeed(p.baseLv); p.baseLv++; p.statPts += Math.floor(p.baseLv / 5) + 3; lvUp = true; }
     while (p.jobLv < cls.maxJob && p.jexp >= jobNeed(p.jobLv, cls.tier)) { p.jexp -= jobNeed(p.jobLv, cls.tier); p.jobLv++; p.skillPts++; jobUp = true; }
     if (p.jobLv >= cls.maxJob) p.jexp = 0;
-    if (p.baseLv >= BASE_MAX) p.exp = 0;
+    if (lvUp && p.baseLv === BASE_MAX && p.exp > 0) { const extra=p.exp; p.exp=0; this.gainExp(extra,0); }
     if (lvUp && this.pendingTalent()) this.after(1.2, () => UI.openTalents());
     if (lvUp) Ev.emit('level', p.baseLv);
     if (jobUp) Ev.emit('joblevel', p.jobLv);
     if (lvUp) { this.recalc(); p.hp = this.D.maxHp; p.sp = this.D.maxSp; this.fx.levelUp(this.hero.pos); Audio.fx('levelup'); UI.log(`⭐ Nível de base ${p.baseLv}! Você ganhou pontos de atributo.`, 'lvl'); UI.banner('Nível ' + p.baseLv + '!', 'Distribua seus pontos de atributo (C)'); this.save(); }
     if (jobUp) {
-      this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +1 ponto de habilidade.`, 'lvl');
+      this.fx.levelUp(this.hero.pos, '#9be6ff'); Audio.fx('job'); UI.log(`🔷 Nível de classe ${p.jobLv}! +${p.jobLv-oldJob} em pontos de habilidade.`, 'lvl');
       if (cls.tier === 0 && p.jobLv === 10) UI.log('Você já pode escolher uma classe! Fale com o Mestre de Classes em qualquer cidade.', 'tip');
-      if (cls.tier === 1 && p.jobLv === 40) UI.log(`Com nível de base 45 você já pode escolher entre ${cls.next.map((c) => CLASSES[c].n).join(' ou ')}! Fale com o Mestre de Classes.`, 'tip');
+      if(!lvUp)this.save(); if (cls.tier === 1 && cls.next.length && oldJob<40 && p.jobLv >= 40) UI.log(`Com nível de base 45 você já pode escolher entre ${cls.next.map((c) => CLASSES[c].n).join(' ou ')}! Fale com o Mestre de Classes.`, 'tip');
     }
     UI.dirty = true;
   },
@@ -912,7 +915,7 @@ const G = {
   // ---------------- salvar ----------------
   save() {
     if (!this.p) return;
-    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead || !MAPS[p.map] || MAPS[p.map].endless) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } localStorage.setItem(SAVE_KEY, JSON.stringify(copy)); UI.saved(); } catch (e) { /* armazenamento indisponível */ }
+    try { const p = this.p; const copy = Object.assign({}, p, { dead: false, hp: Math.max(1, p.hp) }); if (p.dead || !MAPS[p.map] || MAPS[p.map].endless) { copy.map = p.save || 'vila'; copy.x = 32; copy.z = 38; } this.lastRaw=JSON.stringify(copy);localStorage.setItem(SAVE_KEY,this.lastRaw);$('#savedot').textContent='Salvo';UI.saved(); return true; } catch (e) { UI.log('Falha ao salvar. Exporte seu progresso em Opções.','warn');return false }
   },
-  loadSave() { try { const s = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); if (!s) return null; const p = JSON.parse(s); return p && p.name && p.st ? migratePlayer(p) : null; } catch (e) { console.warn(e); return null; } },
+  loadSave() { try { const s = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); if (!s) return null; const p = JSON.parse(s); return p && p.name && p.st ? validate(p) : null; } catch (e) { console.warn(e); return null; } },
 };

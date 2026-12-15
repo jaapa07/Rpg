@@ -5,7 +5,7 @@ const TUT = [
   { id: 'atributos', t: () => `Distribua seus <b>pontos de atributo</b>: abra o <b>Personagem</b> (👤${TouchUI.on ? '' : ' / C'}) e aperte <b>+</b> em FOR, AGI ou VIT.`,
     hl: () => G.p.statPts > 0 ? (UI.open.status ? '#w-status .plus:not([disabled])' : '#menu [data-open=status]') : null, on: { stat: () => true }, skipIf: (p) => p.statPts === 0 },
   { id: 'cronista', t: () => 'Fale com a <b>Cronista Aurélia</b>: ela conta a história de Aurora e dá recompensas pelas suas escolhas.',
-    target: () => npcPos('cronista'), on: { npc: (id) => id === 'cronista' }, skipIf: () => !G.map.def.town },
+    target: () => npcPos('cronista'), on: { npc: (id) => id === 'cronista' }, skipIf: p => !G.map.def.town||p.story.st==='active'||p.story.ch>0 },
   { id: 'portal', t: () => 'Saia da vila pelo <b>portal a leste</b> até o <b>Prado das Flores</b>.',
     target: () => { const q = G.map.portals.find((x) => x.to === 'prado'); return q ? { x: q.x + 0.5, y: 0, z: q.z + 0.5 } : null; }, on: { map: (id) => id === 'prado' }, skipIf: (p) => p.baseLv > 4 },
   { id: 'cacar', t: (p) => `Derrote <b>5 monstros</b> (${Math.min(5, (p.cnt.kills || 0) - p.tut.k)}/5): ${TouchUI.on ? '<b>toque num monstro</b> ou aperte <b>⚔️</b>' : '<b>clique num monstro</b> ou aperte <b>Espaço</b>'}.`,
@@ -13,7 +13,7 @@ const TUT = [
   { id: 'pocao', t: () => `Use uma <b>Poção Vermelha</b> pela barra de atalhos (${TouchUI.on ? 'toque no espaço 8' : 'tecla <b>8</b>'}).`,
     hl: () => { const i = G.p.hotbar.findIndex((h) => h && h.id === 'pocaoVermelha'); return i >= 0 ? `#hotbar .slot:nth-child(${i + 1})` : '#menu [data-open=inv]'; }, on: { use: (id) => /^pocao/.test(id) }, skipIf: (p) => !countItem(p, 'pocaoVermelha') },
   { id: 'habilidade', t: (p) => p.skillPts > 0 ? `Você tem <b>pontos de habilidade</b>! Abra <b>Habilidades</b> (✨${TouchUI.on ? '' : ' / K'}) e aprenda uma.` : 'Continue caçando até subir de <b>nível de classe</b> e ganhar um ponto de habilidade.',
-    hl: () => G.p.skillPts > 0 ? (UI.open.skills ? '#w-skills .plus:not([disabled])' : '#menu [data-open=skills]') : null, on: { skill: () => true } },
+    hl: () => G.p.skillPts > 0 ? (UI.open.skills ? '#w-skills .plus:not([disabled])' : '#menu [data-open=skills]') : null, on: { skill: () => true }, skipIf:p=>Object.values(p.skills).some(v=>v>0) },
   { id: 'fim', t: () => `Muito bem! No <b>nível de classe 10</b>, fale com o <b>Mestre Orion</b> numa cidade para escolher sua classe. Veja a história em 📜${TouchUI.on ? '' : ' (J)'} e as conquistas em 🏆${TouchUI.on ? '' : ' (H)'}.`, final: true },
 ];
 function npcPos(id) { const n = G.npcs.find((x) => x.id === id); return n ? { x: n.x, y: 2.3, z: n.z } : null; }
@@ -24,6 +24,8 @@ const Tutorial = {
   begin() {
     const p = G.p; if (!p.tut || p.tut.done) return this.hide();
     const s = this.cur(); if (!s) return this.finish();
+    if(s.id==='portal'&&G.map.id==='prado')return this.next();
+    if(s.id==='atributos'&&!Object.values(p.st).some(v=>v<99&&statCost(v)<=p.statPts))return this.next();
     if (s.skipIf && s.skipIf(p)) return this.next();
     if (s.start && !p.tut.started) { s.start(p); p.tut.started = true; }
     this.render();

@@ -44,6 +44,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | 🌳 **Cenário** | Árvores variadas por bioma (carvalho, bétula, salgueiro, cerejeira em flor), grama, flores, samambaias, cogumelos, troncos, juncos e vitórias-régias; cidades com feira, poço, moinho de vento girando, estátua, acampamento com fogueira e placas. |
 | 📖 **História com escolhas** | *A Canção da Aurora*: 12 capítulos contados pela Cronista. Cada capítulo termina numa decisão entre **Coração** e **Ambição** que dá recompensas diferentes e libera finais distintos. O jogo tem **começo e fim de verdade**: um **prólogo em cenas** apresenta o mundo e o objetivo (reunir os **12 fragmentos da Canção**, sempre visíveis no canto da tela), e ao vencer o último chefe vem o **epílogo do seu final** (Coração, Ambição ou Viajante), os **créditos**, um resumo da sua partida e a marca **⭐ Zerado** na tela inicial. Depois disso, o pós-jogo continua. |
 | 🌳 **Cenário vivo** | Árvores, arbustos e grama **balançam com o vento** (mais forte nas regiões de tempestade e montanha), com sombras que acompanham; **borboletas** voam pelos campos e **bandos de pássaros** cruzam o céu com piados. O cenário também mistura árvores, arbustos e pedras do **KayKit Forest Nature Pack** (Kay Lousberg, licença CC0), convertidos pelo nosso exportador do Blender e recoloridos com a paleta de cada região. |
+| 🧭 **Guia e pausa** | Tela inicial com o **panorama do Vale de Aurora** · um **aro dourado** no minimapa aponta a Cronista, o próximo portal ou o monstro do objetivo, com a rota mais curta entre mapas · **Pausa (U)** mostra progresso, rota, próximas classes e habilidades, talentos e um botão de salvar · **Pulso de Aurora (V)**, liberado após o capítulo 1: recupera HP (10% + 1% por capítulo) e 10% de SP, recarga de 60 s · o save é validado ao importar e o jogo guarda uma **cópia anterior** que pode ser recuperada na tela inicial. |
 | 🌟 **Talentos** | A cada 10 níveis você escolhe 1 entre 3 talentos (27 no total) que definem o seu estilo. |
 | 🎭 **Criação** | 8 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
 | 🧪 **Status** | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio. 10 elementos, 10 raças e 3 tamanhos. |
@@ -80,6 +81,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | Câmera | Botão direito + arrastar ou **Q/E** · roda do mouse para zoom |
 | Habilidades e itens | **1–9** (arraste para a barra) |
 | Sentar | **X** |
+| Pausa e evolução / Pulso de Aurora | **U** / **V** (no celular, os botões no painel do personagem) |
 | Interagir (colher, minerar, abrir baú, pescar) | **F** (no celular, o botão ✋/🎣 que aparece) |
 | Montar / desmontar | **R** (no celular, 🐎) |
 | Janelas | **C** personagem · **I** inventário · **K** habilidades · **M** mapa · **J** caçadas · **B** bestiário · **P** mascotes · **T** talentos · **H** conquistas · **L** atividades · **O** opções |
