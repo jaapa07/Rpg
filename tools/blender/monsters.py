@@ -29,6 +29,7 @@ def EX(m, role, bone, pts, depth, loc, rot=(0, 0, 0), part='body', scale=(1, 1, 
 
 def eyes(m, bone, x, y, z, s=0.09, style='cute', part='eyes', iris='dark'):
     """olhos simétricos na frente (y negativo)."""
+    s *= 0.8
     if style == 'dot':
         SP(m, 'dark', bone, (x, y, z), (s * 0.6, s * 0.4, s * 0.75), part, 10, 6, mirror=True)
         SP(m, 'white', bone, (x - s * 0.2, y - s * 0.25, z + s * 0.25), s * 0.18, part, 6, 4, mirror=True)

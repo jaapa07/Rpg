@@ -1,6 +1,6 @@
 # Ecos de Aurora — RPG 2.5D offline
 
-RPG de ação em 3D (personagens, monstros e cenário modelados e animados no **Blender**, com visual cartoon; sprites 2D clássicos opcionais) feito com **three.js**, **100% offline** e com conteúdo original. É inspirado no gênero dos MMORPGs isométricos clássicos: você evolui o personagem, troca de classe, coleta equipamentos e cartas e caça monstros num continente enorme.
+RPG de ação em 3D (personagens, monstros e cenário modelados e animados no **Blender**, com texturas fotográficas, dia e noite, chuva e efeitos de cinema; estilo Desenho e sprites 2D opcionais) feito com **three.js**, **100% offline** e com conteúdo original. É inspirado no gênero dos MMORPGs isométricos clássicos: você evolui o personagem, troca de classe, coleta equipamentos e cartas e caça monstros num continente enorme.
 
 ![Título](docs/img/titulo.jpg)
 
@@ -43,6 +43,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | 🎣 **Atividades** | **Pesca** com minijogo (26 peixes por região, até na lava, com álbum e recordes) · **coleta** de ervas e minérios nos mapas · **baús escondidos** em cada mapa (cuidado com mímicos) · **culinária** com 8 pratos de bônus · **3 missões diárias** · **Arena** com ondas infinitas, campeões e loja de medalhas · **eventos do mundo** (Slime Dourado, Chuva de Estrelas, Invasão) · **6 montarias** (até +55% de velocidade). |
 | 🌳 **Cenário** | Árvores variadas por bioma (carvalho, bétula, salgueiro, cerejeira em flor), grama, flores, samambaias, cogumelos, troncos, juncos e vitórias-régias; cidades com feira, poço, moinho de vento girando, estátua, acampamento com fogueira e placas. |
 | 📖 **História com escolhas** | *A Canção da Aurora*: 12 capítulos contados pela Cronista. Cada capítulo termina numa decisão entre **Coração** e **Ambição** que dá recompensas diferentes e libera finais distintos. O jogo tem **começo e fim de verdade**: um **prólogo em cenas** apresenta o mundo e o objetivo (reunir os **12 fragmentos da Canção**, sempre visíveis no canto da tela), e ao vencer o último chefe vem o **epílogo do seu final** (Coração, Ambição ou Viajante), os **créditos**, um resumo da sua partida e a marca **⭐ Zerado** na tela inicial. Depois disso, o pós-jogo continua. |
+| 🌄 **Visual realista** | Chão, rocha, madeira, telha e reboco com **texturas fotográficas** e relevo · grama em lâminas, árvores com folhas recortadas · água com profundidade, ondas e espuma, lava que brilha · **dia e noite** (ciclo de 22 min) com postes acesos, nuvens, estrelas e **chuva** com poças · sombras de contato, brilho e cor de cinema na qualidade *Alta* · personagens de **proporção adulta** com roupas com dobras, cabelo em mechas e armas detalhadas · monstros com **pelo, escamas, casca ou pedra** · o que fica na frente do herói some num recorte. Em **Opções → Estilo** dá para voltar ao **Desenho**. |
 | 🌳 **Cenário vivo** | Árvores, arbustos e grama **balançam com o vento** (mais forte nas regiões de tempestade e montanha), com sombras que acompanham; **borboletas** voam pelos campos e **bandos de pássaros** cruzam o céu com piados. O cenário também mistura árvores, arbustos e pedras do **KayKit Forest Nature Pack** (Kay Lousberg, licença CC0), convertidos pelo nosso exportador do Blender e recoloridos com a paleta de cada região. |
 | 🧭 **Guia e pausa** | Tela inicial com o **panorama do Vale de Aurora** · um **aro dourado** no minimapa aponta a Cronista, o próximo portal ou o monstro do objetivo, com a rota mais curta entre mapas · **Pausa (U)** mostra progresso, rota, próximas classes e habilidades, talentos e um botão de salvar · **Pulso de Aurora (V)**, liberado após o capítulo 1: recupera HP (10% + 1% por capítulo) e 10% de SP, recarga de 60 s · o save é validado ao importar e o jogo guarda uma **cópia anterior** que pode ser recuperada na tela inicial. |
 | 🌟 **Talentos** | A cada 10 níveis você escolhe 1 entre 3 talentos (27 no total) que definem o seu estilo. |
@@ -106,24 +107,29 @@ Personagens, monstros e cenário são modelados, articulados (esqueleto) e anima
 
 | Arquivo | Conteúdo |
 |---|---|
-| `hero.py` | herói: corpo, rostos, 8 cabelos, 34 chapéus, 11 armas, escudo, capa; animações parado, andar, atacar, atirar, conjurar, dano, morte, sentar |
+| `human.py` | herói e NPCs: corpo esculpido por campos de distância (rosto, mãos, túnica com dobras, botas), 8 cabelos em mechas, roupas das classes, armas, escudo, capas e pesos suaves nas juntas |
+| `hero.py` | 34 chapéus, armas menores e animações-base usadas por `human.py` |
+| `organic.py` | etapa automática que funde as peças de cada monstro numa pele contínua |
 | `monsters.py` | 53 monstros em 8 tipos de corpo (gelatina, bípede, quadrúpede, voador, flutuante, muitas pernas, planta, corrente), cada um com parado, mover e atacar |
 | `props.py` | 17 objetos de cenário: árvores, pinheiros, palmeiras, cactos, cogumelos, corais, pedras, cristais, pilares, tochas, postes, casas, fonte |
 | `kaykit.py` | converte 24 modelos do **KayKit Forest Nature Pack** (CC0, em `tools/blender/assets/kaykit_forest/` com a licença) para o formato do jogo, trocando a textura de paleta por papéis de cor recoloríveis |
 | `eam.py` / `common.py` | geometria, esqueleto, exportador compacto (posições int16, ossos, quadros a 15 fps) |
 
 ```bash
-pip install bpy                  # Blender como módulo Python (sem interface)
+pip install bpy scikit-image meshoptimizer   # Blender como módulo Python (sem interface)
 python tools/blender/build.py    # gera src/22-modeldata.js (todos os modelos)
 python tools/blender/build.py mob_cat prop_house   # refaz só alguns
 python tools/blender/build.py --blend              # também salva .blend em tools/blender/out/
 ./build.sh
 ```
 
-No jogo, os modelos usam sombreamento cartoon (toon) com contorno preto e cores por parte (cabelo, roupa, chapéu e arma mudam com o equipamento). Em **Opções → Visual** dá para voltar ao **2D clássico** (sprites). Na qualidade *Baixa*, contornos e sombras são desligados; na *Média*, só o cenário fica sem contorno.
+As texturas de `src/00-texturas.js` são geradas por `tools/textures/build.py` (recebe a pasta com as imagens 1K do Poly Haven). O visual realista fica em `src/33-realista.js`.
+
+No estilo **Desenho**, os modelos usam sombreamento cartoon (toon) com contorno preto; nos dois estilos há cores por parte (cabelo, roupa, chapéu e arma mudam com o equipamento). Em **Opções → Visual** dá para voltar ao **2D clássico** (sprites). Na qualidade *Baixa*, contornos e sombras são desligados; na *Média*, só o cenário fica sem contorno.
 
 ## Licenças
 
 - Código e conteúdo do jogo: originais deste repositório.
 - [Blender](https://www.blender.org/) (bpy), usado só para gerar os modelos: licença GPL; os modelos gerados são conteúdo original do projeto.
+- Texturas fotográficas do cenário: [Poly Haven](https://polyhaven.com/), CC0.
 - [three.js](https://threejs.org/) r149, em `vendor/three.min.js`: licença MIT.

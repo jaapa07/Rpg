@@ -3,12 +3,13 @@
 import sys, os, json, time, gzip, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, eam
-from hero import build_hero
+from human import build_human
+from organic import refine
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 def main():
     only = [a for a in sys.argv[1:] if not a.startswith('--')]
-    builders = [('hero', build_hero)]
+    builders = [('hero', build_human)]
     try:
         from monsters import all_monsters
         builders += all_monsters()
@@ -29,6 +30,7 @@ def main():
         t = time.time()
         eam.clear_scene()
         m = fn()
+        if name.startswith('mob_'): refine(m)
         m.build_blender()
         out[name] = m.export()
         nv = sum(p['n'] for p in out[name]['parts'].values())

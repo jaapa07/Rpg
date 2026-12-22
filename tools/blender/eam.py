@@ -195,6 +195,13 @@ class Model:
                 P['F'].append(f2); P['fr'].append(self.ridx[role]); P['fs'].append(smooth and role not in self.flat_roles)
         return self
 
+    def mesh(self, part, role, V, F, weights, smooth=True):
+        """malha pronta com pesos suaves: weights = (osso1, osso2, peso2) por vértice."""
+        self.role(role); P = self.parts.setdefault(part, {'V': [], 'F': [], 'vb': [], 'fr': [], 'fs': []}); o = len(P['V'])
+        P['V'] += [tuple(map(float, v)) for v in V]
+        P['vb'] += [(self.bidx[a], self.bidx[b], float(w)) for (a, b, w) in weights]
+        for f in F: P['F'].append(tuple(int(i) + o for i in f)); P['fr'].append(self.ridx[role]); P['fs'].append(smooth)
+
     # --- animação: keys = {bone: [(frame, (rx,ry,rz) graus, (lx,ly,lz) opcional, escala opcional)]}
     def anim(self, name, frames, keys, fps=24, loop=True):
         self.anims.append((name, fps, frames, loop, keys))
@@ -229,7 +236,10 @@ class Model:
             bpy.context.scene.collection.objects.link(ob)
             groups = [ob.vertex_groups.new(name=b[0]) for b in self.bones]
             for vi, bi in enumerate(P['vb']):
-                if vi < len(me.vertices): groups[bi].add([vi], 1.0, 'REPLACE')
+                if vi >= len(me.vertices): continue
+                if isinstance(bi, tuple):
+                    groups[bi[0]].add([vi], 1.0 - bi[2], 'REPLACE'); groups[bi[1]].add([vi], bi[2], 'ADD')
+                else: groups[bi].add([vi], 1.0, 'REPLACE')
             mod = ob.modifiers.new('rig', 'ARMATURE'); mod.object = arm
             ob.parent = arm
             self.objs[pn] = ob
@@ -305,15 +315,47 @@ class Model:
         ext = max(max(abs(c) for c in v) for v in allv) if allv else 1
         sc = ext / 32000
         out['ps'] = sc
+        # oclusão ambiente assada por vértice (raios curtos contra o corpo e a própria peça)
+        from mathutils.bvhtree import BVHTree
+        dirs = []
+        for i in range(26):
+            zc = 1 - (i + 0.5) / 26; q = math.sqrt(1 - zc * zc); t = i * 2.399963; dirs.append(Vector((q * math.cos(t), q * math.sin(t), zc)))
+        base = parts.get('body'); dist = ext * 0.085; aos = {}
+        den = self.name == 'hero' or self.name.startswith('mob_')
+        for pn, (pos, nrm, bon, rol, idx) in parts.items():
+            if not den: continue
+            tv = [tuple(v) for v in pos]; ti = [tuple(idx[i:i + 3]) for i in range(0, len(idx), 3)]
+            if base and pn != 'body': o = len(tv); tv += [tuple(v) for v in base[0]]; ti += [tuple(o + k for k in base[4][i:i + 3]) for i in range(0, len(base[4]), 3)]
+            bv = BVHTree.FromPolygons(tv, ti); a = bytearray(); seen = {}
+            for v, n in zip(pos, nrm):
+                q = n.to_track_quat('Z', 'Y').to_matrix(); occ = 0.0; og = v + n * ext * 0.0016
+                for d in dirs:
+                    h = bv.ray_cast(og, q @ d, dist)
+                    if h[0] is not None: occ += (1 - h[3] / dist) * (0.35 + d.z)
+                a.append(max(0, min(255, round(255 * (1 - min(1.0, occ / 13.0)) ** 1.15))))
+            aos[pn] = b64(bytes(a))
         out['parts'] = {}
         for pn, (pos, nrm, bon, rol, idx) in parts.items():
             out['parts'][pn] = {
-                'n': len(pos),
+                'n': len(pos), **({'ao': aos[pn]} if den else {}),
                 'p': b64(struct.pack('<%dh' % (len(pos) * 3), *[round(c / sc) for v in pos for c in v])),
                 'o': b64(struct.pack('<%db' % (len(nrm) * 3), *[max(-127, min(127, round(c * 127))) for v in nrm for c in v])),
-                'b': b64(bytes(bon)), 'r': b64(bytes(rol)),
+                'b': b64(bytes(b[0] if isinstance(b, tuple) else b for b in bon)), 'r': b64(bytes(rol)),
                 'i': b64(struct.pack('<%dH' % len(idx), *idx)),
             }
+            if self.name == 'hero':   # versões leves (qualidade Média e Baixa): só outra lista de triângulos sobre os mesmos vértices
+                import meshoptimizer, numpy as np
+                VP = np.array([tuple(v) for v in pos], np.float32); I = np.array(idx, np.uint32).reshape(-1, 3); up = VP[I][:, :, 1].mean(1) > 1.60
+                for kn, (rb, rh) in (('l1', (0.34, 0.50)), ('l2', (0.12, 0.24))):
+                    o = []
+                    for sel, r in ((I[~up], rb), (I[up], rh)):
+                        if not len(sel): continue
+                        src = np.ascontiguousarray(sel.reshape(-1)); d = np.zeros(len(src), np.uint32)
+                        c = meshoptimizer.simplify(d, src, VP, target_index_count=max(36, int(len(src) * r) // 3 * 3), target_error=0.04 if kn == 'l1' else 0.09); o.append(d[:c])
+                    q = np.concatenate(o); out['parts'][pn][kn] = b64(struct.pack('<%dH' % len(q), *q.tolist()))
+            if any(isinstance(b, tuple) for b in bon):   # segundo osso (juntas suaves)
+                out['parts'][pn]['b2'] = b64(bytes(b[1] if isinstance(b, tuple) else b for b in bon))
+                out['parts'][pn]['w2'] = b64(bytes(round(b[2] * 255) if isinstance(b, tuple) else 0 for b in bon))
         # animações amostradas
         arm.data.pose_position = 'POSE'
         out['anims'] = {}

@@ -32,7 +32,7 @@ const G = {
       if (this.fpsCap && t - last < 1000 / this.fpsCap - 4) return;
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (this.running && !this.paused && !camp.open && !document.hidden) this.update(dt);
-      if (this.map && !this.paused && !document.hidden) this.renderer.render(this.scene, this.camera);
+      if (this.map && !this.paused && !document.hidden) { if (REAL) Real.draw(dt); else this.renderer.render(this.scene, this.camera); }
     };
     requestAnimationFrame(loop);
   },
@@ -143,7 +143,7 @@ const G = {
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     c.addEventListener('mousemove', (e) => {
       const m = this.mouse;
-      if (m.rdown) { this.yaw -= (e.clientX - m.lastX) * 0.008; this.pitch = clamp(this.pitch + (e.clientY - m.lastY) * 0.004, 0.55, 1.25); }
+      if (m.rdown) { this.yaw -= (e.clientX - m.lastX) * 0.008; this.pitch = clamp(this.pitch + (e.clientY - m.lastY) * 0.004, REAL ? 0.24 : 0.55, 1.25); }
       m.lastX = e.clientX; m.lastY = e.clientY;
       m.x = e.clientX; m.y = e.clientY; m.nx = (e.clientX / window.innerWidth) * 2 - 1; m.ny = -(e.clientY / window.innerHeight) * 2 + 1;
     });

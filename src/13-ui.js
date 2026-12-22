@@ -56,8 +56,8 @@ const UI = {
     const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
     let f = 0;
-    const draw = () => { ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][f % 4]); ctx.restore(); };
-    clearInterval(this._ci); this._ci = setInterval(() => { f++; draw(); }, 220);
+    const draw = () => { if (Real.preview(ctx, prev, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, 0.05)) return; ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][Math.floor(f) % 4]); ctx.restore(); };
+    clearInterval(this._ci); this._ci = setInterval(() => { f += 0.25; draw(); }, 50);
     const row = (id, items, fn, render, sel = 0) => { const r = $(id); r.innerHTML = ''; items.forEach((v, i) => { const b = el('button', 'opt'); render(b, v, i); b.onclick = () => { fn(v, i); r.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); Audio.fx('click'); draw(); }; if (i === sel) b.classList.add('sel'); r.appendChild(b); }); };
     row('#opt-style', HAIR_STYLES, (v, i) => (look.hairStyle = i), (b, v) => (b.textContent = v));
     row('#opt-hair', HAIR_COLORS, (v) => (look.hair = v), (b, v) => { b.classList.add('sw'); b.style.background = v; }, 1);
@@ -67,12 +67,12 @@ const UI = {
     row('#opt-origin', Object.keys(ORIGINS), (v) => { origin = v; desc(); }, (b, v) => (b.textContent = ORIGINS[v].n));
     row('#opt-diff', Object.keys(DIFFICULTY), (v) => { diff = v; desc(); }, (b, v) => { b.textContent = DIFFICULTY[v].n; b.style.color = DIFFICULTY[v].c; }, 1);
     desc();
-    $('#turn').onclick = () => { this._view = this._view === 'back' ? 'front' : 'back'; draw(); };
+    $('#turn').onclick = () => { this._view = this._view === 'back' ? 'front' : 'back'; if (Real.pv) Real.pv.a += Math.PI / 2; draw(); };
     $('#rand-name').onclick = () => { const a = ['Lu', 'Ka', 'Mi', 'Ra', 'Te', 'Jo', 'Ni', 'Sa', 'Bel', 'Dan', 'Iri', 'Yu']; const b = ['na', 'ro', 'ka', 'el', 'ris', 'mi', 'tô', 'lia', 'zen', 'dor', 'ane', 'kai']; $('#cname').value = pick(a) + pick(b) + (Math.random() < 0.3 ? pick(b) : ''); };
     $('#btn-create').onclick = () => {
       const name = ($('#cname').value || '').trim().slice(0, 16);
       if (name.length < 2 || /[<>]/.test(name)) { $('#cname').focus(); $('#cname').classList.add('err'); $('#cname').setCustomValidity('Use de 2 a 16 caracteres, sem sinais de maior ou menor.'); $('#cname').reportValidity(); $('#cname').oninput=()=>{$('#cname').setCustomValidity('');$('#cname').classList.remove('err')}; return; }
-      clearInterval(this._ci);
+      clearInterval(this._ci); Real.previewEnd();
       const p = newPlayer(name, look); starterKit(p); p.origin = origin; p.diff = diff;
       for (const [id, q] of ORIGINS[origin].items) addItem(p, id, q); p.zeny += ORIGINS[origin].zeny || 0; p.hp = 999; p.sp = 999;
       this.begin(p, true);
@@ -321,6 +321,7 @@ const UI = {
       `<label class="ck"><input type="checkbox" id="o-touch" ${TouchUI.on ? 'checked' : ''}> Controles de toque (joystick)</label>
       <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
       <div class="crow2">Visual: <button class="mini ${VIS3D ? 'on' : ''}" data-vis="3d">3D (Blender)</button> <button class="mini ${VIS3D ? '' : 'on'}" data-vis="2d">2D clássico</button></div>
+      <div class="crow2">Estilo: <button class="mini ${REAL ? 'on' : ''}" data-est="1">Realista</button> <button class="mini ${REAL ? '' : 'on'}" data-est="0">Desenho</button></div>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
       `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
@@ -328,6 +329,7 @@ const UI = {
     $('#o-fps').onchange = (e) => TouchUI.setFps30(e.target.checked);
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
     b.querySelectorAll('button[data-vis]').forEach((x) => (x.onclick = () => { G.setVisual(x.dataset.vis === '3d'); this.render('options'); }));
+    b.querySelectorAll('button[data-est]').forEach((x) => (x.onclick = () => { const r = x.dataset.est === '1'; if (r !== REAL) setEstilo(r); }));
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { if(G.save())this.log('Jogo salvo.', 'sys'); };
     $('#o-exp').onclick = () => SaveIO.exportDialog();

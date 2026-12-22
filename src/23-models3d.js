@@ -16,7 +16,7 @@ const M3D = {
     const parts = {};
     for (const pn in d.parts) {
       const p = d.parts[pn];
-      parts[pn] = { n: p.n, pos: new Int16Array(this.buf(p.p)), nrm: new Int8Array(this.buf(p.o)), bone: new Uint8Array(this.buf(p.b)), role: new Uint8Array(this.buf(p.r)), idx: new Uint16Array(this.buf(p.i)) };
+      parts[pn] = { n: p.n, pos: new Int16Array(this.buf(p.p)), nrm: new Int8Array(this.buf(p.o)), bone: new Uint8Array(this.buf(p.b)), role: new Uint8Array(this.buf(p.r)), idx: new Uint16Array(this.buf(p.i)), l1: p.l1 ? new Uint16Array(this.buf(p.l1)) : null, l2: p.l2 ? new Uint16Array(this.buf(p.l2)) : null, ao: p.ao ? new Uint8Array(this.buf(p.ao)) : null, b2: p.b2 ? new Uint8Array(this.buf(p.b2)) : null, w2: p.w2 ? new Uint8Array(this.buf(p.w2)) : null };
     }
     const bname = (n) => n.replace(/[.\s]/g, '_');
     const clips = {};
@@ -37,15 +37,18 @@ const M3D = {
     for (const pn in parts) { const P = parts[pn]; for (let i = 0; i < P.n; i++) { const y = P.pos[i * 3 + 1] * d.ps; if (y < minY) minY = y; if (y > maxY) maxY = y; maxR = Math.max(maxR, Math.abs(P.pos[i * 3] * d.ps), Math.abs(P.pos[i * 3 + 2] * d.ps)); } }
     return (this.defs[name] = { d, parts, clips, roleIdx, bname, height: maxY - Math.min(0, minY), radius: maxR });
   },
+  // detalhe reduzido do personagem em aparelhos mais fracos (listas de triângulos geradas junto com o modelo)
+  lod(name) { if (name !== 'hero') return 0; const q = typeof TouchUI !== 'undefined' && TouchUI.quality; return q === 'baixa' ? 2 : q === 'media' || this.npc ? 1 : 0; },
+  idxOf(D, p, lo) { const P = D.parts[p]; return (lo && P['l' + lo]) || P.idx; },
   // Monta uma geometria única (partes visíveis) com cor por vértice, para 1 chamada de desenho + contorno
   geometry(name, partList, colors) {
     const D = this.def(name); const ck = colors ? Object.keys(colors).sort().map((k) => k + colors[k]).join() : '';
-    const key = name + '|' + partList.join() + '|' + ck;
+    const lo = this.lod(name), key = name + (lo ? '~' + lo : '') + '|' + partList.join() + '|' + ck;
     if (this.geos[key]) { this.geos[key].users++; return this.geos[key].geo; }
     const pal = D.d.roles.map(([r, c]) => new THREE.Color((colors && colors[r]) || c));
     const glow = D.d.roles.map(([r]) => M3D.GLOW[r] || 1);
     let nv = 0, ni = 0; const use = partList.filter((p) => D.parts[p]);
-    for (const p of use) { nv += D.parts[p].n; ni += D.parts[p].idx.length; }
+    for (const p of use) { nv += D.parts[p].n; ni += this.idxOf(D, p, lo).length; }
     const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
     const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let o = 0, oi = 0; const s = D.d.ps;
@@ -55,11 +58,12 @@ const M3D = {
         const k = (o + i) * 3;
         pos[k] = P.pos[i * 3] * s; pos[k + 1] = P.pos[i * 3 + 1] * s; pos[k + 2] = P.pos[i * 3 + 2] * s;
         nrm[k] = P.nrm[i * 3] / 127; nrm[k + 1] = P.nrm[i * 3 + 1] / 127; nrm[k + 2] = P.nrm[i * 3 + 2] / 127;
-        const c = pal[P.role[i]], gl = glow[P.role[i]]; col[k] = c.r * gl; col[k + 1] = c.g * gl; col[k + 2] = c.b * gl;
+        const c = pal[P.role[i]], gl = glow[P.role[i]] * (P.ao && glow[P.role[i]] === 1 ? 0.30 + 0.70 * P.ao[i] / 255 : 1); col[k] = c.r * gl; col[k + 1] = c.g * gl; col[k + 2] = c.b * gl;
         si[(o + i) * 4] = P.bone[i]; sw[(o + i) * 4] = 1;
+        if (P.b2) { const w = P.w2[i] / 255; si[(o + i) * 4 + 1] = P.b2[i]; sw[(o + i) * 4 + 1] = w; sw[(o + i) * 4] = 1 - w; }
       }
-      for (let i = 0; i < P.idx.length; i++) idx[oi + i] = P.idx[i] + o;
-      o += P.n; oi += P.idx.length;
+      const ix = this.idxOf(D, p, lo); for (let i = 0; i < ix.length; i++) idx[oi + i] = ix[i] + o;
+      o += P.n; oi += ix.length;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
@@ -152,7 +156,7 @@ function angLerp(a, b, t) { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math
 
 // ---------------- Herói / NPC 3D ----------------
 const HERO_WCOL = { espada: '#dfe8f0', adaga: '#dfe8f0', cajado: '#7fe0ff', arco: '#a8703a', maca: '#b8c4d0', lanca: '#dfe8f0', machado: '#c8d0d8', soqueira: '#c8d0d8', instrumento: '#d8a04a', livro: '#6a3aa8', katar: '#dfe8f0', pistola: '#4a4a58', chicote: '#6a3a1a' };
-const HAT_COVER = new Set(['bandana', 'elmo', 'gorro', 'capuz', 'caveira', 'alado', 'elmoDragao', 'cartola', 'cogumelo', 'pirata', 'capitao', 'boina']);
+const HAT_COVER = new Set(['bandana', 'palha', 'bruxo', 'elmo', 'gorro', 'capuz', 'caveira', 'alado', 'elmoDragao', 'cartola', 'cogumelo', 'pirata', 'capitao', 'boina']);
 class Hero3D {
   constructor(scene, look, isNpc = false) {
     this.scene = scene; this.pos = new THREE.Vector3(); this.isNpc = isNpc; this.is3d = true;
@@ -181,7 +185,7 @@ class Hero3D {
     if (o.weapon) colors.weapon = o.weaponColor || HERO_WCOL[o.weapon] || '#dfe8f0';
     if (o.hairStyle === 3 || o.hairStyle === 4) colors.scarf = colors.scarf || out.trim;
     const prev = this.inst;
-    this.inst = M3D.instance('hero', parts, colors, { outline: 0.022 });
+    M3D.npc = this.isNpc; this.inst = M3D.instance('hero', parts, colors, { outline: 0.022 }); M3D.npc = false;
     this.root.add(this.inst.root);
     if (prev) { this.root.remove(prev.root); prev.dispose(); }
     this.weapon = o.weapon;
@@ -357,7 +361,7 @@ const PROP3D = {
     const geo = M3D.staticGeo('prop_house', d.snowRoof ? ['body', 'snowroof'] : ['body'], { wall: d.wallC || '#f4e8d0', roof: o.c, roof2: shade(o.c, -0.2) });
     const g = new THREE.Group(); g.position.set(o.x + 0.5, y, o.z + 0.5); g.rotation.y = o.rot;
     const mesh = new THREE.Mesh(geo, M3D.propMat()); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
-    if (!GFX_LOW && TouchUI.quality === 'alta') g.add(new THREE.Mesh(geo, M3D.propMat().userData.ol));
+    if (!GFX_LOW && TouchUI.quality === 'alta' && M3D.propMat().userData.ol) g.add(new THREE.Mesh(geo, M3D.propMat().userData.ol));
     map.group.add(g); return true;
   },
 };

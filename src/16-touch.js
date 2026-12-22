@@ -142,7 +142,7 @@ const TouchUI = {
         G.dist = clamp(two.dist * two.d / Math.max(20, i.d), 9, 34);
         let da = i.ang - two.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
         G.yaw = two.yaw - da;
-        G.pitch = clamp(two.pitch + (i.cy - two.cy) * 0.004, 0.55, 1.25);
+        G.pitch = clamp(two.pitch + (i.cy - two.cy) * 0.004, REAL ? 0.24 : 0.55, 1.25);
         return;
       }
       setPos(e.touches[0]);

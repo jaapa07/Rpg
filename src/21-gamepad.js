@@ -16,7 +16,7 @@ const Pad = {
     const dz = (v) => Math.abs(v) < 0.2 ? 0 : v;
     this.x = dz(gp.axes[0] || 0); this.y = dz(gp.axes[1] || 0);
     const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
-    if (rx || ry) { G.yaw -= rx * dt * 2.4; G.pitch = clamp(G.pitch + ry * dt * 1.2, 0.55, 1.25); }
+    if (rx || ry) { G.yaw -= rx * dt * 2.4; G.pitch = clamp(G.pitch + ry * dt * 1.2, REAL ? 0.24 : 0.55, 1.25); }
     const b = gp.buttons.map((x) => x.pressed || x.value > 0.5), pr = (i) => b[i] && !this.prev[i];
     const dlg = $('#dialog').style.display === 'flex';
     if (pr(0)) { // A
@@ -27,7 +27,7 @@ const Pad = {
     if (pr(1)) { if (dlg) UI.closeDialog(); else if (G.targeting) { G.targeting = null; G.aim.visible = false; } else if (G.casting) G.cancelCast(); else UI.closeAll(); }
     if (!dlg && !G.p.dead) for (const k in PAD_MAP) if (pr(+k)) G.useHotbar(PAD_MAP[k]);
     if (pr(13) || pr(10)) G.toggleSit();
-    if (pr(11)) { G.yaw = 0.55; G.pitch = 0.92; G.dist = 20; }
+    if (pr(11)) { G.yaw = 0.55; G.pitch = REAL ? 0.8 : 0.92; G.dist = 20; }
     if (pr(9)) UI.toggle('status');
     if (pr(8)) UI.toggle('worldmap');
     this.prev = b;
