@@ -52,22 +52,24 @@ const UI = {
   },
   openCreate() {
     $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex'; document.body.classList.add('creating');
-    const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a' };
+    const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a', face: 0, expr: 0 };
     const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
     let f = 0;
     const draw = () => { if (Real.preview(ctx, prev, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, 0.05)) return; ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][Math.floor(f) % 4]); ctx.restore(); };
     clearInterval(this._ci); this._ci = setInterval(() => { f += 0.25; draw(); }, 50);
-    const row = (id, items, fn, render, sel = 0) => { const r = $(id); r.innerHTML = ''; items.forEach((v, i) => { const b = el('button', 'opt'); render(b, v, i); b.onclick = () => { fn(v, i); r.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); Audio.fx('click'); draw(); }; if (i === sel) b.classList.add('sel'); r.appendChild(b); }); };
+    const row = (id, items, fn, render, sel = 0) => { const r = $(id); r.innerHTML = ''; items.forEach((v, i) => { const b = el('button', 'opt'); render(b, v, i); b.onclick = () => { fn(v, i); Real.pvClose = /origin|diff/.test(id) ? 0 : 7; r.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); Audio.fx('click'); draw(); }; if (i === sel) b.classList.add('sel'); r.appendChild(b); }); };
     row('#opt-style', HAIR_STYLES, (v, i) => (look.hairStyle = i), (b, v) => (b.textContent = v));
     row('#opt-hair', HAIR_COLORS, (v) => (look.hair = v), (b, v) => { b.classList.add('sw'); b.style.background = v; }, 1);
     row('#opt-skin', SKIN_TONES, (v) => (look.skin = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
     row('#opt-eye', EYES, (v) => (look.eye = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
+    row('#opt-face', FACES, (v, i) => (look.face = i), (b, v) => (b.textContent = v.n));
+    row('#opt-expr', EXPRS, (v, i) => (look.expr = i), (b, v) => (b.textContent = v.n));
     const desc = () => { const o = ORIGINS[origin], dd = DIFFICULTY[diff]; $('#origin-d').innerHTML = `<i>${o.d}</i> <span class="g">${Object.entries(o.fx).map(([k, v]) => `+${v} ${STAT_NAMES[k] || k}`).join(', ')}${o.zeny ? `, +${o.zeny} z` : ''}</span>`; $('#diff-d').innerHTML = `<i>${dd.d}</i>`; };
     row('#opt-origin', Object.keys(ORIGINS), (v) => { origin = v; desc(); }, (b, v) => (b.textContent = ORIGINS[v].n));
     row('#opt-diff', Object.keys(DIFFICULTY), (v) => { diff = v; desc(); }, (b, v) => { b.textContent = DIFFICULTY[v].n; b.style.color = DIFFICULTY[v].c; }, 1);
     desc();
-    $('#turn').onclick = () => { this._view = this._view === 'back' ? 'front' : 'back'; if (Real.pv) Real.pv.a += Math.PI / 2; draw(); };
+    $('#turn').onclick = () => { Real.pvClose = 0; this._view = this._view === 'back' ? 'front' : 'back'; if (Real.pv) Real.pv.a += Math.PI / 2; draw(); };
     $('#rand-name').onclick = () => { const a = ['Lu', 'Ka', 'Mi', 'Ra', 'Te', 'Jo', 'Ni', 'Sa', 'Bel', 'Dan', 'Iri', 'Yu']; const b = ['na', 'ro', 'ka', 'el', 'ris', 'mi', 'tô', 'lia', 'zen', 'dor', 'ane', 'kai']; $('#cname').value = pick(a) + pick(b) + (Math.random() < 0.3 ? pick(b) : ''); };
     $('#btn-create').onclick = () => {
       const name = ($('#cname').value || '').trim().slice(0, 16);
@@ -322,6 +324,7 @@ const UI = {
       <label class="ck"><input type="checkbox" id="o-fps" ${G.fpsCap ? 'checked' : ''}> Limitar a 30 FPS (economiza bateria)</label>
       <div class="crow2">Visual: <button class="mini ${VIS3D ? 'on' : ''}" data-vis="3d">3D (Blender)</button> <button class="mini ${VIS3D ? '' : 'on'}" data-vis="2d">2D clássico</button></div>
       <div class="crow2">Estilo: <button class="mini ${REAL ? 'on' : ''}" data-est="1">Realista</button> <button class="mini ${REAL ? '' : 'on'}" data-est="0">Desenho</button></div>
+      <div class="crow2">Aparência: <button class="mini" data-ap="face">Rosto: ${FACES[p.look.face || 0].n} ▸</button> <button class="mini" data-ap="expr">Expressão: ${EXPRS[p.look.expr || 0].n} ▸</button></div>
       <div class="crow2">Gráficos: ${Object.entries(QUALITY).map(([k, q]) => `<button class="mini ${TouchUI.quality === k ? 'on' : ''}" data-q="${k}">${q.n}</button>`).join(' ')}</div>` +
       `<div class="btnrow"><button id="o-save">Salvar agora</button><button id="o-help">Controles</button></div><div class="btnrow"><button id="o-exp">📤 Exportar save</button><button id="o-imp">Importar save</button></div><div class="btnrow"><button id="o-title">Voltar ao título</button><button id="o-del" class="danger">Apagar save</button></div>
       <div class="small m">Tempo de jogo: ${Math.floor(p.playTime / 3600)}h ${Math.floor(p.playTime / 60) % 60}min · Monstros derrotados: ${fmt(Object.values(p.kills).reduce((a, b) => a + b, 0))}</div>`;
@@ -330,6 +333,7 @@ const UI = {
     $('#o-touch').onchange = (e) => { TouchUI.setTouch(e.target.checked); this.render('options'); };
     b.querySelectorAll('button[data-vis]').forEach((x) => (x.onclick = () => { G.setVisual(x.dataset.vis === '3d'); this.render('options'); }));
     b.querySelectorAll('button[data-est]').forEach((x) => (x.onclick = () => { const r = x.dataset.est === '1'; if (r !== REAL) setEstilo(r); }));
+    b.querySelectorAll('button[data-ap]').forEach((x) => (x.onclick = () => { const k = x.dataset.ap; p.look[k] = ((p.look[k] || 0) + 1) % (k === 'face' ? FACES : EXPRS).length; G.hero.setLook(G.heroLook()); this.render('options'); }));
     b.querySelectorAll('button[data-q]').forEach((x) => (x.onclick = () => { TouchUI.setQuality(x.dataset.q); this.render('options'); }));
     $('#o-save').onclick = () => { if(G.save())this.log('Jogo salvo.', 'sys'); };
     $('#o-exp').onclick = () => SaveIO.exportDialog();

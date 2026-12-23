@@ -90,9 +90,9 @@ ${N > 1 ? `vec3 tt=rel(op.zy,L)*tw.x+rel(op.xz,L)*tw.y+rel(op.xy,L)*tw.z;
         vec2 nx=nrm(op.zy,L),ny=nrm(op.xz,L),nz=nrm(op.xy,L);
         vec3 bump=vec3(0.,nx.y,nx.x)*tw.x+vec3(ny.x,0.,ny.y)*tw.y+vec3(nz.x,nz.y,0.)*tw.z;` : `vec3 bump=vec3(0.), tt=vec3(1.); if(foto) tt=rel(tw.y>.5?op.xz:tw.x>tw.z?op.zy:op.xy,L);`}
         float gr=1.; float rug=.9; float met=0.; float hb=0.;
-        if(foto){ diffuseColor.rgb=tom(diffuseColor.rgb,.72)*mix(vec3(1.),tt,mk==11.?.7:.95)*(mk==11.?.72:mk==4.?.85:.55); }
+        if(foto){ diffuseColor.rgb=tom(diffuseColor.rgb,.95)*1.08*mix(vec3(1.),tt,mk==11.?.7:.95)*(mk==11.?.72:mk==4.?.85:.55); }
         else { bump=vec3(0.); float f1=${N ? 'vn3(vO*7.)' : '.5'}, f2=${N > 1 ? 'vn3(vO*23.)' : 'f1'};
-          if(mk>19.5){ diffuseColor.rgb=tom(diffuseColor.rgb,mk==23.||mk>26.5?.66:mk==20.?.72:.82)*(mk==24.?.80:mk==20.?.56:.62);
+          if(mk>19.5){ diffuseColor.rgb=tom(diffuseColor.rgb,mk==24.?.66:mk==25.?.80:.94)*(mk==24.?.84:mk==20.?.62:.68);
             if(mk==20.){ float tr=sin(vO.y*620.)*sin((vO.x+vO.z)*620.); tr*=1.-smoothstep(.35,1.2,fwidth(vO.y)*620.+fwidth(vO.x+vO.z)*620.); gr=.80+.30*f1+.10*f2+.13*tr; rug=.95; hb=.004*f1+.0022*tr; }
             else if(mk==21.){ met=1.; rug=.32+.2*f2; gr=.9+.15*f1; }
             else if(mk==22.){ rug=.12; gr=1.35; }
@@ -154,8 +154,8 @@ function rlLeafMat(kind) { // 'arvore' | 'moita' | 'grama'
     sh.fragmentShader = RL_VS('varying vec2 vUF; varying float vAO; uniform sampler2D tF; uniform float wet,snow; uniform vec3 hero,sunC,sunD;') + RL_NOISE + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (kind === 'lamina' ? 'vec4 ftx=vec4(.20+.42*vUF.y,1.,vUF.x,1.);' : 'vec4 ftx=texture2D(tF,vUF);' + RL_FA + (kind === 'grama' ? '' : RL_HOLE + ' { float nz=vViewPosition.z/max(-hero.z,1.); float k=1.-smoothstep(.30,.62,nz); if(-hero.z>4.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<k*1.05) discard; }')))
       .replace('#include <color_fragment>', `#include <color_fragment>
-        { vec3 c=diffuseColor.rgb; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,.70);
-          c*=pow(ftx.r*1.75,1.5); c*=mix(vec3(.82,.95,.8),vec3(1.22,1.06,.72),ftx.b); c*=.80+.4*vn(vW.xz*.35);
+        { vec3 c=diffuseColor.rgb; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.); float rosa=smoothstep(-.02,.12,c.r-c.g);
+          c*=pow(ftx.r*1.75,1.5); c*=mix(mix(vec3(.82,.98,.8),vec3(1.20,1.08,.66),ftx.b),mix(vec3(1.02,.86,.94),vec3(1.12,1.,1.),ftx.b),rosa); c*=.80+.4*vn(vW.xz*.35);
           c*=vAO*${kind === 'grama' ? '.40' : kind === 'lamina' ? '.50' : '.50'}; ${kind === 'grama' || kind === 'lamina' ? '' : 'c=mix(c,vec3(.8,.85,.92)*(.5+.5*ftx.r),snow*smoothstep(.15,.7,vWN.y)*.85*smoothstep(.35,.8,vAO));'}
           diffuseColor.rgb=c*mix(1.,.78,wet); }`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection=1.; vec3 normal=normalize(vNormal); vec3 geometryNormal=normal;')
@@ -301,7 +301,7 @@ function rlTerrainMat(base, path, plain) {
         vec3 N0=normalize(vWN); vec2 p=vW.xz; float mac=vn(p*.17); vec4 w=vec4(0.,vAW); w.z=max(w.z,smoothstep(.30,.55,1.-N0.y)); w.x=max(0.,1.-w.y-w.z-w.w);
         float el=lay.x==7.||lay.x==9.?.42:.34, ec=lay.y==5.?.30:lay.y==7.?.42:.34; vec3 r=vW*.27, an=abs(N0); vec2 ru=an.y>.6?r.xz:an.x>an.z?r.zy:r.xy;
         vec3 a0=vec3(1.),a1=a0,a2=a0,a3=a0; if(w.x>.01) a0=rel(p*el,lay.x); if(w.y>.01) a1=rel(p*ec,lay.y); if(w.z>.01) a2=rel(ru,lay.z); if(w.w>.01) a3=rel(p*.34,lay.w);
-        diffuseColor.rgb=tom(diffuseColor.rgb,.62)*(a0*w.x*toms.x+a1*w.y*toms.y+a2*w.z*toms.z+a3*w.w*toms.w)*(.76+.48*mac); vec3 wn=N0; float poca=0.;
+        diffuseColor.rgb=tom(diffuseColor.rgb,.88)*(a0*w.x*toms.x+a1*w.y*toms.y+a2*w.z*toms.z+a3*w.w*toms.w)*(.76+.48*mac); vec3 wn=N0; float poca=0.;
         ${N ? 'float dl=w.y>.5?lay.y:w.w>.5?lay.w:w.z>.5?lay.z:lay.x; vec2 gn=nrm(w.z>.5?ru:p*(w.y>.5?ec:el),dl); wn=normalize(N0+vec3(gn.x,0.,-gn.y)*.9);' : ''}
         diffuseColor.rgb*=mix(1.,.66,wet);` : `#include <color_fragment>
         vec3 N0=normalize(vWN); vec2 p=vW.xz; float mac=fbm2(p*.11); float esc=.34;
@@ -314,7 +314,7 @@ function rlTerrainMat(base, path, plain) {
         vec3 a2=rel(r.zy,lay.z)*tb.x+rel(r.xz,lay.z)*tb.y+rel(r.xy,lay.z)*tb.z; a2*=mix(vec3(1.),rel(r.xz*.23+r.y*.2,lay.z),.5);
         vec4 hh=vec4(lum(a0),lum(a1),lum(a2),lum(a3)); w*=.55+hh*.45; w=max(w-(max(max(w.x,w.y),max(w.z,w.w))-.28),0.)*step(.004,w); w/=max(w.x+w.y+w.z+w.w,.0001);
         vec3 tex=a0*w.x*toms.x+a1*w.y*toms.y+a2*w.z*toms.z+a3*w.w*toms.w;
-        diffuseColor.rgb=tom(diffuseColor.rgb,.62)*tex*(.78+.44*mac);
+        diffuseColor.rgb=tom(diffuseColor.rgb,.88)*tex*(.78+.44*mac);
         vec2 gn=nrm(p*el,lay.x)*w.x+nrm(p*ec,lay.y)*w.y*1.25+nrm(p*esc,lay.w)*w.w; vec2 r1=nrm(r.zy,lay.z),r2=nrm(r.xz,lay.z),r3=nrm(r.xy,lay.z);
         vec3 rb=vec3(0.,r1.y,r1.x)*tb.x+vec3(r2.x,0.,-r2.y)*tb.y+vec3(r3.x,r3.y,0.)*tb.z;
         vec3 wn=normalize(N0+vec3(gn.x,0.,-gn.y)*.9+rb*w.z*1.1);
@@ -349,7 +349,7 @@ function rlWater(map, W, H, d) {
       .replace('#include <color_fragment>', `
         vec2 p=vW.xz; vec2 uv=(p+.5)/tam; float dp=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?2.2:texture2D(prof,uv).r*255./90.-.4;
         float e=.07; float o0=onda(p); vec3 wn=normalize(vec3((o0-onda(p+vec2(e,0.)))*1.5,e*5.,(o0-onda(p+vec2(0.,e)))*1.5));
-        vec3 raso=tomA(diffuseColor.rgb,.75)*.62+vec3(.02,.05,.04), fundo=tomA(diffuseColor.rgb,.85)*.13;
+        vec3 raso=tomA(diffuseColor.rgb,1.08)*.72+vec3(.02,.05,.04), fundo=tomA(diffuseColor.rgb,1.1)*.20;
         float k=1.-exp(-max(dp,0.)*1.9); diffuseColor.rgb=mix(raso,fundo,k);
         float cau=${N ? 'pow(1.-abs(vn(p*2.3+time*.35)-vn(p*2.3+4.-time*.3)),9.)' : '0.'}; diffuseColor.rgb+=cau*.10*(1.-k)*day;
         vec2 tx=vec2(.6)/tam; vec2 gd=vec2(texture2D(prof,uv+vec2(tx.x,0.)).r-texture2D(prof,uv-vec2(tx.x,0.)).r,texture2D(prof,uv+vec2(0.,tx.y)).r-texture2D(prof,uv-vec2(0.,tx.y)).r)*2.36;
@@ -543,7 +543,7 @@ Real.Post = {
         if(useAO>.5){ float a=0.; for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++) a+=texture2D(ta,vUv+(vec2(x,y)-.5)*pa).r; a/=16.; c*=mix(vec3(.10,.09,.12),vec3(1.),a); }
         float s=smoothstep(.46,.66,fbm2(w.xz*.028+vec2(time*.016,time*.009))); c*=1.-s*nuvem; }
        c+=texture2D(tb,vUv).rgb*.22+texture2D(tb2,vUv).rgb*.24; c=aces(c);
-       c=mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.10); c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(1.),vec3(.95,.98,1.06),noite);
+       c=mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.3,.59,.11)); { float sa=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(mix(vec3(l),c,1.34-.24*sa),0.); } c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(1.),vec3(.95,.98,1.06),noite);
        vec2 q=vUv-.5; c*=1.-dot(q,q)*.42; c+=(h21(gl_FragCoord.xy+fract(time))-.5)/160.; gl_FragColor=vec4(c,1.); }`,
       { t: { value: this.main.texture }, tb: { value: this.b1.texture }, tb2: { value: this.b2.texture }, ta: { value: this.aoT.texture }, dep, ipv, pa: { value: new THREE.Vector2() }, useAO: { value: 1 }, nuvem: { value: 0 }, time: Real.U.time, expo: { value: 1 }, noite: { value: 0 } });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mAO); this.quad.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.quad); this.ok = true;
@@ -563,7 +563,7 @@ Real.Post = {
     const o = this.mOut.uniforms; o.useAO.value = this.ao ? 1 : 0; o.nuvem.value = Real.fixo ? 0 : 0.34 * Real.U.day.value * (1 - Real.rain); o.expo.value = Real.expo(); o.noite.value = Real.night || 0; this.pass(this.mOut, null); r.shadowMap.autoUpdate = sh;
   },
 };
-Real.expo = function () { return this.cave ? 1.25 : 0.84 + (this.night || 0) * 0.5 + this.rain * 0.12; };
+Real.expo = function () { return this.cave ? 1.3 : 0.89 + (this.night || 0) * 0.5 + this.rain * 0.12; };
 Real.useQuality = function () {
   const q = this.q(), P = this.Post, r = G.renderer; if (!r) return; P.on = !!P.ok && q === 'alta'; P.scale = 1; P.ao = true; this.slow = 0;
   r.toneMapping = P.on ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; r.outputEncoding = P.on ? THREE.LinearEncoding : THREE.sRGBEncoding;
@@ -593,9 +593,9 @@ Real.preview = function (ctx, cv, look, dt) {
   if (!M3D.loaded || !VIS3D || !G.renderer || (REAL && !this.loaded) || G.map) return false;
   try {
     let P = this.pv; if (!P) { const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#dfeaff', '#a08870', REAL ? 1.25 : 0.7)); const l = new THREE.DirectionalLight('#ffe6c4', REAL ? 2.9 : 0.6); l.position.set(2, 3, 4); s.add(l); const b = new THREE.DirectionalLight('#8fc0ff', REAL ? 1.6 : 0.2); b.position.set(-3, 2, -3); s.add(b); const c = new THREE.PerspectiveCamera(26, 1, 0.1, 50); P = this.pv = { s, c, h: new Hero3D(s, look, false), a: 0.35 }; P.h.shadow.visible = false; }
-    P.h.setLook(look); P.a += dt * 0.55; P.h.yaw = P.h.tyaw = P.a; P.h.update(dt, { heightAt: () => 0 }); const r = G.renderer, pr = r.getPixelRatio(), k = 2;
+    P.h.setLook(look); P.a += dt * 0.55; P.t = (P.t || 0) + dt; P.h.yaw = P.h.tyaw = this.pvClose > 0 ? (P.a = angLerp(P.a, 0.28 + 0.3 * Math.sin(P.t * 0.8), 0.18)) : P.a; P.h.update(dt, { heightAt: () => 0 }); const r = G.renderer, pr = r.getPixelRatio(), k = 2;
     if (!cv.dataset.r) { cv.dataset.r = '1'; cv.style.webkitMaskImage = cv.style.maskImage = 'radial-gradient(ellipse closest-side, #000 72%, transparent)'; }
-    const w = cv.width, h = cv.height; P.c.aspect = w / h; P.c.position.set(0, 1.2, 4.95); P.c.lookAt(0, 0.98, 0); P.c.updateProjectionMatrix();
+    const w = cv.width, h = cv.height; P.c.aspect = w / h; this.pvClose = Math.max(0, (this.pvClose || 0) - dt); P.z = lerp(P.z || 0, this.pvClose > 0 ? 1 : 0, 0.16); P.c.position.set(0, lerp(1.2, 1.80, P.z), lerp(4.95, 1.55, P.z)); P.c.lookAt(0, lerp(0.98, 1.755, P.z), 0); P.c.updateProjectionMatrix();
     r.setPixelRatio(1); r.setSize(w * k, h * k, false); const tm = r.toneMapping, oe = r.outputEncoding, al = r.getClearAlpha(); if (REAL) { r.toneMapping = THREE.ACESFilmicToneMapping; r.outputEncoding = THREE.sRGBEncoding; r.toneMappingExposure = 0.95; }
     P.s.background = P.bg || (P.bg = new THREE.Color('#5f9fa8')); r.setRenderTarget(null); r.render(P.s, P.c); ctx.clearRect(0, 0, w, h); ctx.drawImage(r.domElement, 0, 0, w, h); r.toneMapping = tm; r.outputEncoding = oe; r.setPixelRatio(pr); G.resize(); return true;
   } catch (e) { console.warn(e); return false; }
@@ -603,6 +603,8 @@ Real.preview = function (ctx, cv, look, dt) {
 Real.previewEnd = function () { if (this.pv) { this.pv.h.dispose(); this.pv = null; } };
 // ---------------- ligações com o jogo ----------------
 if (REAL) {
+  // Média e Baixa não têm pós-processamento: a mesma vivacidade de cor entra junto do tone mapping
+  THREE.ShaderChunk.tonemapping_fragment = '#if defined( TONE_MAPPING )\n\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );\n\tgl_FragColor.rgb = max( mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, 1.2 ), 0. );\n#endif';
   Real.ready = Real.load().catch((e) => { console.warn('texturas', e); });
   const _md = M3D.ready; M3D.ready = Promise.all([_md, Real.ready]);
   { const _start = G.start; G.start = function (p) { if (!Real.loaded) { Real.ready.then(() => _start.call(G, p)); return; } return _start.call(G, p); }; }

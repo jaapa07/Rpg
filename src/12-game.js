@@ -64,7 +64,7 @@ const G = {
   heroLook() {
     const p = this.p, w = p.equip.weapon ? ITEMS[p.equip.weapon.id] : null, h = p.equip.head ? ITEMS[p.equip.head.id] : null;
     const sh = p.equip.shield ? ITEMS[p.equip.shield.id] : null, ga = p.equip.garment ? ITEMS[p.equip.garment.id] : null;
-    return { outfit: p.cls, hair: p.look.hair, hairStyle: p.look.hairStyle, skin: p.look.skin, eye: p.look.eye, hat: h ? h.hat : null, weapon: w ? w.wtype : null, weaponColor: w && w.icon.c ? w.icon.c : null, shieldC: sh ? sh.icon.c : null, capeC: ga ? ga.icon.c : null };
+    return { outfit: p.cls, hair: p.look.hair, hairStyle: p.look.hairStyle, skin: p.look.skin, eye: p.look.eye, face: p.look.face || 0, expr: p.look.expr || 0, hat: h ? h.hat : null, weapon: w ? w.wtype : null, weaponColor: w && w.icon.c ? w.icon.c : null, shieldC: sh ? sh.icon.c : null, capeC: ga ? ga.icon.c : null };
   },
   loadMap(id, at, fromId) {
     const p = this.p;

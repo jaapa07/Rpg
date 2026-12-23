@@ -47,6 +47,7 @@ const M3D = {
     if (this.geos[key]) { this.geos[key].users++; return this.geos[key].geo; }
     const pal = D.d.roles.map(([r, c]) => new THREE.Color((colors && colors[r]) || c));
     const glow = D.d.roles.map(([r]) => M3D.GLOW[r] || 1);
+    const face = name === 'hero' && colors && colors._face ? heroFace(colors._face) : null;
     let nv = 0, ni = 0; const use = partList.filter((p) => D.parts[p]);
     for (const p of use) { nv += D.parts[p].n; ni += this.idxOf(D, p, lo).length; }
     const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
@@ -59,6 +60,7 @@ const M3D = {
         pos[k] = P.pos[i * 3] * s; pos[k + 1] = P.pos[i * 3 + 1] * s; pos[k + 2] = P.pos[i * 3 + 2] * s;
         nrm[k] = P.nrm[i * 3] / 127; nrm[k + 1] = P.nrm[i * 3 + 1] / 127; nrm[k + 2] = P.nrm[i * 3 + 2] / 127;
         const c = pal[P.role[i]], gl = glow[P.role[i]] * (P.ao && glow[P.role[i]] === 1 ? 0.30 + 0.70 * P.ao[i] / 255 : 1); col[k] = c.r * gl; col[k + 1] = c.g * gl; col[k + 2] = c.b * gl;
+        if (face && (p === 'body' || p === 'beard') && pos[k + 1] > 1.58) face(pos, col, k, D.d.roles[P.role[i]][0]);
         si[(o + i) * 4] = P.bone[i]; sw[(o + i) * 4] = 1;
         if (P.b2) { const w = P.w2[i] / 255; si[(o + i) * 4 + 1] = P.b2[i]; sw[(o + i) * 4 + 1] = w; sw[(o + i) * 4] = 1 - w; }
       }
@@ -154,6 +156,45 @@ class TintProxy {
 }
 function angLerp(a, b, t) { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * t; }
 
+// ---------------- Rostos ----------------
+// Todos os rostos saem do mesmo modelo: cada um empurra um pouco queixo, bochecha, olhos, nariz, boca e sobrancelhas.
+// jw maxilar · ck bochecha · ch queixo · es tamanho do olho · et canto do olho · nw largura do nariz · nl comprimento do nariz · mw largura da boca · bh altura da sobrancelha
+const FACES = [
+  { n: 'Suave', jw: -0.05, ch: -0.003, es: 0.06 },
+  { n: 'Marcante', jw: 0.10, ck: -0.003, ch: 0.006, es: -0.08, et: 0.001, nw: 0.10, nl: 0.004, mw: 0.10, bh: -0.0015 },
+  { n: 'Redondo', jw: 0.09, ck: 0.007, ch: -0.006, es: 0.10, et: 0, nw: 0.15, nl: -0.004, mw: -0.06, bh: 0.002 },
+  { n: 'Fino', jw: -0.13, ck: -0.004, ch: 0.007, es: 0.02, et: 0.003, nw: -0.16, nl: 0.003, mw: -0.04, bh: 0.001 },
+  { n: 'Jovem', jw: -0.04, ck: 0.005, ch: -0.008, es: 0.20, et: 0.001, nw: -0.12, nl: -0.006, mw: -0.10, bh: 0.004 },
+  { n: 'Forte', jw: 0.13, ck: 0.001, ch: 0.005, es: -0.12, et: -0.001, nw: 0.26, nl: 0.002, mw: 0.16, bh: -0.003 },
+  { n: 'Delicado', jw: -0.10, ck: 0.003, ch: -0.002, es: 0.14, et: 0.004, nw: -0.20, nl: -0.003, mw: -0.08, bh: 0.003 },
+  { n: 'Vivido', jw: 0.03, ck: -0.006, ch: 0.004, es: -0.04, et: -0.003, nw: 0.14, nl: 0.007, mw: 0.06, bh: 0 },
+];
+// sm sorriso · s2 sorriso só de um lado · bt sobrancelha (+ aberta, − franzida) · b2 uma sobrancelha erguida · fe olho apertado
+const EXPRS = [
+  { n: 'Simpático', sm: 0.0035, bt: 0.0005 }, { n: 'Alegre', sm: 0.0095, bt: 0.001, up: 0.003, fe: 0.10 },
+  { n: 'Determinado', sm: -0.002, bt: -0.013, up: -0.001, fe: 0.14 }, { n: 'Travesso', sm: 0.002, s2: 0.0075, b2: 0.007, bt: -0.003, fe: 0.05 },
+];
+function lookHash(o) { let h = 7; for (const c of [o.outfit, o.hair, o.hairStyle, o.skin, o.hat].join()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h ^ (h >>> 9); }
+function heroFace(id) {
+  const [a, b] = id.split('.').map(Number), F = Object.assign({ jw: 0, ck: 0, ch: 0, es: 0, et: 0, nw: 0, nl: 0, mw: 0, bh: 0 }, FACES[a] || FACES[0]), X = Object.assign({ sm: 0, s2: 0, bt: 0, b2: 0, up: 0, fe: 0 }, EXPRS[b] || EXPRS[0]);
+  const ga = (d, s) => Math.exp(-(d * d) / (s * s)), st = (p, q, v) => { const t = clamp((v - p) / (q - p), 0, 1); return t * t * (3 - 2 * t); };
+  return (P, C, k, role) => {
+    const x = P[k], y = P[k + 1], z = P[k + 2], ax = Math.abs(x), sx = x < 0 ? -1 : 1, fr = st(0.02, 0.08, z); if (z < -0.06) return; let X1 = x, Y1 = y, Z1 = z;
+    if (role === 'skin') { // rubor nas bochechas e na ponta do nariz
+      const r = Math.min(1, 0.55 * ga(ax - 0.060, 0.026) * ga(y - 1.736, 0.022) * fr + 0.30 * ga(x, 0.014) * ga(y - 1.744, 0.014) * st(0.12, 0.14, z)); C[k + 1] *= 1 - 0.34 * r; C[k + 2] *= 1 - 0.38 * r;
+    }
+    const low = st(1.60, 1.64, y);
+    X1 += x * F.jw * ga(y - 1.668, 0.05) * low * st(-0.06, 0.02, z);
+    { const c = F.ck * ga(ax - 0.062, 0.034) * ga(y - 1.735, 0.032) * fr; X1 += sx * c; Z1 += c * 0.6; }
+    Y1 -= F.ch * (1 - st(1.640, 1.685, y)) * low * fr;
+    { const dx = ax - 0.0435, dy = y - 1.785, w = 1 - st(0.030, 0.052, Math.hypot(dx, dy * 1.15)); if (w > 0 && z > 0.05) { X1 += sx * dx * F.es * w; Y1 += (dy * (F.es - X.fe) + F.et * dx / 0.03) * w; } }
+    { const w = (1 - st(0.018, 0.032, ax)) * st(1.715, 1.735, y) * (1 - st(1.775, 1.80, y)) * st(0.09, 0.12, z); X1 += x * F.nw * w; Z1 += F.nl * w * 0.8; Y1 -= F.nl * w * 0.7; }
+    { const w = ga(y - 1.692, 0.017) * (1 - st(0.045, 0.065, ax)) * st(0.06, 0.09, z), u = Math.min(1.4, ax / 0.034), s = X.sm + (x > 0 ? X.s2 : 0); X1 += x * (F.mw + s * 9) * w; Y1 += s * (u * u - 0.25) * w; Z1 -= Math.max(0, s) * 0.5 * u * u * w; }
+    { const w = st(1.802, 1.810, y) * (1 - st(1.826, 1.845, y)) * (1 - st(0.08, 0.10, ax)) * st(0.05, 0.08, z); Y1 += (F.bh + X.up + X.bt * (1 - ax / 0.045) + (x < 0 ? X.b2 : 0)) * w * (role === 'hair' ? 1 : 0.4); }
+    P[k] = X1; P[k + 1] = Y1; P[k + 2] = Z1;
+  };
+}
+
 // ---------------- Herói / NPC 3D ----------------
 const HERO_WCOL = { espada: '#dfe8f0', adaga: '#dfe8f0', cajado: '#7fe0ff', arco: '#a8703a', maca: '#b8c4d0', lanca: '#dfe8f0', machado: '#c8d0d8', soqueira: '#c8d0d8', instrumento: '#d8a04a', livro: '#6a3aa8', katar: '#dfe8f0', pistola: '#4a4a58', chicote: '#6a3a1a' };
 const HAT_COVER = new Set(['bandana', 'palha', 'bruxo', 'elmo', 'gorro', 'capuz', 'caveira', 'alado', 'elmoDragao', 'cartola', 'cogumelo', 'pirata', 'capitao', 'boina']);
@@ -184,6 +225,8 @@ class Hero3D {
     if (o.capeC) colors.capeEq = o.capeC; if (o.shieldC) colors.shield = o.shieldC;
     if (o.weapon) colors.weapon = o.weaponColor || HERO_WCOL[o.weapon] || '#dfe8f0';
     if (o.hairStyle === 3 || o.hairStyle === 4) colors.scarf = colors.scarf || out.trim;
+    const hh = this.isNpc && o.face == null ? lookHash(o) : 0; colors._face = (o.face != null ? o.face : hh % FACES.length) + '.' + (o.expr != null ? o.expr : [0, 1, 0, 2, 1, 3, 0][(hh >>> 4) % 7]);
+    { const c = new THREE.Color(colors.skin), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; colors.blush = '#' + c.multiply(new THREE.Color(0.74, 0.30 + 0.16 * (1 - l), 0.33 + 0.16 * (1 - l))).getHexString(); }
     const prev = this.inst;
     M3D.npc = this.isNpc; this.inst = M3D.instance('hero', parts, colors, { outline: 0.022 }); M3D.npc = false;
     this.root.add(this.inst.root);

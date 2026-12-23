@@ -86,32 +86,42 @@ def build_human():
         d = su(ell(P, (0, 0.018, 1.838), (0.106, 0.126, 0.115)), ell(P, (0, -0.022, 1.765), (0.080, 0.090, 0.110)), 0.045)
         d = su(d, ell(A, (0.034, -0.032, 1.700), (0.038, 0.055, 0.034)), 0.035); d = su(d, ell(P, (0, -0.088, 1.672), (0.026, 0.022, 0.022)), 0.035)
         d = su(d, ell(A, (0.050, -0.070, 1.764), (0.028, 0.030, 0.024)), 0.035); d = su(d, ell(A, (0.040, -0.060, 1.732), (0.036, 0.042, 0.038)), 0.035); d = su(d, cap(A, (0.0, -0.112, 1.832), (0.055, -0.094, 1.836), 0.012, 0.010), 0.022)
-        d = ss(d, ell(A, (0.040, -0.128, 1.804), (0.026, 0.024, 0.0175)), 0.013)
-        d = su(d, cap(P, (0, -0.110, 1.822), (0, -0.139, 1.765), 0.0085, 0.0125), 0.012); d = su(d, ell(A, (0.012, -0.124, 1.757), (0.0095, 0.012, 0.0085)), 0.008)
-        d = su(d, ell(P, (0, -0.106, 1.722), (0.030, 0.012, 0.018)), 0.014); d = ss(d, cap(A, (0, -0.1235, 1.7195), (0.024, -0.112, 1.7205), 0.0016, 0.001), 0.004)
+        d = ss(d, ell(A, (0.0395, -0.128, 1.804), (0.0275, 0.024, 0.0195)), 0.013)
+        d = su(d, cap(P, (0, -0.110, 1.822), (0, -0.137, 1.767), 0.0075, 0.0108), 0.013); d = su(d, ell(A, (0.0105, -0.123, 1.760), (0.0082, 0.011, 0.0075)), 0.008)
+        d = su(d, ell(P, (0, -0.104, 1.720), (0.036, 0.012, 0.018)), 0.016)
         e = ell(A, (0.110, 0.014, 1.782), (0.012, 0.024, 0.035)); e = ss(e, ell(A, (0.121, 0.008, 1.786), (0.008, 0.014, 0.022)), 0.006); d = su(d, e, 0.008)
         d = su(d, cap(P, (0, 0.022, 1.74), (0, 0.016, 1.50), 0.053, 0.060), 0.03); return su(d, cap(A, (0.03, -0.02, 1.70), (0.012, -0.045, 1.55), 0.014, 0.012), 0.02)
     V, F = sculpt(f_head, (-0.14, -0.17, 1.50), (0.14, 0.165, 1.97), 0.0042, 4200)
     def hv(v): return tuple(HP[i] + (v[i] - HP[i]) * (1 + (HS - 1) * s1(1.56, 1.66, v[2])) + (HDZ * s1(1.52, 1.66, v[2]) if i == 2 else 0) for i in range(3))
     m.mesh('body', 'skin', [hv(v) for v in V], F, [w_neck(v) for v in V])
     H = w_one('head')
+    def surf(x, z):      # y da pele na frente do rosto
+        ys = np.linspace(-0.165, -0.04, 501); P = np.stack([np.full(501, abs(x)), ys, np.full(501, z)], -1); return float(ys[np.argmax(f_head(P) < 0)])
     for sx in (1, -1):
         ex = 0.0395 * sx; c = (ex, -0.0985, 1.804)
-        geo('body', 'white', g_sphere(16, 10), H, c, scale=(0.0225, 0.0215, 0.0185), hs=True)
-        geo('body', 'eye', g_sphere(14, 8), H, (ex, -0.1105, 1.8035), scale=(0.0138, 0.0115, 0.0142), hs=True)
-        geo('body', 'dark', g_sphere(10, 6), H, (ex, -0.1165, 1.8035), scale=(0.0068, 0.0070, 0.0074), hs=True)
-        geo('body', 'white', g_sphere(6, 4), H, (ex - 0.004, -0.1222, 1.8085), scale=(0.0024, 0.0016, 0.0024), hs=True)
+        geo('body', 'white', g_sphere(16, 10), H, c, scale=(0.0245, 0.0215, 0.0205), hs=True)
+        geo('body', 'eye', g_sphere(14, 8), H, (ex, -0.1105, 1.8035), scale=(0.0150, 0.0118, 0.0156), hs=True)
+        geo('body', 'dark', g_sphere(10, 6), H, (ex, -0.1165, 1.8035), scale=(0.0070, 0.0074, 0.0078), hs=True)
+        geo('body', 'white', g_sphere(6, 4), H, (ex - 0.0042, -0.1230, 1.8090), scale=(0.0030, 0.0016, 0.0032), hs=True)
+        geo('body', 'white', g_sphere(6, 4), H, (ex + 0.0045, -0.1222, 1.7985), scale=(0.0015, 0.0012, 0.0015), hs=True)
         def arc(z0, h, r0, y0, w=0.0245, n=9, droop=0.0):
             pts = []
             for i in range(n):
                 t = i / (n - 1) * 2 - 1; pts.append((ex + t * w, y0 + 0.016 * t * t + (0.004 * t * sx), z0 + h * (1 - t * t) - droop * t * sx * 0.5))
             return g_tube(pts, [r0 * (0.35 + 0.65 * (1 - abs(i / (n - 1) * 2 - 1) ** 2.5)) for i in range(n)], 6)
-        geo('body', 'skin', arc(1.8045, 0.0122, 0.0066, -0.1165), H, hs=True)     # pálpebra
-        geo('body', 'dark', arc(1.8010, 0.0112, 0.0030, -0.1222), H, hs=True)     # cílios
-        geo('body', 'skin', arc(1.8005, -0.0122, 0.0050, -0.1150), H, hs=True)
-        geo('body', 'hair', arc(1.8275, 0.0075, 0.0052, -0.1235, 0.029, 9, -0.003), H, hs=True, scale=(1, 1, 1))  # sobrancelha
-    lip = lambda z, h, r: g_tube([(t * 0.022, -0.1215 + 0.012 * t * t, z + h * (1 - t * t)) for t in [i / 5 - 1 for i in range(11)]], [r * (0.25 + 0.75 * (1 - abs(i / 5 - 1) ** 2)) for i in range(11)], 6)
-    geo('body', 'blush', lip(1.7225, 0.0010, 0.0046), H, hs=True); geo('body', 'blush', lip(1.7160, -0.0025, 0.0054), H, hs=True)
+        geo('body', 'skin', arc(1.8050, 0.0148, 0.0060, -0.1165, 0.0262), H, hs=True)     # pálpebra
+        geo('body', 'dark', arc(1.8020, 0.0142, 0.0032, -0.1218, 0.0268, 9, -0.003), H, hs=True)     # cílios
+        geo('body', 'skin', arc(1.8000, -0.0142, 0.0044, -0.1150, 0.0258), H, hs=True)
+        geo('body', 'hair', arc(1.8300, 0.0085, 0.0046, -0.1230, 0.029, 9, -0.001), H, hs=True, scale=(1, 1, 1))  # sobrancelha
+    # boca: a linha sobe nos cantos; o lábio de cima tem o arco do cupido e o de baixo é mais cheio
+    T9 = [i / 8 - 1 for i in range(17)]; mz = lambda t: 1.7185 + 0.0042 * t * t
+    def lip(h, r, w=0.030, dip=0.0, off=0.0):
+        pts = []
+        for t in T9:
+            z = mz(t) + h * (1 - t * t) - dip * math.exp(-(t / .2) ** 2); pts.append((t * w, surf(t * w, z) + off, z))
+        return g_tube(pts, [r * (0.22 + 0.78 * (1 - abs(t) ** 2.2)) for t in T9], 6)
+    geo('body', 'blush', lip(0.0034, 0.0036, dip=0.0012), H, hs=True); geo('body', 'blush', lip(-0.0044, 0.0046), H, hs=True)
+    geo('body', 'dark', lip(0.0, 0.0013, 0.0315, off=-0.0030), H, hs=True)
 
     # ---------------- túnica ----------------
     def torso(P, o=0.0):
