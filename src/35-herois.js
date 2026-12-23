@@ -41,9 +41,10 @@ const trajeOk = (k) => (Object.hasOwn(HEROIS, k || '') ? k : '');
 Object.assign(UI, {
   heroRow(look, redraw) {
     const r = $('#opt-heroi'), d = $('#heroi-d'); r.innerHTML = '';
-    const ops = [['', 'Livre', 'Monte o visual como quiser. A roupa muda com a classe e os equipamentos.']].concat(Object.entries(HEROIS).map(([k, h]) => [k, h.n, h.d + ' O traje aparece desde o começo e pode ser trocado na ficha.']));
+    const fixo = (k) => ['style', 'hair', 'skin', 'eye', 'face', 'expr'].forEach((n) => { $('#opt-' + n).parentNode.style.display = Pronto.tem(k) ? 'none' : ''; }); fixo('');
+    const ops = [['', 'Livre', 'Monte o visual como quiser. A roupa muda com a classe e os equipamentos.']].concat(Object.entries(HEROIS).map(([k, h]) => [k, h.n, h.d + (Pronto.tem(k) ? ' Visual completo: rosto, cabelo e roupa já vêm prontos.' : ' O traje aparece desde o começo e pode ser trocado na ficha.')]));
     ops.forEach(([k, n, t]) => { const b = el('button', 'opt'); b.textContent = n; b.dataset.h = k; if (!k) { b.classList.add('sel'); d.innerHTML = `<i>${t}</i>`; }
-      b.onclick = () => { look.traje = k; if (k) Object.assign(look, HEROIS[k].look); r.querySelectorAll('.opt').forEach((x) => x.classList.toggle('sel', x === b)); d.innerHTML = `<i>${t}</i>`; Real.pvClose = 0; Audio.fx('click'); redraw(!!k); }; r.appendChild(b); });
+      b.onclick = () => { look.traje = k; if (k) Object.assign(look, HEROIS[k].look); r.querySelectorAll('.opt').forEach((x) => x.classList.toggle('sel', x === b)); d.innerHTML = `<i>${t}</i>`; Real.pvClose = 0; Audio.fx('click'); fixo(k); redraw(!!k); }; r.appendChild(b); });
   },
   setTraje(k) { const p = G.p; p.look.traje = trajeOk(k); G.hero.setLook(G.heroLook()); this.dirty = true; G.save(); },
 });
