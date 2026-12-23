@@ -1,6 +1,6 @@
 // Service worker (gerado por build.sh). Mantém apenas os arquivos desta instalação no cache.
 const prefix='ecos-aurora:'+self.registration.scope+':';
-const cacheName=prefix+'9ec3495b9d';
+const cacheName=prefix+'336c6dd7fa';
 const files=['./','./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);

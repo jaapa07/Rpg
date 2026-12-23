@@ -31,7 +31,7 @@ const Pronto = {
     const d = inst.dispose; inst.dispose = () => { d.call(inst); mat.dispose(); };
   },
   // os chapéus foram feitos para a cabeça maior do boneco antigo: desce e ajusta só os pontos presos à cabeça
-  chapeu: { cav: { e: 1.13, x: 0.03, d: -0.035 } },
+  chapeu: { cav: { e: 1.13, x: 0.03, d: -0.035 }, gua: { e: 1.1, x: -0.025, d: -0.045 }, arq: { e: 1.08, x: 0, d: -0.035 } },
   ajustaChapeu(g, desce, k) {
     const c = this.chapeu[k] || { e: 1.02, x: 0, d: 0 }; desce += c.d;
     if (g.userData.chapeuOk) return; g.userData.chapeuOk = true;
@@ -45,9 +45,10 @@ const Pronto = {
   const _a = TintProxy.prototype.apply; TintProxy.prototype.apply = function (inst, extra) {
     _a.call(this, inst, extra); const m = inst.pronto && inst.pronto.material; if (!m) return; m.color.copy(inst.mat.color); m.opacity = inst.mat.opacity; if (m.transparent !== inst.mat.transparent) { m.transparent = inst.mat.transparent; m.needsUpdate = true; }
   };
+  // a Arqueira já traz a própria aljava
   const _i = M3D.instance; M3D.instance = function (n, parts, colors, o = {}) {
     const k = n === 'hero' && colors && colors._pronto; if (!k) return _i.apply(this, arguments);
-    const r = _i.call(this, n, parts.filter((p) => Pronto.peca.test(p)), colors, o); if (parts.some((p) => p.startsWith('hat_'))) Pronto.ajustaChapeu(r.geo || r.mesh.geometry, parts.includes('hat_laco') || parts.includes('hat_capuz') ? 0.03 : 0.065, k); Pronto.vestir(r, k); return r;
+    const r = _i.call(this, n, parts.filter((p) => Pronto.peca.test(p) && !(k === 'arq' && p.startsWith('aljava'))), colors, o); if (parts.some((p) => p.startsWith('hat_'))) Pronto.ajustaChapeu(r.geo || r.mesh.geometry, parts.includes('hat_laco') || parts.includes('hat_capuz') ? 0.03 : 0.065, k); Pronto.vestir(r, k); return r;
   };
   for (const k in Pronto.itens) for (const n of ['cor', 'nor', 'mr']) Pronto.textura(k, n); // deixa as imagens decodificadas antes do primeiro uso
 }

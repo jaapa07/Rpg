@@ -18,10 +18,18 @@ CONF = {
     j={'arm.L': (.078, .775, .035), 'fore.L': (.130, .652, .037), 'hand.L': (.150, .51, .05), 'arm.R': (-.115, .775, 0), 'fore.R': (-.145, .64, -.01), 'hand.R': (-.160, .50, 0),
        'leg.L': (.020, .49, .035), 'shin.L': (.115, .30, .03), 'pe.L': (.165, .09, 0), 'leg.R': (-.075, .49, .035), 'shin.R': (-.075, .29, .035), 'pe.R': (-.075, .09, -.005)},
     cabeca=7, pe={'L': -30, 'R': 18}),
-  'mag': dict(eixo='z', giro=0, centro=(0, 0), esc=1.92, dy=.0, torso=(-.003, .045), murcha=(.82, .72), espelha=1, fosco=165, metal=.35,
+  'mag': dict(eixo='z', giro=0, centro=(0, 0), esc=1.92, dy=.0, torso=(-.003, .045), murcha=(.82, .72), espelha='R', fosco=165, metal=.35,
     j={'arm.L': (.070, .765, .02), 'fore.L': (.110, .65, .02), 'hand.L': (.135, .535, .055), 'arm.R': (-.070, .765, .02), 'fore.R': (-.125, .665, .015), 'hand.R': (-.137, .735, .09),
        'leg.L': (.030, .49, .04), 'shin.L': (-.010, .27, -.05), 'pe.L': (-.040, .08, -.12), 'leg.R': (-.035, .49, .07), 'shin.R': (0, .25, .10), 'pe.R': (.055, .08, .135)},
     cabeca=6, pe={'L': 0, 'R': -12}),
+  'gua': dict(eixo='z', giro=0, centro=(0, 0), esc=1.93, dy=.0, torso=(-.014, .025), murcha=(.86, .9), punho=.052, espelha='L',
+    j={'arm.L': (.082, .775, 0), 'fore.L': (.110, .66, -.008), 'hand.L': (.145, .515, .008), 'arm.R': (-.108, .775, .015), 'fore.R': (-.148, .667, .035), 'hand.R': (-.232, .640, .122),
+       'leg.L': (.035, .49, .025), 'shin.L': (.060, .32, .0), 'pe.L': (.085, .09, -.035), 'leg.R': (-.065, .49, .035), 'shin.R': (-.100, .32, .065), 'pe.R': (-.165, .09, .055)},
+    cabeca=5, pe={'L': -27, 'R': 28}),
+  'arq': dict(eixo='z', giro=0, centro=(0, 0), esc=1.93, dy=.0, torso=(-.075, .02), murcha=(.85, .8),
+    j={'arm.L': (-.005, .775, -.02), 'fore.L': (.038, .64, -.028), 'hand.L': (.068, .515, -.010), 'arm.R': (-.145, .775, 0), 'fore.R': (-.178, .635, 0), 'hand.R': (-.195, .50, .035),
+       'leg.L': (-.040, .49, 0), 'shin.L': (-.035, .31, -.08), 'pe.L': (-.045, .09, -.13), 'leg.R': (-.110, .49, .055), 'shin.R': (-.095, .32, .10), 'pe.R': (-.095, .09, .155)},
+    cabeca=4, fosco=130, pe={'L': 0, 'R': 0}),
 }
 
 def ler(p):
@@ -74,6 +82,28 @@ def limpar_mag(c, C):
     saia = (y < .585) & (y > .06) & ~capa & (lr > .055) & (ll > .05) & ~((x > .105) & (y > .47) & (z > .02) & (z < .09))
     return dict(fora=caj, capa=capa, saia=saia, cab=cab, pintar=[((y > .738) & (y < .812) & (abs(x) < .062) & (z > .045) & (b < r * 1.15) & (g > 45), (82, 44, 128)), ((y > .30) & (y < .575) & (abs(x) < .10) & ~saia & ~capa | pele & (y > .36) & (y < .57) & (abs(x) < .10), (58, 28, 32))])
 
+def limpar_gua(c, C):
+    x, y, z = c.T; r, g, b = C.T; K = CONF['gua']
+    _, d, _ = seg_(c, (-.262, 1, .145), (-.270, .03, .132)); lanca = (d < .045) & ((y > .668) | (y < .600)) & (x < -.20)
+    verm = (r > 70) & (g < r * .42) & (b < r * .5); _, db, _ = seg_(c, K['j']['fore.L'], (.152, .47, .012)); entulho = (x > .10) & (y > .37) & (y < .61) & (z < .0) & (db > .035) & ~((r > 90) & (g < r * .2)) & ((b > 40) | (g > 45))
+    cab = verm & (y > .64) & ((z < -.045 - (.78 - y) * .35) | (y > .80) & (z < -.01) | (y > .915)) | (y > .96)
+    faixa = (abs(x + .012) < .055) & (z > .07) & (y > .27) & (y < .60)
+    lr, ll = perna(c, K, 'R'), perna(c, K, 'L')
+    capa = verm & (y < .80) & ~cab & ~faixa & ((z < -.03) | (y < .60) & (z < .0) | (x < -.165) & (y < .45) & (y > .13) | (x > .135) & (y < .45)) | (y < .33) & (x > .145) & (y > .10) & (ll > .05) | (x < -.185) & (y < .43) & (y > .14) & (lr > .05)
+    saia = ~capa & (faixa | (y > .40) & (y < .60) & (np.minimum(lr, ll) > .052) & (db > .045) & (x < .125))
+    return dict(fora=lanca | entulho, capa=capa, saia=saia, cab=cab, pintar=[((y > .755) & (y < .826) & (abs(x + .014) < .05) & (z > .03) & (r > 110) & (r < 215) & (g > r * .33) & (g < r * .66) & (b < r * .62), (112, 22, 32))])
+
+def limpar_arq(c, C):
+    x, y, z = c.T; r, g, b = C.T; K = CONF['arq']; pele = (r > 185) & (b > 100) & (r > b + 25); verde = (g > r * 1.08) & (g > b * 1.2); loiro = (r > 175) & (g > 115) & (b < g * .72)
+    pts = [(.100, .695, .078), (.113, .61, .062), (.092, .55, .045), (.074, .48, .02), (.050, .385, -.004)]; d = np.min([seg_dist(c, p, q) for p, q in zip(pts, pts[1:])], axis=0); _, db, _ = seg_(c, K['j']['fore.L'], (.080, .455, 0)); arco = (d < .034) & ~pele & (x > .03) & (y < .72) & ~verde & ((db > .034) | (z > .035) | (y < .50) & (db > .024) & (r > b * 1.7)) & ~(loiro & (y > .67))
+    capa = verde & (y < .67) & ((z < -.055 - (.66 - y) * .45) | (x > .045) & (z < -.045) | (y < .42)) | (y < .40) & (x > .03)
+    lr, ll = perna(c, K, 'R'), perna(c, K, 'L'); capa |= (y < .56) & (y > .1) & (z < -.105 - (.56 - y) * .15) & (ll > .06); da = np.minimum(seg_(c, K['j']['fore.L'], (.08, .455, 0))[1], seg_(c, K['j']['fore.R'], (-.198, .45, .05))[1])
+    saia = ~capa & ~pele & verde & (y < .59) & (y > .43) & (da > .036)
+    aljava = (z < -.05) & (y > .64) & ~verde & ~loiro & (r < 170) & ((x < -.10) | (z < -.075)) | (x < -.150) & (y > .79) & (z < -.02) & ~verde
+    return dict(fora=arco, capa=capa, saia=saia, gola=aljava | loiro & (y < .835) & (y > .64) | verde & (y > .80) & (y < .88) & (z < .06), pintar=[(pele & (y > .725) & (y < .828) & (abs(x + .07) < .062) & (z > .025), (70, 92, 46))])
+
+def seg_dist(c, a, b): a, b = np.array(a), np.array(b); t = np.clip((c - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1); return np.linalg.norm(c - a - t[:, None] * (b - a), axis=1)
+
 def main():
     nome, arq = sys.argv[1:3]; K = CONF[nome]; P, N, UV, I, cor, nor, mr = ler(arq)
     g = lambda V: girar((np.stack([-V[:, 2], V[:, 1], V[:, 0]], 1) if K['eixo'] == 'x' else V) - np.array((K['centro'][0] if V is P else 0, 0, 0)), K['giro'])
@@ -108,7 +138,7 @@ def main():
     def vert(sel): v = np.zeros(len(k)); np.add.at(v, inv[I].ravel(), np.repeat(sel, 3)); return v / vn > .5
     vcapa, vsaia, vcab, vgola = (vert(q) for q in (capa, saia, cab, gola)); vsolto = vcapa | vsaia | vcab
     if 'murcha' in K:   # roupa e cabelo ao vento: menos volume para trás e para os lados
-        k = k.copy(); v = vsolto & (k[:, 2] < 0); k[v, 2] *= K['murcha'][1]; v = vsaia | vcapa; k[v, 0] *= 1 - (1 - K['murcha'][0]) * s1(.62, .35, k[v, 1]); P = k[inv]
+        k = k.copy(); v = vsolto & (k[:, 2] < 0); k[v, 2] *= K['murcha'][1]; v = vsaia | vcapa; k[v, 0] = K['torso'][0] + (k[v, 0] - K['torso'][0]) * (1 - (1 - K['murcha'][0]) * s1(.62, .35, k[v, 1])); P = k[inv]
     # esqueleto do jogo
     s = open(os.path.join(RAIZ, 'src/22-modeldata.js')).read(); h = json.loads(gzip.decompress(base64.b64decode(re.search(r"MODEL_GZ = '([^']+)'", s)[1])))['hero']; ossos = [b[0] for b in h['bones']]; W = []
     for b in h['bones']: W.append(np.array(b[2:5]) + (W[b[1]] if b[1] >= 0 else 0))
@@ -138,8 +168,9 @@ def main():
         for b in ('arm.', 'fore.', 'hand.', 'leg.', 'shin.', 'pe.'): w0[lado & ((y > .58) | (K['j']['shin.L'][0] > K['j']['shin.R'][0] + .05)), ix(b + o)] = 0
     if nome != 'via':   # mão e antebraço não se misturam com a roupa encostada neles
         for l in 'LR':
-            o_ = J['hand.' + l] + (J['hand.' + l] - J['fore.' + l]) * .4; d_ = np.minimum(seg_(k, J['fore.' + l], o_)[1], 9); t_, _, L_o = seg_(k, J['fore.' + l], o_); per = (t_ > .015) & (t_ < L_o + .02) & (d_ < .036); lon = (d_ > .055) | (t_ > L_o + .03) | (t_ < -.03)
+            o_ = J['hand.' + l] + (J['hand.' + l] - J['fore.' + l]) * .4; d_ = np.minimum(seg_(k, J['fore.' + l], o_)[1], 9); t_, _, L_o = seg_(k, J['fore.' + l], o_); g_ = K.get('punho', .036); per = (t_ > (.015 if g_ < .04 else -.015)) & (t_ < L_o + .02) & (d_ < g_); lon = (d_ > g_ + .019) | (t_ > L_o + .03) | (t_ < -.03 - (g_ - .036))
             w0[np.ix_(lon, [ix('fore.' + l), ix('hand.' + l)])] = 0; w0[np.ix_(per, [ix(b) for b in ('hips', 'chest', 'leg.L', 'leg.R', 'shin.L', 'shin.R')])] = 0; nu = per & (w0.sum(1) < .05); w0[nu, ix('fore.' + l)] = 1
+            if g_ > .04: q = per & (t_ > .02); w0[q, ix('arm.' + l)] = 0; nu = per & (w0.sum(1) < .05); w0[nu, ix('fore.' + l)] = 1
         nu = (w0.sum(1) < .02) & ~vsolto; w0[nu, ix('hips')] = (y[nu] < .62); w0[nu, ix('chest')] = (y[nu] >= .62)
     w0[y < .80, ix('head')] = 0; hd = s1(.835, .865, y) * ~vcapa * ~vgola; w0[vgola, :] = 0; w0[vgola, ix('chest')] = 1; w0 *= (1 - hd)[:, None]; w0[:, ix('head')] += hd
     # capa e capuz: presos ao peito, com a parte de baixo no osso da capa
@@ -171,17 +202,19 @@ def main():
         q = np.asarray(mr).copy(); q[..., 1] = np.maximum(q[..., 1], K.get('fosco', 90)); q[..., 2] = (q[..., 2] * K.get('metal', 1)).astype(np.uint8); mr = Image.fromarray(q)
     if nome != 'via':
         gr_ = lambda *q: wv[:, [bones.index(b) for b in q]].sum(1)[I].max(1); pe_, cp_, qd = gr_('shin.L', 'shin.R', 'pe.L', 'pe.R'), gr_('cape'), gr_('hips'); baixo = Q[I][:, :, 1].mean(1) < 1.05
-        sv = vsaia[inv][I]; cv = vcapa[inv][I]; ponte = baixo & (sv.any(1) & cv.any(1) if nome == 'mag' else False) | (pe_ > .5) & ((cp_ > .45) | (qd > .45)); a_ = .7; Rc = np.array([[1, 0, 0], [0, np.cos(a_), -np.sin(a_)], [0, np.sin(a_), np.cos(a_)]]); pc = np.array((0, 1.55, -.11)); Q2 = Q + wv[:, [bones.index('cape')]] * ((Q - pc) @ Rc.T + pc - Q)
+        sv = vsaia[inv][I]; cv = vcapa[inv][I]; ponte = baixo & (sv.any(1) & cv.any(1) if vsaia.any() else False) | (pe_ > .5) & ((cp_ > .45) | (qd > .45)); a_ = .7; Rc = np.array([[1, 0, 0], [0, np.cos(a_), -np.sin(a_)], [0, np.sin(a_), np.cos(a_)]]); pc = np.array((0, 1.55, -.11)); Q2 = Q + wv[:, [bones.index('cape')]] * ((Q - pc) @ Rc.T + pc - Q)
         ponte |= (Q[I][:, :, 1].mean(1) < 1.0) & (ar_(Q2) / np.maximum(ar_(Q), .01) > 1.6).any(1)
-        for l in 'LR' if nome == 'cav' else '':   # o mesmo com o braço erguido
+        for l in 'LR' if nome != 'mag' else '':   # o mesmo com o braço erguido
             a_ = -1.6; Rc = np.array([[1, 0, 0], [0, np.cos(a_), -np.sin(a_)], [0, np.sin(a_), np.cos(a_)]]); pc = alvo['arm.' + l]; Q2 = Q + wv[:, [ix(b + l) for b in ('arm.', 'fore.', 'hand.')]].sum(1, keepdims=True) * ((Q - pc) @ Rc.T + pc - Q); ponte |= (Q[I][:, :, 1].mean(1) < 1.16) & (ar_(Q2) / np.maximum(ar_(Q), .01) > 1.7).any(1)
         print('pontes:', ponte.sum()); I = I[~ponte]
         F = inv[I]; e_ = np.concatenate([F[:, :2], F[:, 1:]]); _, l = connected_components(coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(len(k),) * 2), directed=False); n = np.bincount(l[F[:, 0]], minlength=len(k)); I = I[n[l[F[:, 0]]] >= 40]
         # rosto: normais suaves, como em desenho, para a luz não quebrar no nariz e no queixo
-        tr_ = tx[np.clip((UV[I].mean(1)[:, 1] * S).astype(int), 0, S), np.clip((UV[I].mean(1)[:, 0] * S).astype(int), 0, S)].astype(int); pl = (tr_[:, 0] > 175) & (tr_[:, 0] > tr_[:, 2] + 35) & (tr_[:, 1] > 105); rs = np.zeros(len(Q), bool); rs[I[pl | (Q[I][:, :, 2].mean(1) > .1)]] = True; rs &= (wv[:, ix('head')] > .5) & (Q[:, 2] > .02) & (Q[:, 1] < 1.80)
+        tr_ = tx[np.clip((UV[I].mean(1)[:, 1] * S).astype(int), 0, S), np.clip((UV[I].mean(1)[:, 0] * S).astype(int), 0, S)].astype(int); pl = (tr_[:, 0] > 175) & (tr_[:, 0] > tr_[:, 2] + 35) & (tr_[:, 1] > 105)
+        if nome == 'gua': pl = (tr_[:, 0] > 95) & (tr_[:, 1] > tr_[:, 0] * .36) & (tr_[:, 0] > tr_[:, 2] + 25)
+        rs = np.zeros(len(Q), bool); rs[I[pl | (Q[I][:, :, 2].mean(1) > .1)]] = True; rs &= (wv[:, ix('head')] > .5) & (Q[:, 2] > .02) & (Q[:, 1] < 1.80)
         esf = Q - np.array((0, 1.66, -.12)); esf[:, 1] *= .5; esf /= np.linalg.norm(esf, axis=1, keepdims=True); Nn[rs] = .2 * Nn[rs] + .8 * esf[rs]; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True)
     if K.get('espelha'):   # o braço que segurava a arma veio danificado: usa o outro, espelhado (a pose de repouso é simétrica)
-        B = lambda l: wv[:, [ix(b + l) for b in ('arm.', 'fore.', 'hand.')]].sum(1); I = I[B('R')[I].mean(1) < .5]; F = I[B('L')[I].mean(1) > .38]; u_ = np.unique(F); m_ = -np.ones(len(Q), int); m_[u_] = np.arange(len(u_)) + len(Q)
+        B = lambda l: wv[:, [ix(b + l) for b in ('arm.', 'fore.', 'hand.')]].sum(1); ru = K['espelha']; bo = 'L' if ru == 'R' else 'R'; I = I[B(ru)[I].mean(1) < .5]; F = I[B(bo)[I].mean(1) > .38]; u_ = np.unique(F); m_ = -np.ones(len(Q), int); m_[u_] = np.arange(len(u_)) + len(Q)
         tr = [bones.index(b[:-1] + {'L': 'R', 'R': 'L'}[b[-1]]) if b[-2:] in ('.L', '.R') else i for i, b in enumerate(bones)]; fl = np.array((-1, 1, 1)); Q = np.vstack([Q, Q[u_] * fl]); Nn = np.vstack([Nn, Nn[u_] * fl]); UV = np.vstack([UV, UV[u_]]); wv = np.vstack([wv, wv[u_][:, tr]]); I = np.vstack([I, m_[F][:, ::-1]])
     # 4 ossos por vértice, índices do jogo (o pé acompanha a canela)
     G = np.zeros((len(Q), len(ossos)))
