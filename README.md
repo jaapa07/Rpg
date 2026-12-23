@@ -131,13 +131,15 @@ python tools/blender/build.py --blend              # também salva .blend em too
 ./build.sh
 ```
 
-**Personagens prontos (`tools/prontos/`)** — um `.glb` com textura e sem esqueleto vira herói jogável: o script tira armas soldadas ao corpo, calcula os pesos, leva o corpo para a pose do jogo e grava malha (3 níveis de detalhe) e texturas em `src/36-pronto-<heroi>.js`. O **Viajante** usa esse caminho; nele, rosto, cabelo e cores vêm do modelo, e arma, escudo e chapéu continuam trocáveis.
+**Personagens prontos (`tools/prontos/`)** — um `.glb` com textura e sem esqueleto vira herói jogável: o script tira armas soldadas ao corpo, calcula os pesos, leva o corpo para a pose do jogo e grava malha (3 níveis de detalhe) e texturas em `src/36-pronto-<heroi>.js`. O **Viajante**, o **Cavaleiro da Aurora** e a **Maga Arcana** usam esse caminho; neles, rosto, cabelo e cores vêm do modelo, e arma, escudo e chapéu continuam trocáveis.
 
 ```bash
 python tools/prontos/prontos.py via caminho/do/viajante.glb
 ```
 
 ![Viajante: antes e agora](docs/img/viajante-pronto.jpg)
+
+![Cavaleiro e Maga: antes e agora](docs/img/cavaleiro-maga-prontos.jpg)
 
 As texturas de `src/00-texturas.js` são geradas por `tools/textures/build.py` (recebe a pasta com as imagens 1K do Poly Haven). O visual realista fica em `src/33-realista.js`.
 

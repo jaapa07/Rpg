@@ -31,10 +31,12 @@ const Pronto = {
     const d = inst.dispose; inst.dispose = () => { d.call(inst); mat.dispose(); };
   },
   // os chapéus foram feitos para a cabeça maior do boneco antigo: desce e ajusta só os pontos presos à cabeça
-  ajustaChapeu(g, desce) {
+  chapeu: { cav: { e: 1.13, x: 0.03, d: -0.035 } },
+  ajustaChapeu(g, desce, k) {
+    const c = this.chapeu[k] || { e: 1.02, x: 0, d: 0 }; desce += c.d;
     if (g.userData.chapeuOk) return; g.userData.chapeuOk = true;
     const p = g.attributes.position, b = g.attributes.skinIndex, w = g.attributes.skinWeight, H = M3D.def('hero').d.bones.findIndex((x) => x[0] === 'head'); if (!p || !b) return;
-    for (let i = 0; i < p.count; i++) { if (b.getX(i) !== H || (w && w.getX(i) < 0.5)) continue; p.setXYZ(i, p.getX(i) * 1.02, p.getY(i) - desce, p.getZ(i) * 1.02); }
+    for (let i = 0; i < p.count; i++) { if (b.getX(i) !== H || (w && w.getX(i) < 0.5)) continue; p.setXYZ(i, p.getX(i) * c.e + c.x, p.getY(i) - desce, p.getZ(i) * c.e); }
     p.needsUpdate = true;
   },
   peca: /^(w_|shield|hat_|aljava)/,
@@ -45,7 +47,7 @@ const Pronto = {
   };
   const _i = M3D.instance; M3D.instance = function (n, parts, colors, o = {}) {
     const k = n === 'hero' && colors && colors._pronto; if (!k) return _i.apply(this, arguments);
-    const r = _i.call(this, n, parts.filter((p) => Pronto.peca.test(p)), colors, o); if (parts.some((p) => p.startsWith('hat_'))) Pronto.ajustaChapeu(r.geo || r.mesh.geometry, parts.includes('hat_laco') || parts.includes('hat_capuz') ? 0.03 : 0.065); Pronto.vestir(r, k); return r;
+    const r = _i.call(this, n, parts.filter((p) => Pronto.peca.test(p)), colors, o); if (parts.some((p) => p.startsWith('hat_'))) Pronto.ajustaChapeu(r.geo || r.mesh.geometry, parts.includes('hat_laco') || parts.includes('hat_capuz') ? 0.03 : 0.065, k); Pronto.vestir(r, k); return r;
   };
   for (const k in Pronto.itens) for (const n of ['cor', 'nor', 'mr']) Pronto.textura(k, n); // deixa as imagens decodificadas antes do primeiro uso
 }
