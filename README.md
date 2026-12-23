@@ -35,7 +35,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | | |
 |---|---|
 | 🗺️ **Mundo** | Continente em grade 8×6: **5 cidades**, **43 campos** de 92–110 tiles e **13 masmorras** com 30 andares. São 78 mapas e cerca de 50 biomas (cerejeiras, jade, fiorde, recife abissal, terra dos gigantes, abismo estelar…). |
-| 👾 **Monstros** | **242 espécies** (52 famílias), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
+| 👾 **Monstros** | **242 espécies** (53 famílias esculpidas uma a uma, com pelo, escamas, penas, garras, presas e juntas que dobram), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
 | ⚔️ **Itens** | **1.262 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
 | 👕 **Equipamento visível** | Armadura (pesada, leve ou mística), calçado, escudo, capa, chapéu e arma mudam o personagem, em 3 níveis visuais conforme o material. Armas com refino +7 ou mais brilham. **6 conjuntos** (Lobo do Norte, Sentinela de Prata, Véu da Lua, Escama Rubra, Sombra da Noite e Guarda da Aurora) dão bônus com 2 e 3 peças. A ficha e a dica de cada item mostram o personagem em 3D vestindo a peça. |
 | 🃏 **Essências (cartas)** | Uma por monstro (242), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
@@ -112,8 +112,11 @@ Personagens, monstros e cenário são modelados, articulados (esqueleto) e anima
 | `human.py` | herói e NPCs: corpo esculpido por campos de distância (rosto, mãos, túnica com dobras, botas), 8 cabelos em mechas, roupas das classes, armas, escudo, capas e pesos suaves nas juntas |
 | `equip.py` | equipamentos visíveis: armaduras em 3 níveis, calçados, escudos, capas, armas de nível alto e peças dos conjuntos |
 | `hero.py` | 34 chapéus, armas menores e animações-base usadas por `human.py` |
-| `organic.py` | etapa automática que funde as peças de cada monstro numa pele contínua |
-| `monsters.py` | 53 monstros em 8 tipos de corpo (gelatina, bípede, quadrúpede, voador, flutuante, muitas pernas, planta, corrente), cada um com parado, mover e atacar |
+| `escultura.py` | ferramentas de escultura: corpo em pele contínua (campos de distância), pintura com bordas limpas, pesos suaves, olhos com pálpebras, bocas, dentes, chifres, garras, tufos de pelo, penas e asas de membrana |
+| `bipede.py` | esqueleto dos bípedes com cotovelos e joelhos, passada, golpe, braços, pernas e mãos |
+| `monstros1.py` · `monstros2.py` · `monstros3.py` | as 53 famílias de monstros: quadrúpedes, goblin e dragão · bípedes · plantas, insetos, alados, espíritos, aquáticos e chefes flutuantes |
+| `monsters.py` | esqueletos e animações de base (gelatina, voador, flutuante, muitas pernas, planta, corrente) e as versões simples antigas |
+| `mk.sh` | refaz modelos em paralelo: `tools/blender/mk.sh mob_cat mob_dragon` |
 | `props.py` | 17 objetos de cenário: árvores, pinheiros, palmeiras, cactos, cogumelos, corais, pedras, cristais, pilares, tochas, postes, casas, fonte |
 | `kaykit.py` | converte 24 modelos do **KayKit Forest Nature Pack** (CC0, em `tools/blender/assets/kaykit_forest/` com a licença) para o formato do jogo, trocando a textura de paleta por papéis de cor recoloríveis |
 | `eam.py` / `common.py` | geometria, esqueleto, exportador compacto (posições int16, ossos, quadros a 15 fps) |

@@ -35,10 +35,10 @@ const M3D = {
     // altura do modelo (para normalizar a escala dos monstros)
     let minY = 1e9, maxY = -1e9, maxR = 0;
     for (const pn in parts) { const P = parts[pn]; for (let i = 0; i < P.n; i++) { const y = P.pos[i * 3 + 1] * d.ps; if (y < minY) minY = y; if (y > maxY) maxY = y; maxR = Math.max(maxR, Math.abs(P.pos[i * 3] * d.ps), Math.abs(P.pos[i * 3 + 2] * d.ps)); } }
-    return (this.defs[name] = { d, parts, clips, roleIdx, bname, height: maxY - Math.min(0, minY), radius: maxR });
+    return (this.defs[name] = { d, parts, clips, roleIdx, bname, height: d.h || maxY - Math.min(0, minY), radius: maxR });
   },
   // detalhe reduzido do personagem em aparelhos mais fracos (listas de triângulos geradas junto com o modelo)
-  lod(name) { if (name !== 'hero') return 0; const q = typeof TouchUI !== 'undefined' && TouchUI.quality; return q === 'baixa' ? 2 : q === 'media' || this.npc ? 1 : 0; },
+  lod(name) { if (name.startsWith('mob_')) return typeof TouchUI !== 'undefined' && (TouchUI.quality === 'baixa' || TouchUI.quality === 'media') ? 1 : 0; if (name !== 'hero') return 0; const q = typeof TouchUI !== 'undefined' && TouchUI.quality; return q === 'baixa' ? 2 : q === 'media' || this.npc ? 1 : 0; },
   idxOf(D, p, lo) { const P = D.parts[p]; return (lo && P['l' + lo]) || P.idx; },
   // Monta uma geometria única (partes visíveis) com cor por vértice, para 1 chamada de desenho + contorno
   geometry(name, partList, colors) {
@@ -274,7 +274,7 @@ class Mob3D extends MobEntity {
     const colors = { c1: c, c1d: shade(c, -0.3), c1l: shade(c, 0.25), c2: c2, c2d: shade(c2, -0.3) };
     const parts = ['body']; if (s.crown && D.parts.crown) parts.push('crown');
     if (D.parts.eyes && !(s.cyclops && D.parts.opt_cyclops)) parts.push('eyes');
-    for (const pn in D.parts) if (pn.startsWith('opt_') && s[pn.slice(4)]) parts.push(pn);
+    for (const pn in D.parts) if (pn.startsWith('opt_') && s[pn.slice(4)]) parts.push(pn); else if (pn.startsWith('sem_') && !pn.slice(4).split('_').some((q) => s[q])) parts.push(pn);
     if (s.glow) colors.glow = s.glow;
     const k0 = this.h / Math.max(0.3, D.height);
     this.inst = M3D.instance(name, parts, colors, { outline: 0.028 / k0, mat: s.t === 'jelly' || s.t === 'ghost' || s.t === 'wisp' ? { transparent: true, opacity: 0.85 } : {} });

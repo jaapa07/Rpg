@@ -178,7 +178,7 @@ class Model:
         flip = M.to_3x3().determinant() < 0
         sides = [(1, bone)]
         if mirror:
-            b2 = bone.replace('.L', '.R') if bone.endswith('.L') else bone.replace('.R', '.L') if bone.endswith('.R') else bone
+            b2 = bone.replace('.L', '.R') if bone.endswith('.L') else bone.replace('.R', '.L') if bone.endswith('.R') else bone[:-1] + 'r' if bone.endswith(('.fl', '.bl')) else bone
             sides.append((-1, b2))
         for sx, bn in sides:
             P = self.parts.setdefault(part, {'V': [], 'F': [], 'vb': [], 'fr': [], 'fs': []})
@@ -275,6 +275,7 @@ class Model:
         C = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))  # z-up(Blender) -> y-up(three)
         Ci = C.inverted()
         out = {'v': 1, 'name': self.name}
+        if getattr(self, 'altura', 0): out['h'] = self.altura
         # ossos (posição local de repouso, eixos alinhados ao mundo)
         heads = {n: C @ Vector(h) for (n, p, h) in self.bones}
         bl = []
@@ -353,6 +354,9 @@ class Model:
                         src = np.ascontiguousarray(sel.reshape(-1)); d = np.zeros(len(src), np.uint32)
                         c = meshoptimizer.simplify(d, src, VP, target_index_count=max(36, int(len(src) * r) // 3 * 3), target_error=0.04 if kn == 'l1' else 0.09); o.append(d[:c])
                     q = np.concatenate(o); out['parts'][pn][kn] = b64(struct.pack('<%dH' % len(q), *q.tolist()))
+            elif self.name.startswith('mob_') and len(idx) > 900:   # monstros: uma versão leve para as qualidades Média e Baixa
+                import meshoptimizer, numpy as np
+                VP = np.array([tuple(v) for v in pos], np.float32); I = np.array(idx, np.uint32); d = np.zeros(len(I), np.uint32); c = meshoptimizer.simplify(d, I, VP, target_index_count=int(len(I) * .42) // 3 * 3, target_error=0.03); out['parts'][pn]['l1'] = b64(struct.pack('<%dH' % c, *d[:c].tolist()))
             if any(isinstance(b, tuple) for b in bon):   # segundo osso (juntas suaves)
                 out['parts'][pn]['b2'] = b64(bytes(b[1] if isinstance(b, tuple) else b for b in bon))
                 out['parts'][pn]['w2'] = b64(bytes(round(b[2] * 255) if isinstance(b, tuple) else 0 for b in bon))

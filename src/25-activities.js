@@ -379,7 +379,7 @@ const Act = {
     e.pos.x = h.pos.x; e.pos.z = h.pos.z; e.moving = h.moving; e.dir = h.yaw || 0; e.left = h.left;
     e.update(dt, G.map, G.now);
     if (e.is3d && h.yaw !== undefined) { e.yaw = h.yaw; e.root.rotation.y = h.yaw; }
-    const lift = e.h * (e.is3d ? 0.55 : 0.5);
+    const lift = e.h * (e.is3d ? (MONSTERS[MOUNTS[this.A().mount].mob].sprite.t === 'boar' ? 0.72 : 0.55) : 0.5); // javali tem o lombo alto
     if (h.root) h.root.position.y += lift; else if (h.sprite) h.sprite.position.y += lift;
   },
   // ---------- janela ----------

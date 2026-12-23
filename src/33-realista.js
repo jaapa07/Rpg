@@ -64,14 +64,15 @@ const RL_ROLE = {
 const RL_HERO = { body: 20, trim: 20, legs: 20, scarf: 20, cape: 20, apron: 20, capeEq: 20, boots: 26, grip: 26, armor: 21, weapon: 21, metal: 21, gold: 21, shield: 21, wood: 9, skin: 24, blush: 24, hair: 25, beard: 25 };
 const RL_WEAP = { w_arco: 9, w_instrumento: 9, w_chicote: 26, w_livro: 26, w_cajado: 22 };
 // cobertura do corpo de cada monstro: 27 pelo · 28 escamas · 29 casca lisa · 30 gosma · 2 pedra · 8 madeira
-const RL_MOB = {}; for (const [c, l] of [[27, 'bunny beast cat boar deer bear monkey yeti bat moth bird bee penguin'], [28, 'lizard turtle frog dragon snake fish octopus'], [29, 'bug crab scorpion spider queen worm imp'], [30, 'blob jelly'], [2, 'golem gargoyle elemental'], [8, 'stump']]) for (const n of l.split(' ')) RL_MOB['mob_' + n] = c;
+const RL_MOB = {}; for (const [c, l] of [[27, 'bunny beast cat boar deer bear monkey yeti bat moth bird bee penguin'], [28, 'lizard dragon snake fish'], [29, 'bug crab scorpion spider worm turtle frog octopus snail'], [30, 'blob jelly'], [2, 'golem gargoyle elemental'], [8, 'stump']]) for (const n of l.split(' ')) RL_MOB['mob_' + n] = c;
+const RL_MROLE = { olho: 30, iris: 30, pupila: 30, nariz: 30, boca: 23, tongue: 30, dente: 23, osso: 23, bone: 23, chifre: 29, garra: 29, couro: 26, couro2: 26, cloth: 20, ferro: 21, steel: 21, gold: 21, metal: 21, musgo: 6, leaf: 23, palha: 25, pele: 23, membrana: 23, corda: 20, wood: 9, tecido: 20, tecido2: 20, casca: 8, cristal: 22, pena: 27 }; // peças que não seguem a cobertura do corpo
 const RL_BUILT = /house|stall|barrels|bench|fence|sign|well|tent|windmill|blades|chest|bau/;
 if (REAL) {
   const _geo = M3D.geometry;
   M3D.geometry = function (name, partList, colors) {
     const g = _geo.apply(this, arguments); if (g.attributes.aMat) return g;
     const D = this.def(name), hero = name === 'hero', mob = name.startsWith('mob_'), built = RL_BUILT.test(name);
-    const code = D.d.roles.map(([r]) => hero ? RL_HERO[r] || 0 : mob ? (M3D.GLOW[r] || r === 'white' || r === 'dark' || r === 'eye' ? 0 : r === 'gold' || r === 'metal' || r === 'steel' ? 21 : /^c[12]/.test(r) ? RL_MOB[name] || 23 : r === 'cloth' ? 20 : r === 'wood' ? 9 : 23) : (built && (r === 'wood' || r === 'wood2') ? 9 : built && r.startsWith('stone') ? 5 : RL_ROLE[r] || (M3D.GLOW[r] || r === 'white' || r === 'spot' ? 0 : r === 'moss' ? 6 : 23)));
+    const code = D.d.roles.map(([r]) => hero ? RL_HERO[r] || 0 : mob ? RL_MROLE[r] || (M3D.GLOW[r] || r === 'brilho' || r === 'white' || r === 'dark' || r === 'eye' ? 0 : r === 'gold' || r === 'metal' || r === 'steel' ? 21 : /^c[12]/.test(r) ? RL_MOB[name] || 23 : r === 'cloth' ? 20 : r === 'wood' ? 9 : 23) : (built && (r === 'wood' || r === 'wood2') ? 9 : built && r.startsWith('stone') ? 5 : RL_ROLE[r] || (M3D.GLOW[r] || r === 'white' || r === 'spot' ? 0 : r === 'moss' ? 6 : 23)));
     const a = new Float32Array(g.attributes.position.count); let o = 0;
     for (const p of partList.filter((q) => D.parts[q])) { const P = D.parts[p]; const wr = hero ? D.roleIdx.weapon : -1, wm = RL_WEAP[p] || 21; for (let i = 0; i < P.n; i++) a[o + i] = P.role[i] === wr ? wm : code[P.role[i]]; o += P.n; }
     g.setAttribute('aMat', new THREE.BufferAttribute(a, 1)); return g;
@@ -96,10 +97,10 @@ ${N > 1 ? `vec3 tt=rel(op.zy,L)*tw.x+rel(op.xz,L)*tw.y+rel(op.xy,L)*tw.z;
             if(mk==20.){ float tr=sin(vO.y*620.)*sin((vO.x+vO.z)*620.); tr*=1.-smoothstep(.35,1.2,fwidth(vO.y)*620.+fwidth(vO.x+vO.z)*620.); gr=.80+.30*f1+.10*f2+.13*tr; rug=.95; hb=.004*f1+.0022*tr; }
             else if(mk==21.){ met=1.; rug=.32+.2*f2; gr=.9+.15*f1; }
             else if(mk==22.){ rug=.12; gr=1.35; }
-            else if(mk==23.){ gr=.70+.34*f1+.26*f2; rug=.72; hb=.012*f2; }
+            else if(mk==23.){ gr=.58+.44*f1+.28*f2; rug=.72; hb=.012*f2; }
             else if(mk==27.){ vec3 fp=vO${N > 1 ? '+(vn3(vO*5.)-.5)*.12' : ''}; float s=${N ? 'vn3(fp*vec3(58.,13.,58.))' : '.5'}, s2=${N > 1 ? 'vn3(fp*vec3(120.,30.,120.))' : 's'}; gr=.48+.62*s+.30*s2; rug=.95; hb=.010*s+.003*s2; }
-            else if(mk==28.){ vec2 su=(tw.y>.5?vO.xz:tw.x>.5?vO.zy:vO.xy)*vec2(15.,19.); su.x+=.5*mod(floor(su.y),2.); vec2 sf=fract(su)-vec2(.5,.35); float s=1.-smoothstep(.22,.70,length(sf*vec2(1.,.8))); gr=.66+.34*s+.18*f1; rug=.45; hb=.006*s; }
-            else if(mk==29.){ gr=.66+.40*f1+.18*step(.72,f2); rug=.30; hb=.004*f2; }
+            else if(mk==28.){ vec2 su=(tw.y>.5?vO.xz:tw.x>.5?vO.zy:vO.xy)*vec2(27.,33.); su.x+=.5*mod(floor(su.y),2.); vec2 sf=fract(su); float d1=length(vec2(sf.x-.5,sf.y-1.)*vec2(1.,.62)), d2=length(vec2(fract(su.x+.5)-.5,sf.y-0.)*vec2(1.,.62)); float s=d1<.60?1.-.75*smoothstep(.34,.60,d1):.95-.5*smoothstep(.0,.5,d2); gr=.62+.30*s+.30*f1; rug=.42; hb=.0022*s; }
+            else if(mk==29.){ gr=.64+.44*f1+.16*f2; rug=.30; hb=.004*f2; }
             else if(mk==30.){ gr=.95+.30*f1; rug=.10; }
             else if(mk==24.){ diffuseColor.rgb*=vec3(1.04,.78,.63); gr=.96+.08*f1; rug=.58; }
             else if(mk==25.){ float s=${N ? 'vn3(vec3(vO.x*46.,vO.y*7.,vO.z*46.))' : '.55'}; gr=.66+.6*s; rug=.5; hb=.006*s; }
@@ -111,7 +112,7 @@ ${N > 1 ? `vec3 tt=rel(op.zy,L)*tw.x+rel(op.xz,L)*tw.y+rel(op.xy,L)*tw.z;
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(rug,rug*.45,wet*.7);')
       .replace('#include <normal_fragment_maps>', N < 2 ? '#include <normal_fragment_maps>' : `#include <normal_fragment_maps>
         if(foto){ mat3 nm=mat3(viewMatrix); normal=normalize(normal+nm*(bump*.75)); }
-        else if(hb>0.){ vec3 sX=dFdx(vViewPosition),sY=dFdy(vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX); float de=dot(sX,R1),fd=clamp(1.3-length(fwidth(vO))*22.,0.,1.); normal=normalize(abs(de)*normal+sign(de)*fd*(dFdx(hb)*R1+dFdy(hb)*R2)); }`)
+        else if(hb>0.){ vec3 sX=dFdx(vViewPosition),sY=dFdy(vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX); float de=dot(sX,R1),fd=clamp(1.3-length(fwidth(vO))*22.,0.,1.); float lm=length(fwidth(vO))*.55; normal=normalize(abs(de)*normal+sign(de)*fd*(clamp(dFdx(hb),-lm,lm)*R1+clamp(dFdy(hb),-lm,lm)*R2)); }`)
       .replace('#include <output_fragment>', `
         { vec3 V=normalize(vViewPosition); vec3 Rv=reflect(-V,normal); float ry=dot(Rv,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
           vec3 ceu=mix(hor*.22,mix(hor,top,smoothstep(.1,.8,ry)),smoothstep(-.15,.12,ry));

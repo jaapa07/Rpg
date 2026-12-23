@@ -80,7 +80,7 @@ const Achievements = {
     for (const [id, n, , , prog, rw] of ACH) {
       if (p.ach[id]) continue;
       const [cur, need] = prog(p); if (cur < need) continue;
-      p.ach[id] = Math.round(p.playTime);
+      p.ach[id] = Math.max(1, Math.round(p.playTime)); // 0 contaria como não conquistada
       if (rw.zeny) p.zeny += rw.zeny;
       for (const [it, q] of rw.items || []) if (ITEMS[it]) addItem(p, it, q);
       const rtxt = [rw.zeny ? `${fmt(rw.zeny)} z` : '', ...(rw.items || []).filter(([it]) => ITEMS[it]).map(([it, q]) => `${q}× ${ITEMS[it].n}`), rw.title ? `título "${TITLES[rw.title].n}"` : ''].filter(Boolean).join(', ');
