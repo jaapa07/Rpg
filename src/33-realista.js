@@ -61,7 +61,7 @@ const RL_ROLE = {
   rock: 2, rock2: 2, stone: 2, stone2: 2, pillar: 2, pillar2: 2, chim: 2, ore: 21, wood: 8, wood2: 8, dead: 8, palm: 8, bark: 8, roof: 10, roof2: 10, wall: 11, door: 9, ring: 9,
   leaf: 6, leaf2: 6, leaf3: 6, snow: 4, cloth: 20, cloth2: 20, tent: 20, tent2: 20, rope: 20, metal: 21, gold: 21, crystal: 22, crystal2: 22, water: 22, cap: 23, stem: 23, cactus: 23, coral: 23,
 };
-const RL_HERO = { body: 20, trim: 20, legs: 20, scarf: 20, cape: 20, apron: 20, capeEq: 20, boots: 26, grip: 26, armor: 21, weapon: 21, metal: 21, gold: 21, shield: 21, wood: 9, skin: 24, blush: 24, hair: 25, beard: 25 };
+const RL_HERO = { body: 20, trim: 20, legs: 20, scarf: 20, cape: 20, apron: 20, capeEq: 20, boots: 26, grip: 26, armor: 21, weapon: 21, metal: 21, gold: 21, shield: 21, wood: 9, skin: 24, blush: 24, hair: 25, beard: 25, couro: 26, forro: 20, prata: 21, ouro: 21, pano2: 20, pelo: 27, fio: 20 };
 const RL_WEAP = { w_arco: 9, w_instrumento: 9, w_chicote: 26, w_livro: 26, w_cajado: 22 };
 // cobertura do corpo de cada monstro: 27 pelo · 28 escamas · 29 casca lisa · 30 gosma · 2 pedra · 8 madeira
 const RL_MOB = {}; for (const [c, l] of [[27, 'bunny beast cat boar deer bear monkey yeti bat moth bird bee penguin'], [28, 'lizard dragon snake fish'], [29, 'bug crab scorpion spider worm turtle frog octopus snail'], [30, 'blob jelly'], [2, 'golem gargoyle elemental'], [8, 'stump']]) for (const n of l.split(' ')) RL_MOB['mob_' + n] = c;

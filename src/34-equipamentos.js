@@ -59,11 +59,11 @@ function pecaVis(id) {
   return Object.assign(r, U);
 }
 function mistura(a, b, k) { const A = hexToRgb(a), B = hexToRgb(b); return '#' + [0, 1, 2].map((i) => clamp(Math.round(A[i] * (1 - k) + B[i] * k), 0, 255).toString(16).padStart(2, '0')).join(''); }
-function eqLook(equip) { const o = {}; for (const s of ['armor', 'shoes', 'garment', 'shield', 'weapon']) { const e = equip[s]; if (e && ITEMS[e.id]) { o[s] = pecaVis(e.id); if (s === 'weapon') o.weapon.b = (e.ref >= 10 ? 0.9 : e.ref >= 7 ? 0.45 : 0) + (o.weapon.el ? 0.25 : 0); } } return o; }
+function eqLook(equip) { const o = {}; for (const s of ['armor', 'shoes', 'garment', 'shield', 'weapon']) { const e = equip[s]; if (e && ITEMS[e.id]) { o[s] = pecaVis(e.id); if ((s === 'armor' || s === 'shoes') && !ITEMS[e.id].tier && !ITEMS[e.id].unique && !ITEMS[e.id].set) o[s].z = 1; if (s === 'weapon') o.weapon.b = (e.ref >= 10 ? 0.9 : e.ref >= 7 ? 0.45 : 0) + (o.weapon.el ? 0.25 : 0); } } return o; }
 // troca as peças padrão da classe pelas do equipamento (chamado por Hero3D.setLook)
 function vestir(E, parts, colors, out, o) {
   const tira = (...n) => { for (const x of n) { const i = parts.indexOf(x); if (i >= 0) parts.splice(i, 1); } }, D = M3D.def('hero'), poe = (...n) => { for (const x of n) if (x && D.parts[x] && !parts.includes(x)) parts.push(x); };
-  const a = E.armor, b = E.shoes, g = E.garment, s = E.shield, w = E.weapon; let borda = '#d6b45a', gem = null;
+  const tj = out.tj && parts.some((x) => /^(tr|pe)_/.test(x)), a = tj && E.armor && E.armor.z ? null : E.armor, b = tj && E.shoes && E.shoes.z ? null : E.shoes, g = E.garment, s = E.shield, w = E.weapon; let borda = '#d6b45a', gem = null;
   if (a) {
     tira('armor', 'emblem', 'runes', 'apron'); borda = a.t; gem = a.gem; colors.eqt = a.t; colors.eqm = a.m || a.c; if (a.osso) colors.bone = a.osso; if (a.pele) colors.eqp = a.pele;
     if (a.k === 'P') { poe('eqCour', 'eqP' + a.g); colors.eqm = a.c; colors.eql = '#7a5230'; }
@@ -72,10 +72,11 @@ function vestir(E, parts, colors, out, o) {
     if (a.pano) colors.eqc = a.pano; if (a.g > 1 || a.x) tira('scarf'); poe(...(a.x || []));
   }
   if (b) { poe('eqB' + b.g, ...(b.x || [])); colors.shm = b.c; colors.shl = b.couro || mistura('#6a4a30', b.c, 0.22); colors.boots = b.couro ? shade(b.couro, -0.25) : mistura('#4a3222', b.c, b.g < 3 ? 0.25 : 0.12); if (b.pele) colors.eqp = b.pele; }
-  if (g) { tira('cape', 'capeEq'); colors.capeEq = g.c; poe(g.g === 1 ? 'capeS' : 'capeEq'); if (g.g === 3 && !(a && a.k === 'M' && a.g === 3)) { poe('eqGola'); colors.eqp = g.pele || '#f0ebe0'; } if (g.gem) gem = gem || g.gem; }
+  if (g) { tira('cape', 'capeEq', 'tr_capa'); colors.capeEq = g.c; poe(g.g === 1 ? 'capeS' : 'capeEq'); if (g.g === 3 && !(a && a.k === 'M' && a.g === 3)) { poe('eqGola'); colors.eqp = g.pele || '#f0ebe0'; } if (g.gem) gem = gem || g.gem; }
   if (s && o.shieldC) { tira('shield'); poe(s.g === 1 ? 'shield1' : s.g === 3 ? 'shield3' : 'shield'); gem = gem || s.gem; }
   if (w && o.weapon) { if (w.g === 3 && EQ_W3.has(o.weapon)) { tira('w_' + o.weapon); poe('w_' + o.weapon + '3'); gem = (!(a && a.x) && w.gem) || gem; } if (w.b) colors._brilho = String(w.b); }
-  colors.eqt = colors.eqt || borda; colors.gema = gem || '#7fe0ff'; colors.eql = colors.eql || '#7a5230';
+  if (o.weapon === 'arco') poe(parts.some((x) => ['cape', 'capeEq', 'capeS', 'tr_capa'].includes(x)) ? 'aljavaC' : 'aljava');
+  colors.eqt = colors.eqt || borda; colors.gema = gem || colors.gema || '#7fe0ff'; colors.eql = colors.eql || '#7a5230';
 }
 { const _h = G.heroLook; G.heroLook = function () { const o = _h.call(this); o.eq = eqLook(this.p.equip); return o; }; }
 // alguns moradores também vestem as peças novas

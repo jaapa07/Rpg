@@ -311,6 +311,10 @@ class Model:
                         key[k] = len(pos); pos.append(v); nrm.append(nn); bon.append(P['vb'][vi]); rol.append(r)
                     idx.append(key[k])
             ob.evaluated_get(dg).to_mesh_clear()
+            if self.name == 'hero' and pn[:3] in ('tr_', 'pe_') or pn in ('hair8', 'hair8x', 'hair9', 'hair9x'):   # trajes: tira triângulos que não mudam a forma
+                import meshoptimizer, numpy as np
+                VP = np.array([tuple(v) for v in pos], np.float32); I = np.array(idx, np.uint32); d = np.zeros(len(I), np.uint32); c = meshoptimizer.simplify(d, I, VP, target_index_count=int(len(I) * .60) // 3 * 3, target_error=0.0014); idx = d[:c].tolist()
+                us = sorted(set(idx)); mp = {v: i for i, v in enumerate(us)}; idx = [mp[i] for i in idx]; pos, nrm, bon, rol = ([q[i] for i in us] for q in (pos, nrm, bon, rol))
             parts[pn] = (pos, nrm, bon, rol, idx)
             allv += pos
         ext = max(max(abs(c) for c in v) for v in allv) if allv else 1
@@ -321,19 +325,26 @@ class Model:
         dirs = []
         for i in range(26):
             zc = 1 - (i + 0.5) / 26; q = math.sqrt(1 - zc * zc); t = i * 2.399963; dirs.append(Vector((q * math.cos(t), q * math.sin(t), zc)))
-        base = parts.get('body'); dist = ext * 0.085; aos = {}
+        base = parts.get('body')
+        if 'roupa' in parts:   # herói: a roupa comum também faz sombra (menos nos trajes, que a substituem)
+            tv, ti = [], []
+            for q in ('body', 'roupa', 'pernas', 'botas'): o = len(tv); tv += parts[q][0]; ti += [o + k for k in parts[q][4]]
+            vest = (tv, 0, 0, 0, ti)
+        else: vest = base
+        corpo = base; dist = ext * 0.085; aos = {}
         den = self.name == 'hero' or self.name.startswith('mob_')
         for pn, (pos, nrm, bon, rol, idx) in parts.items():
             if not den: continue
             tv = [tuple(v) for v in pos]; ti = [tuple(idx[i:i + 3]) for i in range(0, len(idx), 3)]
+            base = corpo if pn[:3] in ('tr_', 'pe_') else vest
             if base and pn != 'body': o = len(tv); tv += [tuple(v) for v in base[0]]; ti += [tuple(o + k for k in base[4][i:i + 3]) for i in range(0, len(base[4]), 3)]
             bv = BVHTree.FromPolygons(tv, ti); a = bytearray(); seen = {}
             for v, n in zip(pos, nrm):
-                q = n.to_track_quat('Z', 'Y').to_matrix(); occ = 0.0; og = v + n * ext * 0.0016
+                q = n.to_track_quat('Z', 'Y').to_matrix(); occ = 0.0; og = v + n * ext * (0.0045 if pn[:3] == 'tr_' else 0.0016)
                 for d in dirs:
                     h = bv.ray_cast(og, q @ d, dist)
                     if h[0] is not None: occ += (1 - h[3] / dist) * (0.35 + d.z)
-                a.append(max(0, min(255, round(255 * (1 - min(1.0, occ / 13.0)) ** 1.15))))
+                a.append(max(0, min(255, round(255 * (1 - min(1.0, occ / (20.0 if pn[:3] == 'tr_' else 13.0))) ** 1.15))))
             aos[pn] = b64(bytes(a))
         out['parts'] = {}
         for pn, (pos, nrm, bon, rol, idx) in parts.items():

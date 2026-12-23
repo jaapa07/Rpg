@@ -48,7 +48,8 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | 🌳 **Cenário vivo** | Árvores, arbustos e grama **balançam com o vento** (mais forte nas regiões de tempestade e montanha), com sombras que acompanham; **borboletas** voam pelos campos e **bandos de pássaros** cruzam o céu com piados. O cenário também mistura árvores, arbustos e pedras do **KayKit Forest Nature Pack** (Kay Lousberg, licença CC0), convertidos pelo nosso exportador do Blender e recoloridos com a paleta de cada região. |
 | 🧭 **Guia e pausa** | Tela inicial com o **panorama do Vale de Aurora** · um **aro dourado** no minimapa aponta a Cronista, o próximo portal ou o monstro do objetivo, com a rota mais curta entre mapas · **Pausa (U)** mostra progresso, rota, próximas classes e habilidades, talentos e um botão de salvar · **Pulso de Aurora (V)**, liberado após o capítulo 1: recupera HP (10% + 1% por capítulo) e 10% de SP, recarga de 60 s · o save é validado ao importar e o jogo guarda uma **cópia anterior** que pode ser recuperada na tela inicial. |
 | 🌟 **Talentos** | A cada 10 níveis você escolhe 1 entre 3 talentos (27 no total) que definem o seu estilo. |
-| 🎭 **Criação** | 8 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **8 rostos** e **4 expressões** (dá para trocar depois em Opções), **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
+| 🦸 **Heróis** | Cinco heróis prontos na criação — **Viajante**, **Cavaleiro da Aurora**, **Maga Arcana**, **Guardiã Lanceira** e **Arqueira Florestal** — com rosto anime, cabelo em mechas e traje próprio. O traje vale para qualquer classe e pode ser trocado na ficha do personagem (**C**); arma, escudo e chapéu equipados continuam aparecendo. |
+| 🎭 **Criação** | 10 penteados, 14 cores de cabelo, 6 tons de pele, 8 cores de olhos, **8 rostos** e **4 expressões** (dá para trocar depois em Opções), **7 origens** (com bônus e itens iniciais) e **4 dificuldades**. |
 | 🧪 **Status** | Veneno, queimadura, congelamento, atordoamento, cegueira, lentidão e silêncio. 10 elementos, 10 raças e 3 tamanhos. |
 | 🐾 **Mascotes** | 16 mascotes domesticáveis com bônus. |
 | 🎓 **Tutorial** | Passo a passo guiado para personagens novos, com seta no mundo e destaque nos botões (pode pular). |
@@ -109,7 +110,8 @@ Personagens, monstros e cenário são modelados, articulados (esqueleto) e anima
 
 | Arquivo | Conteúdo |
 |---|---|
-| `human.py` | herói e NPCs: corpo esculpido por campos de distância (rosto, mãos, túnica com dobras, botas), 8 cabelos em mechas, roupas das classes, armas, escudo, capas e pesos suaves nas juntas |
+| `human.py` | herói e NPCs: corpo esculpido por campos de distância (rosto, mãos, túnica com dobras, botas), penteados, rosto anime com olhos em camadas, roupas das classes, armas, escudo, capas e pesos suaves nas juntas |
+| `herois.py` | os cinco heróis: trajes (camisa, túnica, casaco, placas, corpete), botas, capa, cintos com fivela e penteados em mechas, tranças e dreads |
 | `equip.py` | equipamentos visíveis: armaduras em 3 níveis, calçados, escudos, capas, armas de nível alto e peças dos conjuntos |
 | `hero.py` | 34 chapéus, armas menores e animações-base usadas por `human.py` |
 | `escultura.py` | ferramentas de escultura: corpo em pele contínua (campos de distância), pintura com bordas limpas, pesos suaves, olhos com pálpebras, bocas, dentes, chifres, garras, tufos de pelo, penas e asas de membrana |

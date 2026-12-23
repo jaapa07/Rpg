@@ -59,7 +59,7 @@ const statCost = (v) => Math.floor((v - 1) / 10) + 2;
 const HAIR_COLORS = ['#3a2a22', '#8a4a2a', '#e8c06a', '#d84a3a', '#5a7ad6', '#f0f0f0', '#e88ab8', '#4aa86a', '#8a5ad8', '#1a1a2a', '#ff8a3a', '#7fe0ff', '#c8c8d8', '#a83a5a'];
 const SKIN_TONES = ['#ffe0c8', '#f2c8a0', '#d8a078', '#a8704a', '#7a4a30', '#5a3422'];
 const EYE_COLORS = ['#3a5a9a', '#4a8a4a', '#8a4a2a', '#8a3aa8', '#c83a3a', '#d8a02a', '#2a2a2a', '#3ab8c8'];
-const HAIR_STYLES = ['Curto', 'Espetado', 'Longo', 'Rabo de cavalo', 'Tranças', 'Coque', 'Dois coques', 'Moicano'];
+const HAIR_STYLES = ['Curto', 'Espetado', 'Longo', 'Rabo de cavalo', 'Tranças', 'Coque', 'Dois coques', 'Moicano', 'Tranças altas', 'Trança em coroa'];
 
 // ===== Escolhas do personagem =====
 // Origem: bônus permanente pequeno + itens iniciais

@@ -52,11 +52,12 @@ const UI = {
   },
   openCreate() {
     $('#title-menu').style.display = 'none'; $('#create').style.display = 'flex'; document.body.classList.add('creating');
-    const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a', face: 0, expr: 0 };
+    const look = { hair: HAIR_COLORS[1], hairStyle: 0, skin: SKIN_TONES[0], eye: '#3a5a9a', face: 0, expr: 0, traje: '' };
     const EYES = EYE_COLORS; let origin = 'campones', diff = 'normal';
     const prev = $('#create-prev'), ctx = prev.getContext('2d');
     let f = 0;
-    const draw = () => { if (Real.preview(ctx, prev, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, 0.05)) return; ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, { outfit: 'aprendiz', ...look, weapon: 'adaga' }, this._view || 'front', [0, 1, 0, 2][Math.floor(f) % 4]); ctx.restore(); };
+    const vis = () => { const h = HEROIS[look.traje]; return Object.assign({ outfit: h ? 'h_' + look.traje : 'aprendiz' }, look, h ? { weapon: h.w, weaponColor: h.wc, shieldC: h.sh || null, eq: { weapon: { g: 3, gem: h.wc }, shield: { g: 3, gem: '#ffcf6a' } } } : { weapon: 'adaga' }); };
+    const draw = () => { if (Real.preview(ctx, prev, vis(), 0.05)) return; ctx.clearRect(0, 0, prev.width, prev.height); ctx.save(); ctx.scale(prev.width / 100, prev.height / 140); drawHero(ctx, vis(), this._view || 'front', [0, 1, 0, 2][Math.floor(f) % 4]); ctx.restore(); };
     clearInterval(this._ci); this._ci = setInterval(() => { f += 0.25; draw(); }, 50);
     const row = (id, items, fn, render, sel = 0) => { const r = $(id); r.innerHTML = ''; items.forEach((v, i) => { const b = el('button', 'opt'); render(b, v, i); b.onclick = () => { fn(v, i); Real.pvClose = /origin|diff/.test(id) ? 0 : 7; r.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); Audio.fx('click'); draw(); }; if (i === sel) b.classList.add('sel'); r.appendChild(b); }); };
     row('#opt-style', HAIR_STYLES, (v, i) => (look.hairStyle = i), (b, v) => (b.textContent = v));
@@ -65,6 +66,8 @@ const UI = {
     row('#opt-eye', EYES, (v) => (look.eye = v), (b, v) => { b.classList.add('sw'); b.style.background = v; });
     row('#opt-face', FACES, (v, i) => (look.face = i), (b, v) => (b.textContent = v.n));
     row('#opt-expr', EXPRS, (v, i) => (look.expr = i), (b, v) => (b.textContent = v.n));
+    const marca = () => { [['#opt-style', HAIR_STYLES[look.hairStyle], 't'], ['#opt-hair', HAIR_COLORS.indexOf(look.hair)], ['#opt-skin', SKIN_TONES.indexOf(look.skin)], ['#opt-eye', EYES.indexOf(look.eye)], ['#opt-face', look.face], ['#opt-expr', look.expr]].forEach(([id, v, t]) => document.querySelectorAll(id + ' .opt').forEach((b, i) => b.classList.toggle('sel', t ? b.textContent === v : i === v))); };
+    this.heroRow(look, (m) => { if (m) marca(); draw(); });
     const desc = () => { const o = ORIGINS[origin], dd = DIFFICULTY[diff]; $('#origin-d').innerHTML = `<i>${o.d}</i> <span class="g">${Object.entries(o.fx).map(([k, v]) => `+${v} ${STAT_NAMES[k] || k}`).join(', ')}${o.zeny ? `, +${o.zeny} z` : ''}</span>`; $('#diff-d').innerHTML = `<i>${dd.d}</i>`; };
     row('#opt-origin', Object.keys(ORIGINS), (v) => { origin = v; desc(); }, (b, v) => (b.textContent = ORIGINS[v].n));
     row('#opt-diff', Object.keys(DIFFICULTY), (v) => { diff = v; desc(); }, (b, v) => { b.textContent = DIFFICULTY[v].n; b.style.color = DIFFICULTY[v].c; }, 1);
@@ -207,7 +210,7 @@ const UI = {
     const p = G.p, D = G.D, w = this.win('status', 'Personagem', 470), b = w.querySelector('.wb');
     const st = STATS.map((s) => `<div class="strow" title="${STAT_DESC[s]}"><b>${STAT_NAMES[s]}</b><span>${p.st[s]}${D[s] - p.st[s] ? `<i class="g"> +${D[s] - p.st[s]}</i>` : ''}</span><button class="plus" data-s="${s}" ${p.statPts >= statCost(p.st[s]) && p.st[s] < 99 ? '' : 'disabled'}>+</button><small>${statCost(p.st[s])}</small></div>`).join('');
     const eq = EQUIP_SLOTS.map((s) => { const e = p.equip[s]; const n = SLOT_NAMES[s]; return `<div class="eqs" data-slot="${s}">${e ? `<img src="${itemIcon(e.id)}">` : '<div class="emp"></div>'}<div><small>${n}</small><br>${e ? itemName(e) : '<span class="m">—</span>'}</div></div>`; }).join('');
-    b.innerHTML = `<div class="stwrap"><div class="stleft"><canvas id="st-prev" class="eqprev" width="240" height="340"></canvas><div class="cname">${p.name}</div><div class="m">${CLASSES[p.cls].n}</div><div class="small m">Nv. ${p.baseLv} · Classe ${p.jobLv}/${CLASSES[p.cls].maxJob}</div></div>
+    b.innerHTML = `<div class="stwrap"><div class="stleft"><canvas id="st-prev" class="eqprev" width="240" height="340"></canvas><div class="cname">${p.name}</div><div class="m">${CLASSES[p.cls].n}</div><div class="small m">Nv. ${p.baseLv} · Classe ${p.jobLv}/${CLASSES[p.cls].maxJob}</div><select id="st-traje" class="small" title="Traje do personagem" aria-label="Traje do personagem"><option value="">Roupa da classe</option>${Object.entries(HEROIS).map(([k, h]) => `<option value="${k}"${p.look.traje === k ? ' selected' : ''}>${h.n}</option>`).join('')}</select></div>
       <div class="stmid">${st}<div class="pts">Pontos: <b>${p.statPts}</b></div></div>
       <div class="stright">
         <div>ATQ <b>${D.atk}</b></div><div>ATQ mág. <b>${D.matk}</b></div><div>DEF <b>${D.def}</b> + ${D.vitDef}</div><div>DEF mág. <b>${D.mdef}</b></div>
@@ -216,6 +219,7 @@ const UI = {
         ${p.pet ? `<div>Mascote <b>${MONSTERS[p.pet].n}</b></div>` : ''}${Object.keys(G.pstatus).length ? `<div class="r">${Object.keys(G.pstatus).map((k) => STATUS[k].n).join(', ')}</div>` : ''}
       </div></div><div class="eqgrid">${eq}</div>
       <div class="m small">Clique em um equipamento para removê-lo. Passe o mouse nos atributos para ver o que fazem.</div>`;
+    b.querySelector('#st-traje').onchange = (e) => this.setTraje(e.target.value);
     b.querySelectorAll('.plus').forEach((x) => (x.onclick = () => G.addStat(x.dataset.s)));
     b.querySelectorAll('.eqs').forEach((x) => {
       const e = p.equip[x.dataset.slot];

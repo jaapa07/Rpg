@@ -8,10 +8,11 @@ from eam import Model, g_lathe, g_extrude, g_tube, g_torus, g_sphere, TAU
 from common import *
 from hero import ROLES as R0, hats, weapons, anims as old_anims
 
-ROLES = dict(R0); ROLES['blush'] = '#b8665c'
+ROLES = dict(R0); ROLES['blush'] = '#b8665c'; ROLES.update(eyeD='#1f3260', eyeL='#7fa8ee')
 from equip import equip, ROLES as EQR
-ROLES.update(EQR); ROLES.setdefault('bone', '#e8dcc0')
-HDZ = -0.034; HS = 1.10; HP = (0.0, 0.01, 1.655)                       # escala e pivô da cabeça
+from herois import ROLES as HER
+ROLES.update(HER); ROLES.update(EQR); ROLES.setdefault('bone', '#e8dcc0')
+HDZ = -0.034; HS = 1.15; HP = (0.0, 0.01, 1.655)                       # escala e pivô da cabeça
 SH, EL, WR = (0.180, 0.012, 1.500), (0.262, 0.02, 1.262), (0.312, -0.012, 1.035)   # ombro, cotovelo, punho
 HAND = (0.322, -0.03, 0.915)
 HIPJ, KNEE, ANK = (0.092, 0, 0.98), (0.106, -0.004, 0.53), (0.112, 0.012, 0.1)
@@ -83,47 +84,64 @@ def build_human():
         if both: put(part, role, [(-x, y, z) for (x, y, z) in V], [f[::-1] for f in g[1]], w, smooth, hs)
 
     # ---------------- cabeça ----------------
-    def f_head(P):
+    def f_head(P):   # rosto de anime: bochecha lisa, queixo fino, nariz pequeno e órbita rasa para os olhos grandes
         A = P.copy(); A[..., 0] = np.abs(A[..., 0])
-        d = su(ell(P, (0, 0.018, 1.838), (0.106, 0.126, 0.115)), ell(P, (0, -0.022, 1.765), (0.080, 0.090, 0.110)), 0.045)
-        d = su(d, ell(A, (0.034, -0.032, 1.700), (0.038, 0.055, 0.034)), 0.035); d = su(d, ell(P, (0, -0.088, 1.672), (0.026, 0.022, 0.022)), 0.035)
-        d = su(d, ell(A, (0.050, -0.070, 1.764), (0.028, 0.030, 0.024)), 0.035); d = su(d, ell(A, (0.040, -0.060, 1.732), (0.036, 0.042, 0.038)), 0.035); d = su(d, cap(A, (0.0, -0.112, 1.832), (0.055, -0.094, 1.836), 0.012, 0.010), 0.022)
-        d = ss(d, ell(A, (0.0395, -0.128, 1.804), (0.0275, 0.024, 0.0195)), 0.013)
-        d = su(d, cap(P, (0, -0.110, 1.822), (0, -0.137, 1.767), 0.0075, 0.0108), 0.013); d = su(d, ell(A, (0.0105, -0.123, 1.760), (0.0082, 0.011, 0.0075)), 0.008)
-        d = su(d, ell(P, (0, -0.104, 1.720), (0.036, 0.012, 0.018)), 0.016)
-        e = ell(A, (0.110, 0.014, 1.782), (0.012, 0.024, 0.035)); e = ss(e, ell(A, (0.121, 0.008, 1.786), (0.008, 0.014, 0.022)), 0.006); d = su(d, e, 0.008)
-        d = su(d, cap(P, (0, 0.022, 1.74), (0, 0.016, 1.50), 0.053, 0.060), 0.03); return su(d, cap(A, (0.03, -0.02, 1.70), (0.012, -0.045, 1.55), 0.014, 0.012), 0.02)
-    V, F = sculpt(f_head, (-0.14, -0.17, 1.50), (0.14, 0.165, 1.97), 0.0042, 4200)
+        d = su(ell(P, (0, 0.018, 1.838), (0.108, 0.126, 0.115)), ell(P, (0, -0.024, 1.768), (0.083, 0.088, 0.100)), 0.045)
+        d = su(d, ell(A, (0.026, -0.040, 1.703), (0.036, 0.052, 0.034)), 0.045); d = su(d, ell(P, (0, -0.086, 1.678), (0.020, 0.022, 0.020)), 0.040)
+        d = su(d, ell(A, (0.043, -0.062, 1.748), (0.036, 0.044, 0.042)), 0.035); d = su(d, cap(A, (0.0, -0.106, 1.836), (0.055, -0.088, 1.838), 0.010, 0.010), 0.03)
+        d = ss(d, ell(A, (0.043, -0.139, 1.797), (0.036, 0.034, 0.029)), 0.022)
+        d = su(d, cap(P, (0, -0.108, 1.806), (0, -0.1235, 1.766), 0.0045, 0.0062), 0.016); d = su(d, ell(P, (0, -0.124, 1.763), (0.0085, 0.0085, 0.0060)), 0.010)
+        d = su(d, ell(P, (0, -0.100, 1.718), (0.026, 0.012, 0.014)), 0.018)
+        e = ell(A, (0.110, 0.014, 1.782), (0.010, 0.022, 0.033)); e = ss(e, ell(A, (0.120, 0.008, 1.786), (0.008, 0.013, 0.021)), 0.006); d = su(d, e, 0.008)
+        d = su(d, cap(P, (0, 0.022, 1.74), (0, 0.016, 1.50), 0.047, 0.056), 0.03); return su(d, cap(A, (0.03, -0.01, 1.70), (0.012, -0.036, 1.55), 0.012, 0.011), 0.02)
+    V, F = sculpt(f_head, (-0.14, -0.17, 1.50), (0.14, 0.165, 1.97), 0.0040, 5600)
     def hv(v): return tuple(HP[i] + (v[i] - HP[i]) * (1 + (HS - 1) * s1(1.56, 1.66, v[2])) + (HDZ * s1(1.52, 1.66, v[2]) if i == 2 else 0) for i in range(3))
     m.mesh('body', 'skin', [hv(v) for v in V], F, [w_neck(v) for v in V])
     H = w_one('head')
     def surf(x, z):      # y da pele na frente do rosto
         ys = np.linspace(-0.165, -0.04, 501); P = np.stack([np.full(501, abs(x)), ys, np.full(501, z)], -1); return float(ys[np.argmax(f_head(P) < 0)])
+    # olhos em camadas curvas sobre a órbita: branco, íris com sombra e luz, pupila, brilhos, cílios e sobrancelha
+    EC, EW, HU, HL = (0.0425, 1.797), 0.0270, 0.0212, 0.0180
+    up_ = lambda u: HU * max(0, 1 - abs(u + .10) ** 2.6 / 1.28) ** .8 * (1 if abs(u) < 1 else 0) + .0035 * u
+    lo_ = lambda u: -HL * max(0, 1 - abs(u - .05) ** 2.4 / 1.12) ** .75 + .0035 * u
+    def fita(role, us, f0, f1, off, sx, n=1, cu=0.0):      # faixa entre as curvas f0 e f1 (coordenadas do olho)
+        V, F = [], []
+        for u in us:
+            for j in range(n + 1): t = j / n; x = EC[0] + u * EW; z = EC[1] + lerp(f0(u), f1(u), t); V.append((x * sx, surf(x, z) - off - cu * (1 - (2 * t - 1) ** 2), z))
+        for i in range(len(us) - 1):
+            for j in range(n): a = i * (n + 1) + j; q = (a, a + n + 1, a + n + 2, a + 1); F.append(q if sx > 0 else q[::-1])
+        put('body', role, V, F, H, hs=True)
+    def disco(role, c, r, off, sx, a0=0.0, a1=TAU, n=22, corta=True, r0=0.0):
+        V, F = [], []
+        for k in (0, 1):
+            for i in range(n + 1):
+                a = a0 + (a1 - a0) * i / n; q = r0 if k == 0 else 1; u = c[0] + math.cos(a) * r[0] * q; w = c[1] + math.sin(a) * r[1] * q; ue = max(-.98, min(.98, u / EW))
+                if corta: w = max(lo_(ue), min(up_(ue), w))
+                x = EC[0] + u; z = EC[1] + w; V.append((x * sx, surf(x, z) - off, z))
+        for i in range(n): q = (i, n + 1 + i, n + 2 + i, i + 1); F.append(q if sx > 0 else q[::-1])
+        put('body', role, V, F, H, hs=True)
+    US = [i / 9 - 1 for i in range(19)]
     for sx in (1, -1):
-        ex = 0.0395 * sx; c = (ex, -0.0985, 1.804)
-        geo('body', 'white', g_sphere(16, 10), H, c, scale=(0.0245, 0.0215, 0.0205), hs=True)
-        geo('body', 'eye', g_sphere(14, 8), H, (ex, -0.1105, 1.8035), scale=(0.0150, 0.0118, 0.0156), hs=True)
-        geo('body', 'dark', g_sphere(10, 6), H, (ex, -0.1165, 1.8035), scale=(0.0070, 0.0074, 0.0078), hs=True)
-        geo('body', 'white', g_sphere(6, 4), H, (ex - 0.0042, -0.1230, 1.8090), scale=(0.0030, 0.0016, 0.0032), hs=True)
-        geo('body', 'white', g_sphere(6, 4), H, (ex + 0.0045, -0.1222, 1.7985), scale=(0.0015, 0.0012, 0.0015), hs=True)
-        def arc(z0, h, r0, y0, w=0.0245, n=9, droop=0.0):
-            pts = []
-            for i in range(n):
-                t = i / (n - 1) * 2 - 1; pts.append((ex + t * w, y0 + 0.016 * t * t + (0.004 * t * sx), z0 + h * (1 - t * t) - droop * t * sx * 0.5))
-            return g_tube(pts, [r0 * (0.35 + 0.65 * (1 - abs(i / (n - 1) * 2 - 1) ** 2.5)) for i in range(n)], 6)
-        geo('body', 'skin', arc(1.8050, 0.0148, 0.0060, -0.1165, 0.0262), H, hs=True)     # pálpebra
-        geo('body', 'dark', arc(1.8020, 0.0142, 0.0032, -0.1218, 0.0268, 9, -0.003), H, hs=True)     # cílios
-        geo('body', 'skin', arc(1.8000, -0.0142, 0.0044, -0.1150, 0.0258), H, hs=True)
-        geo('body', 'hair', arc(1.8300, 0.0085, 0.0046, -0.1230, 0.029, 9, -0.001), H, hs=True, scale=(1, 1, 1))  # sobrancelha
-    # boca: a linha sobe nos cantos; o lábio de cima tem o arco do cupido e o de baixo é mais cheio
-    T9 = [i / 8 - 1 for i in range(17)]; mz = lambda t: 1.7185 + 0.0042 * t * t
+        fita('white', US, lo_, up_, .0016, sx, 6)
+        ic, ir = (-.0012, -.0004), (.0158, .0205)
+        disco('dark', ic, ir, .0026, sx); disco('eye', ic, (.0142, .0188), .0032, sx); disco('eyeD', ic, (.0142, .0188), .0037, sx, .12, math.pi - .12)
+        disco('eyeL', (ic[0], ic[1] - .0012), (.0112, .0150), .0040, sx, math.pi + .35, TAU - .35, r0=.52)
+        disco('dark', (ic[0], ic[1] + .0008), (.0062, .0088), .0044, sx)
+        disco('white', (ic[0] - .0052 * sx, ic[1] + .0082), (.0042, .0050), .0050, sx, corta=False, n=10); disco('white', (ic[0] + .0060 * sx, ic[1] - .0088), (.0021, .0026), .0050, sx, corta=False, n=8)
+        UL = [-1.02 + i * .115 for i in range(20)]; bs = lambda u: up_(min(.999, max(-.999, u))) + (0 if u < 1 else (u - 1) * .022); fita('dark', UL, lambda u: bs(u) - .0012, lambda u: bs(u) + .0046 * max(0, min(1, (u + 1.05) * 2.2)) * max(0, min(1, (1.17 - u) * 3.2)) + .0002, .0052, sx, 2, .0012)
+        fita('dark', [.30 + i * .1 for i in range(8)], lambda u: lo_(min(.99, u)) - .0012, lambda u: lo_(min(.99, u)) + .0004, .0040, sx)
+        fita('blush', US[2:-1], lambda u: up_(u) + .0078, lambda u: up_(u) + .0088, .0012, sx)
+        bz = lambda u: .0350 + .0052 * (1 - (u - .25) ** 2) - .0010 * u; esp = lambda u: .0040 * max(.12, 1 - max(0, (u + .55) / 1.75) ** 1.6)
+        fita('hair', [-1.0 + i * .13 for i in range(18)], lambda u: bz(u) - esp(u) * .5, lambda u: bz(u) + esp(u) * .5, .0022, sx, 3, .0022)
+    # boca pequena: uma linha com leve sombra no lábio de baixo
+    T9 = [i / 8 - 1 for i in range(17)]; mz = lambda t: 1.7185 + 0.0022 * t * t
     def lip(h, r, w=0.030, dip=0.0, off=0.0):
         pts = []
         for t in T9:
             z = mz(t) + h * (1 - t * t) - dip * math.exp(-(t / .2) ** 2); pts.append((t * w, surf(t * w, z) + off, z))
         return g_tube(pts, [r * (0.22 + 0.78 * (1 - abs(t) ** 2.2)) for t in T9], 6)
-    geo('body', 'blush', lip(0.0034, 0.0036, dip=0.0012), H, hs=True); geo('body', 'blush', lip(-0.0044, 0.0046), H, hs=True)
-    geo('body', 'dark', lip(0.0, 0.0013, 0.0315, off=-0.0030), H, hs=True)
+    geo('body', 'blush', lip(0.0016, 0.0017, .0165, dip=0.0006), H, hs=True); geo('body', 'blush', lip(-0.0030, 0.0027, .0125), H, hs=True)
+    geo('body', 'dark', lip(0.0, 0.0011, 0.0185, off=-0.0010), H, hs=True)
 
     # ---------------- túnica ----------------
     def torso(P, o=0.0):
@@ -140,23 +158,23 @@ def build_human():
         arm = arm + 0.0042 * np.sin(ax * 135 + 5 * P[..., 1] / 0.05) * np.exp(-(ax / 0.10) ** 2) ; d = su(d, arm, 0.028)
         d = d + 0.0032 * wob(P, 17) + 0.0045 * np.sin(z * 95 + th * 2.0) * np.exp(-((z - 1.135) / 0.05) ** 2)
         d = np.maximum(d, -ell(P, (0, -0.03, 1.635), (0.075, 0.085, 0.075))); return np.maximum(d, 0.795 - z)
-    V, F = sculpt(f_tunic, (-0.39, -0.21, 0.78), (0.39, 0.23, 1.63), 0.0095, 5000); put('body', 'body', V, F, w_top)
+    V, F = sculpt(f_tunic, (-0.39, -0.21, 0.78), (0.39, 0.23, 1.63), 0.0095, 5000); put('roupa', 'body', V, F, w_top)
     def f_hem(P): z = P[..., 2]; return np.maximum(np.maximum(f_tunic(P) - 0.0055, z - 0.838), 0.788 - z)
-    V, F = sculpt(f_hem, (-0.27, -0.24, 0.77), (0.27, 0.26, 0.85), 0.0095, 700); put('body', 'trim', V, F, w_top)
+    V, F = sculpt(f_hem, (-0.27, -0.24, 0.77), (0.27, 0.26, 0.85), 0.0095, 700); put('roupa', 'trim', V, F, w_top)
     # cinto, fivela, bolsa, alça e gola
     def ring(z, rx, ry, h, t, n=30, tilt=0.0, wv=0.0):
         g = g_lathe([(1, 0), (1 + t, 0.15), (1 + t, 0.85), (1, 1)], n, False, False)
         return [(x * rx, y * ry + 0.004, z + zz * h + tilt * y * ry + wv * math.sin(3 * math.atan2(y, x))) for (x, y, zz) in g[0]], g[1]
-    put('body', 'trim', *ring(1.075, 0.149, 0.114, 0.046, 0.075), w_one('hips')); put('body', 'grip', *ring(1.062, 0.150, 0.115, 0.008, 0.06), w_one('hips'))
-    geo('body', 'gold', g_torus(0.022, 0.0048, 14, 6), w_one('hips'), (0, -0.126, 1.098), (math.pi / 2, 0, 0), (1.2, 1, 1)); geo('body', 'metal', ([(-.003, 0, -.02), (.003, 0, -.02), (.003, 0, .02), (-.003, 0, .02), (-.003, -.006, -.02), (.003, -.006, -.02), (.003, -.006, .02), (-.003, -.006, .02)], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]), w_one('hips'), (0, -0.128, 1.098), smooth=False)
-    geo('body', 'grip', deform_sphere(lambda x, y, z: (0.036 * np.sign(x) * abs(x) ** .5, 0.024 * np.sign(y) * abs(y) ** .6, 0.042 * np.sign(z) * abs(z) ** .55), 14, 10), w_one('hips'), (0.128, -0.082, 1.045), (0, 0, 0.75)); geo('body', 'gold', g_sphere(8, 6), w_one('hips'), (0.147, -0.103, 1.050), scale=(.006, .006, .006))
-    put('body', 'trim', *ring(1.568, 0.076, 0.080, 0.036, 0.13, 24, 0.34), w_one('chest'))
+    put('roupa', 'trim', *ring(1.075, 0.149, 0.114, 0.046, 0.075), w_one('hips')); put('roupa', 'grip', *ring(1.062, 0.150, 0.115, 0.008, 0.06), w_one('hips'))
+    geo('roupa', 'gold', g_torus(0.022, 0.0048, 14, 6), w_one('hips'), (0, -0.126, 1.098), (math.pi / 2, 0, 0), (1.2, 1, 1)); geo('roupa', 'metal', ([(-.003, 0, -.02), (.003, 0, -.02), (.003, 0, .02), (-.003, 0, .02), (-.003, -.006, -.02), (.003, -.006, -.02), (.003, -.006, .02), (-.003, -.006, .02)], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]), w_one('hips'), (0, -0.128, 1.098), smooth=False)
+    geo('roupa', 'grip', deform_sphere(lambda x, y, z: (0.036 * np.sign(x) * abs(x) ** .5, 0.024 * np.sign(y) * abs(y) ** .6, 0.042 * np.sign(z) * abs(z) ** .55), 14, 10), w_one('hips'), (0.128, -0.082, 1.045), (0, 0, 0.75)); geo('roupa', 'gold', g_sphere(8, 6), w_one('hips'), (0.147, -0.103, 1.050), scale=(.006, .006, .006))
+    put('roupa', 'trim', *ring(1.568, 0.076, 0.080, 0.036, 0.13, 24, 0.34), w_one('chest'))
     for i in range(4):   # cadarço do peito
         z = 1.505 - i * 0.026
-        for s in (1, -1): geo('body', 'trim', g_tube([(-0.014 * s, -0.112 + i * -0.0035, z), (0.014 * s, -0.112 + i * -0.0035, z - 0.02)], [0.0028] * 2, 5), w_one('chest'), (0, 0.0, 0))
+        for s in (1, -1): geo('roupa', 'trim', g_tube([(-0.014 * s, -0.112 + i * -0.0035, z), (0.014 * s, -0.112 + i * -0.0035, z - 0.02)], [0.0028] * 2, 5), w_one('chest'), (0, 0.0, 0))
     for sx in (1, -1):
-        L = '.L' if sx > 0 else '.R'; g = g_tube([(0.303 * sx, -0.007, 1.075), (0.3125 * sx, -0.0125, 1.030)], [0.0505, 0.0495], 16); put('body', 'trim', *g, w_one('fore' + L))
-        g = g_tube([(0.300 * sx, -0.006, 1.088), (0.302 * sx, -0.007, 1.076)], [0.053, 0.053], 16); put('body', 'grip', *g, w_one('fore' + L))
+        L = '.L' if sx > 0 else '.R'; g = g_tube([(0.303 * sx, -0.007, 1.075), (0.3125 * sx, -0.0125, 1.030)], [0.0505, 0.0495], 16); put('roupa', 'trim', *g, w_one('fore' + L))
+        g = g_tube([(0.300 * sx, -0.006, 1.088), (0.302 * sx, -0.007, 1.076)], [0.053, 0.053], 16); put('roupa', 'grip', *g, w_one('fore' + L))
     # ---------------- mãos ----------------
     def f_hand(P):
         d = su(cap(P, WR, (0.318, -0.02, 0.985), 0.027, 0.028, (1, 1, 1)), ell(P, (0.323, -0.024, 0.957), (0.021, 0.041, 0.043)), 0.018)
@@ -169,19 +187,19 @@ def build_human():
     def f_leg(P):
         d = su(cap(P, (0.080, 0.004, 0.95), KNEE, 0.080, 0.061), cap(P, KNEE, (0.112, 0.016, 0.20), 0.061, 0.034), 0.03); d = su(d, ell(P, (0.110, 0.028, 0.40), (0.040, 0.040, 0.10)), 0.03)
         z = P[..., 2]; return np.maximum(d + 0.0035 * wob(P, 20, 1.0) + 0.0036 * np.sin(z * 105 + 6 * P[..., 0] / 0.06) * (np.exp(-((z - 0.54) / 0.06) ** 2) + np.exp(-((z - 0.90) / 0.05) ** 2)), -P[..., 0] - 0.002)
-    V, F = sculpt(f_leg, (-0.02, -0.13, 0.18), (0.21, 0.14, 1.08), 0.0095, 1900); put('body', 'legs', V, F, w_leg); put('body', 'legs', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
+    V, F = sculpt(f_leg, (-0.02, -0.13, 0.18), (0.21, 0.14, 1.08), 0.0095, 1900); put('pernas', 'legs', V, F, w_leg); put('pernas', 'legs', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
     def f_boot(P):
         z = P[..., 2]; d = cap(P, (0.109, 0.014, 0.45), (0.112, 0.020, 0.13), 0.068, 0.049); d = su(d, ell(P, (0.110, 0.030, 0.36), (0.060, 0.062, 0.10)), 0.03)
         f = su(cap(P, (0.112, 0.030, 0.058), (0.118, -0.085, 0.040), 0.047, 0.043), ell(P, (0.119, -0.115, 0.036), (0.044, 0.052, 0.034)), 0.02); d = su(d, f, 0.035)
         d = d + 0.0032 * np.sin(z * 120 + 9 * P[..., 1] / 0.06) * np.exp(-((z - 0.17) / 0.06) ** 2) + 0.002 * wob(P, 22, 3.0); return np.maximum(np.maximum(d, 0.012 - z), z - 0.455)
-    V, F = sculpt(f_boot, (0.03, -0.19, 0.0), (0.20, 0.12, 0.48), 0.0085, 1500); put('body', 'boots', V, F, w_leg); put('body', 'boots', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
+    V, F = sculpt(f_boot, (0.03, -0.19, 0.0), (0.20, 0.12, 0.48), 0.0085, 1500); put('botas', 'boots', V, F, w_leg); put('botas', 'boots', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
     def f_sole(P): return np.maximum(np.maximum(su(cap(P, (0.112, 0.032, 0.02), (0.118, -0.085, 0.02), 0.052, 0.049), ell(P, (0.119, -0.115, 0.02), (0.049, 0.058, 0.05)), 0.02), P[..., 2] - 0.022 - 0.014 * sst(-0.01, 0.0, P[..., 1])), -P[..., 2])
-    V, F = sculpt(f_sole, (0.04, -0.19, -0.01), (0.19, 0.1, 0.05), 0.007, 420); put('body', 'grip', V, F, w_leg); put('body', 'grip', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
+    V, F = sculpt(f_sole, (0.04, -0.19, -0.01), (0.19, 0.1, 0.05), 0.007, 420); put('botas', 'grip', V, F, w_leg); put('botas', 'grip', V * np.array((-1, 1, 1)), [f[::-1] for f in F], w_leg)
     for sx in (1, -1):
         L = w_leg
         for (z, r, h, rl) in ((0.415, 0.068, 0.045, 'trim'), (0.155, 0.057, 0.018, 'trim')):
-            g = g_lathe([(r, 0), (r + 0.010, 0.2 * h), (r + 0.011, 0.8 * h), (r, h)], 20, False, False); geo('body', rl, g, L, (0.110 * sx, 0.019, z))
-        geo('body', 'metal', g_torus(0.011, 0.003, 10, 5), L, (0.172 * sx, 0.012, 0.164), (0, math.pi / 2, 0))
+            g = g_lathe([(r, 0), (r + 0.010, 0.2 * h), (r + 0.011, 0.8 * h), (r, h)], 20, False, False); geo('botas', rl, g, L, (0.110 * sx, 0.019, z))
+        geo('botas', 'metal', g_torus(0.011, 0.003, 10, 5), L, (0.172 * sx, 0.012, 0.164), (0, math.pi / 2, 0))
 
     # ---------------- roupas das classes ----------------
     # manto longo com pregas
@@ -354,7 +372,7 @@ def build_human():
     BIG = {'hat_palha': 1.16, 'hat_bruxo': 1.16, 'hat_cogumelo': 1.08, 'hat_bardo': 1.12, 'hat_cartola': 1.08, 'hat_pirata': 1.1, 'hat_capitao': 1.1, 'hat_boina': 1.1}
     om, hr, hl = (0.302, -0.005, 0.71), (-0.322, -0.02, 0.585), (0.322, -0.02, 0.585); WS = {'w_livro': .82, 'w_instrumento': 1.0, 'w_arco': 1.18, 'w_cajado': 1.2, 'w_lanca': 1.18, 'w_soqueira': .62, 'w_pistola': .82, 'w_chicote': 1.05}
     fm = tuple((EL[i] + WR[i]) / 2 for i in range(3))
-    equip({**globals(), **locals()})
+    equip({**globals(), **locals()}); from herois import herois; herois({**globals(), **locals()})
     arms(m, geo, put)
     for pn, P in t.parts.items():
         if pn in NEW: continue
@@ -370,7 +388,7 @@ def build_human():
             else:
                 h, H2 = (hl, HAND) if bn.endswith('.L') else (hr, mir(HAND, -1)); k = WS.get(pn, 1.12); V.append(tuple(H2[i] + (v[i] - h[i]) * k for i in range(3)))
         Q = m.parts.setdefault(pn, {'V': [], 'F': [], 'vb': [], 'fr': [], 'fs': []}); Q['V'] = V; Q['F'] = P['F']; Q['vb'] = P['vb']; Q['fs'] = P['fs']; Q['fr'] = [m.ridx[m.role(t.roles[r][0], t.roles[r][1])] for r in P['fr']]
-    print({k: len(v['F']) for k, v in m.parts.items() if not k.startswith('hat')}); anims2(m); return m
+    print({k: sum(len(f) - 2 for f in v['F']) for k, v in m.parts.items() if k[:3] in ('tr_', 'pe_', 'hai', 'bod')}); anims2(m); return m
 
 
 NEW = {'w_espada', 'w_adaga', 'w_cajado', 'w_lanca', 'w_machado', 'w_maca', 'w_arco', 'shield'}
@@ -420,11 +438,12 @@ def arms(m, geo, put):
     geo('w_arco', 'weapon', g_tube(pts, rad, 8), L); a, b = pts[1], pts[-2]; geo('w_arco', 'string', g_tube([a, b], [.0018, .0018], 4), L)
     for z in range(9): geo('w_arco', 'grip', g_torus(.0165, .0035, 10, 4), L, (C[0], C[1] - .018, C[2] - .045 + z * .011))
     for i in (6, 18): geo('w_arco', 'gold', g_torus(rad[i], .003, 10, 5), L, pts[i])
-    q0, q1 = np.array((.10, .150, 1.17)), np.array((-.12, .170, 1.60)); ch = w_one('chest'); d = q1 - q0; geo('w_arco', 'grip', g_tube([tuple(q0), tuple(q0 + d * .5), tuple(q1)], [.036, .042, .046], 14), ch); geo('w_arco', 'gold', g_tube([tuple(q1 - d * .05), tuple(q1)], [.049, .049], 14), ch)
-    geo('w_arco', 'grip', g_tube([tuple(q1 - d * .1), (-.150, .05, 1.565), (-.115, -.095, 1.48), (.02, -.142, 1.36), (.13, -.09, 1.22), (.135, .06, 1.17), tuple(q0 + d * .1)], [.010] * 7, 6), ch)
-    for k in range(6):
-        o = np.array((math.cos(k * 2.4) * .024, .0, math.sin(k * 2.4) * .024)); e = q1 + d * (.24 + .05 * (k % 3)) + o; geo('w_arco', 'wood', g_tube([tuple(q1 - d * .1 + o), tuple(e)], [.0035] * 2, 5), ch); u = d / np.linalg.norm(d)
-        for w in range(3): a = w * 2.094; n = np.cross(u, (math.cos(a), math.sin(a), .2)); n = n / np.linalg.norm(n) * .016; A0 = [e - u * .075, e - u * .06 + n, e - u * .012 + n, e]; geo('w_arco', 'h_red' if k % 2 else 'white', ([tuple(x) for x in A0], [(0, 1, 2, 3), (3, 2, 1, 0)]), ch, smooth=False)
+    for (al, sob) in (('aljava', np.zeros(3)), ('aljavaC', np.array((0, .088, .035)))):   # por cima da capa na versão C
+        q0, q1 = np.array((.10, .150, 1.17)) + sob, np.array((-.12, .170, 1.60)) + sob; ch = w_one('chest'); d = q1 - q0; geo(al, 'grip', g_tube([tuple(q0), tuple(q0 + d * .5), tuple(q1)], [.036, .042, .046], 14), ch); geo(al, 'gold', g_tube([tuple(q1 - d * .05), tuple(q1)], [.049, .049], 14), ch)
+        if al == 'aljava': geo(al, 'grip', g_tube([tuple(q1 - d * .1), (-.150, .05, 1.565), (-.115, -.095, 1.48), (.02, -.142, 1.36), (.13, -.09, 1.22), (.135, .06, 1.17), tuple(q0 + d * .1)], [.010] * 7, 6), ch)
+        for k in range(6):
+            o = np.array((math.cos(k * 2.4) * .024, .0, math.sin(k * 2.4) * .024)); e = q1 + d * (.24 + .05 * (k % 3)) + o; geo(al, 'wood', g_tube([tuple(q1 - d * .1 + o), tuple(e)], [.0035] * 2, 5), ch); u = d / np.linalg.norm(d)
+            for w in range(3): a = w * 2.094; n = np.cross(u, (math.cos(a), math.sin(a), .2)); n = n / np.linalg.norm(n) * .016; A0 = [e - u * .075, e - u * .06 + n, e - u * .012 + n, e]; geo(al, 'h_red' if k % 2 else 'white', ([tuple(x) for x in A0], [(0, 1, 2, 3), (3, 2, 1, 0)]), ch, smooth=False)
     # escudo abaulado com aro, cruz e umbo
     fo = w_one('fore.L'); c = np.array((EL[0] + WR[0], EL[1] + WR[1], EL[2] + WR[2])) / 2; N, M = 13, 17
     def sp(u, v, off=0.0): hw = .185 * (1.0 if v < .35 else math.sqrt(max(0, 1 - ((v - .35) / .66) ** 1.9))); y = u * hw; return (c[0] + .088 - 1.5 * y * y - .10 * (v - .4) ** 2 + off, c[1] - .01 + y, c[2] + .20 - v * .50 + (.018 * (1 - u * u) if v == 0 else 0))

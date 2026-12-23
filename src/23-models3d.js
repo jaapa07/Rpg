@@ -180,7 +180,7 @@ function heroFace(id) {
   const [a, b] = id.split('.').map(Number), F = Object.assign({ jw: 0, ck: 0, ch: 0, es: 0, et: 0, nw: 0, nl: 0, mw: 0, bh: 0 }, FACES[a] || FACES[0]), X = Object.assign({ sm: 0, s2: 0, bt: 0, b2: 0, up: 0, fe: 0 }, EXPRS[b] || EXPRS[0]);
   const ga = (d, s) => Math.exp(-(d * d) / (s * s)), st = (p, q, v) => { const t = clamp((v - p) / (q - p), 0, 1); return t * t * (3 - 2 * t); };
   return (P, C, k, role) => {
-    const x = P[k], y = P[k + 1], z = P[k + 2], ax = Math.abs(x), sx = x < 0 ? -1 : 1, fr = st(0.02, 0.08, z); if (z < -0.06) return; let X1 = x, Y1 = y, Z1 = z;
+    const S = 1.15 / 1.10, x = P[k] / S, y = 1.621 + (P[k + 1] - 1.621) / S, z = -0.01 + (P[k + 2] + 0.01) / S, ax = Math.abs(x), sx = x < 0 ? -1 : 1, fr = st(0.02, 0.08, z); if (z < -0.06) return; let X1 = x, Y1 = y, Z1 = z;
     if (role === 'skin') { // rubor nas bochechas e na ponta do nariz
       const r = Math.min(1, 0.55 * ga(ax - 0.060, 0.026) * ga(y - 1.736, 0.022) * fr + 0.30 * ga(x, 0.014) * ga(y - 1.744, 0.014) * st(0.12, 0.14, z)); C[k + 1] *= 1 - 0.34 * r; C[k + 2] *= 1 - 0.38 * r;
     }
@@ -188,11 +188,11 @@ function heroFace(id) {
     X1 += x * F.jw * ga(y - 1.668, 0.05) * low * st(-0.06, 0.02, z);
     { const c = F.ck * ga(ax - 0.062, 0.034) * ga(y - 1.735, 0.032) * fr; X1 += sx * c; Z1 += c * 0.6; }
     Y1 -= F.ch * (1 - st(1.640, 1.685, y)) * low * fr;
-    { const dx = ax - 0.0435, dy = y - 1.785, w = 1 - st(0.030, 0.052, Math.hypot(dx, dy * 1.15)); if (w > 0 && z > 0.05) { X1 += sx * dx * F.es * w; Y1 += (dy * (F.es - X.fe) + F.et * dx / 0.03) * w; } }
+    { const dx = ax - 0.0467, dy = y - 1.7772, w = 1 - st(0.040, 0.058, Math.hypot(dx, dy * 1.15)); if (w > 0 && z > 0.05) { X1 += sx * dx * F.es * w; Y1 += (dy * (F.es - X.fe) + F.et * dx / 0.03) * w; } }
     { const w = (1 - st(0.018, 0.032, ax)) * st(1.715, 1.735, y) * (1 - st(1.775, 1.80, y)) * st(0.09, 0.12, z); X1 += x * F.nw * w; Z1 += F.nl * w * 0.8; Y1 -= F.nl * w * 0.7; }
     { const w = ga(y - 1.692, 0.017) * (1 - st(0.045, 0.065, ax)) * st(0.06, 0.09, z), u = Math.min(1.4, ax / 0.034), s = X.sm + (x > 0 ? X.s2 : 0); X1 += x * (F.mw + s * 9) * w; Y1 += s * (u * u - 0.25) * w; Z1 -= Math.max(0, s) * 0.5 * u * u * w; }
     { const w = st(1.802, 1.810, y) * (1 - st(1.826, 1.845, y)) * (1 - st(0.08, 0.10, ax)) * st(0.05, 0.08, z); Y1 += (F.bh + X.up + X.bt * (1 - ax / 0.045) + (x < 0 ? X.b2 : 0)) * w * (role === 'hair' ? 1 : 0.4); }
-    P[k] = X1; P[k + 1] = Y1; P[k + 2] = Z1;
+    P[k] = X1 * S; P[k + 1] = 1.621 + (Y1 - 1.621) * S; P[k + 2] = -0.01 + (Z1 + 0.01) * S;
   };
 }
 
@@ -212,20 +212,22 @@ class Hero3D {
   setLook(o) {
     const key = JSON.stringify(o); if (key === this.lookKey) return; this.lookKey = key;
     const out = OUTFITS[o.outfit] || OUTFITS.aprendiz, D = M3D.def('hero');
-    const hs = o.hairStyle || 0, cover = HAT_COVER.has(o.hat);
-    const parts = ['body', cover && [1, 5, 6, 7].includes(hs) ? 'hair0' : 'hair' + hs]; if (D.parts['hair' + hs + 'x']) parts.push('hair' + hs + 'x');
-    if (out.robe) parts.push('robe'); if (out.armor) parts.push('armor'); if (out.scarf) parts.push('scarf'); if (out.apron) parts.push('apron');
-    if (out.emblem) parts.push('emblem'); if (out.stars) parts.push('stars'); if (out.runes) parts.push('runes');
-    if (o.capeC) parts.push('capeEq'); else if (out.cape) parts.push('cape');
+    const hs = o.hairStyle || 0, cover = HAT_COVER.has(o.hat), T = typeof trajeDe === 'function' ? trajeDe(o, out) : null, E = o.eq || {}, vA = !T || !!(E.armor && !E.armor.z), vB = !T || !!(E.shoes && !E.shoes.z);
+    const parts = ['body', ...(vA ? ['roupa'] : ['tr_' + T]), ...(vB ? ['pernas', 'botas'] : ['pe_' + T]), cover ? 'hair' + ([1, 5, 6, 7, 9].includes(hs) ? 0 : hs === 8 ? 3 : hs) : 'hair' + hs]; { const hx = 'hair' + (cover && hs === 8 ? 3 : hs) + 'x'; if (D.parts[hx]) parts.push(hx); }
+    if (T && !cover && !vA) parts.push('tr_' + T + 'c');
+    if (vA) { if (out.robe) parts.push('robe'); if (out.armor) parts.push('armor'); if (out.scarf) parts.push('scarf'); if (out.apron) parts.push('apron');
+    if (out.emblem) parts.push('emblem'); if (out.stars) parts.push('stars'); if (out.runes) parts.push('runes'); }
+    if (o.capeC) parts.push('capeEq'); else if (out.cape) parts.push(vA ? 'cape' : 'tr_capa');
     if (o.beard) parts.push('beard');
     if (o.hat && D.parts['hat_' + o.hat]) parts.push('hat_' + o.hat);
     if (o.weapon && D.parts['w_' + o.weapon]) parts.push('w_' + o.weapon);
     if (o.shieldC) parts.push('shield');
-    const colors = { skin: o.skin || '#ffe0c8', hair: o.hair || '#3a2a22', eye: o.eye || '#3a5a9a', body: out.body, trim: out.trim, legs: out.legs, boots: out.boots };
+    const colors = { skin: o.skin || '#ffe0c8', hair: o.hair || '#3a2a22', eye: o.eye || '#3a5a9a', eyeD: shade(o.eye || '#3a5a9a', -0.55), eyeL: shade(o.eye || '#3a5a9a', 0.42), body: out.body, trim: out.trim, legs: out.legs, boots: out.boots };
     if (out.armor) colors.armor = out.armor; if (out.cape) colors.cape = out.cape; if (out.scarf) colors.scarf = out.scarf; if (out.runes) colors.runes = out.runes;
     if (o.capeC) colors.capeEq = o.capeC; if (o.shieldC) colors.shield = o.shieldC;
     if (o.weapon) colors.weapon = o.weaponColor || HERO_WCOL[o.weapon] || '#dfe8f0';
     if (o.hairStyle === 3 || o.hairStyle === 4) colors.scarf = colors.scarf || out.trim;
+    if (T) { const c = {}; trajeCores(T, out, c); if (!vA) Object.assign(colors, c); else for (const k of ['ouro', 'fio', 'couro', 'forro', 'gema']) colors[k] = c[k]; }
     if (o.eq) vestir(o.eq, parts, colors, out, o);
     const hh = this.isNpc && o.face == null ? lookHash(o) : 0; colors._face = (o.face != null ? o.face : hh % FACES.length) + '.' + (o.expr != null ? o.expr : [0, 1, 0, 2, 1, 3, 0][(hh >>> 4) % 7]);
     { const c = new THREE.Color(colors.skin), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; colors.blush = '#' + c.multiply(new THREE.Color(0.74, 0.30 + 0.16 * (1 - l), 0.33 + 0.16 * (1 - l))).getHexString(); }
