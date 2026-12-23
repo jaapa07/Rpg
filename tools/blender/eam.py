@@ -332,7 +332,7 @@ class Model:
             vest = (tv, 0, 0, 0, ti)
         else: vest = base
         corpo = base; dist = ext * 0.085; aos = {}
-        den = self.name == 'hero' or self.name.startswith('mob_')
+        den = self.name == 'hero' or self.name.startswith('bicho_') or self.name.startswith('mob_')
         for pn, (pos, nrm, bon, rol, idx) in parts.items():
             if not den: continue
             tv = [tuple(v) for v in pos]; ti = [tuple(idx[i:i + 3]) for i in range(0, len(idx), 3)]
@@ -355,7 +355,7 @@ class Model:
                 'b': b64(bytes(b[0] if isinstance(b, tuple) else b for b in bon)), 'r': b64(bytes(rol)),
                 'i': b64(struct.pack('<%dH' % len(idx), *idx)),
             }
-            if self.name == 'hero':   # versões leves (qualidade Média e Baixa): só outra lista de triângulos sobre os mesmos vértices
+            if self.name == 'hero' or self.name.startswith('bicho_'):   # versões leves (qualidade Média e Baixa): só outra lista de triângulos sobre os mesmos vértices
                 import meshoptimizer, numpy as np
                 VP = np.array([tuple(v) for v in pos], np.float32); I = np.array(idx, np.uint32).reshape(-1, 3); up = VP[I][:, :, 1].mean(1) > 1.60
                 for kn, (rb, rh) in (('l1', (0.34, 0.50)), ('l2', (0.12, 0.24))):

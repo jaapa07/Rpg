@@ -290,7 +290,7 @@ Ev.on('kill', (m) => { if (m.bounty) Journey.onBountyKill(m); });
   G.spawnNpcs = function () {
     _sp.apply(this, arguments);
     const cx = this.map.W / 2, cz = this.map.H / 2;
-    const n = { id: 'guilda', n: 'Capitã Brisa', x: cx + 16.5, z: cz - 11.5, look: { outfit: OUTFITS.cacador ? 'cacador' : 'aprendiz', hair: '#2a2a3a', hairStyle: 3, skin: '#d8a078', hat: 'capuz', weapon: 'arco', weaponColor: '#8a3a2a' } };
+    const n = { id: 'guilda', n: 'Capitã Brisa', x: cx + 16.5, z: cz - 11.5, look: { bicho: 'lobo', outfit: OUTFITS.cacador ? 'cacador' : 'aprendiz', hair: '#2a2a3a', hairStyle: 3, skin: '#d8a078', weapon: 'arco', weaponColor: '#8a3a2a' } };
     if (!OUTFITS[n.look.outfit]) n.look.outfit = 'aprendiz';
     const ent = makeHero(this.scene, n.look, true); ent.pos.set(n.x, 0, n.z);
     this.map.block[this.map.ti(Math.floor(n.x), Math.floor(n.z))] = 1;

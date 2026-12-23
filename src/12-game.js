@@ -113,15 +113,15 @@ const G = {
   spawnNpcs() {
     const cx = this.map.W / 2, cz = this.map.H / 2;
     const list = [
-      { id: 'loja', n: 'Mercadora Lina', x: cx - 5.5, z: cz - 4.5, look: { outfit: 'mercador', hair: '#d84a3a', hairStyle: 3, skin: '#ffe0c8', hat: 'laco', weapon: null } },
-      { id: 'ferreiro', n: 'Ferreiro Bruno', x: cx + 5.5, z: cz - 4.5, look: { outfit: 'ferreiro', hair: '#3a2a22', hairStyle: 1, skin: '#d8a078', hat: 'bandana', weapon: 'maca', weaponColor: '#8a8a9a' } },
-      { id: 'mestre', n: 'Mestre Orion', x: cx, z: cz - 6.5, look: { outfit: 'mestre', hair: '#f0f0f0', hairStyle: 2, skin: '#f2c8a0', hat: 'bruxo', weapon: 'cajado', weaponColor: '#ffd36b', beard: true } },
-      { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
-      { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
-      { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
-      { id: 'fenda', n: 'Guardiã da Fenda', x: cx + 6.5, z: cz - 1, look: { outfit: 'necromante', hair: '#b07cff', hairStyle: 2, skin: '#e8c8b0', hat: 'estelar', weapon: 'cajado', weaponColor: '#b07cff' } },
-      { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
-      { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
+      { id: 'loja', n: 'Mercadora Lina', x: cx - 5.5, z: cz - 4.5, look: { bicho: 'raposa', outfit: 'mercador', hair: '#d84a3a', hairStyle: 3, skin: '#ffe0c8', hat: 'laco', weapon: null } },
+      { id: 'ferreiro', n: 'Ferreiro Bruno', x: cx + 5.5, z: cz - 4.5, look: { bicho: 'urso', outfit: 'ferreiro', hair: '#3a2a22', hairStyle: 1, skin: '#d8a078', hat: 'bandana', weapon: 'maca', weaponColor: '#8a8a9a' } },
+      { id: 'mestre', n: 'Mestre Orion', x: cx, z: cz - 6.5, look: { bicho: 'coruja', outfit: 'mestre', hair: '#f0f0f0', hairStyle: 2, skin: '#f2c8a0', hat: 'bruxo', weapon: 'cajado', weaponColor: '#ffd36b', beard: true } },
+      { id: 'cura', n: 'Curandeira Mel', x: cx - 6.5, z: cz + 3.5, look: { bicho: 'coelho', outfit: 'curandeira', hair: '#e88ab8', hairStyle: 4, skin: '#ffe0c8', hat: 'flores', weapon: null } },
+      { id: 'portais', n: 'Guia dos Portais', x: cx + 6.5, z: cz + 3.5, look: { bicho: 'cervo', outfit: 'guia', hair: '#5a7ad6', hairStyle: 2, skin: '#a8704a', hat: 'tiaraGelo', weapon: 'cajado', weaponColor: '#8fe8ff' } },
+      { id: 'armazem', n: 'Guarda-Volumes Tobias', x: cx - 2, z: cz + 6.5, look: { bicho: 'guaxinim', outfit: 'aprendiz', hair: '#5a3a2a', hairStyle: 0, skin: '#d8a078', hat: 'oculos', weapon: null } },
+      { id: 'fenda', n: 'Guardiã da Fenda', x: cx + 6.5, z: cz - 1, look: { bicho: 'gato', outfit: 'necromante', hair: '#b07cff', hairStyle: 2, skin: '#e8c8b0', hat: 'estelar', weapon: 'cajado', weaponColor: '#b07cff' } },
+      { id: 'cronista', n: 'Cronista Aurélia', x: cx - 6.5, z: cz - 1, look: { bicho: 'passaro', outfit: 'trovador', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'bardo', weapon: 'livro', weaponColor: '#c84a8a' } },
+      { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { bicho: 'capivara', outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
     for (const n of list) {
       const ent = makeHero(this.scene, npcLook(n), true); ent.pos.set(n.x, 0, n.z);

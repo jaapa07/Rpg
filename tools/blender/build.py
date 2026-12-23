@@ -26,6 +26,8 @@ def main():
     builders += all_props2()
     from kaykit import all_kaykit
     builders += all_kaykit()
+    from bichos import todos_bichos
+    builders += todos_bichos()
     out = {}
     if any(a.startswith('--juntar=') for a in sys.argv): builders = []
     for name, fn in builders:

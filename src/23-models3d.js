@@ -232,6 +232,7 @@ class Hero3D {
     const hh = this.isNpc && o.face == null ? lookHash(o) : 0; colors._face = (o.face != null ? o.face : hh % FACES.length) + '.' + (o.expr != null ? o.expr : [0, 1, 0, 2, 1, 3, 0][(hh >>> 4) % 7]);
     { const c = new THREE.Color(colors.skin), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; colors.blush = '#' + c.multiply(new THREE.Color(0.74, 0.30 + 0.16 * (1 - l), 0.33 + 0.16 * (1 - l))).getHexString(); }
     if (typeof Pronto !== 'undefined' && o.outfit && o.outfit.startsWith('h_') && Pronto.tem(o.outfit.slice(2))) colors._pronto = o.outfit.slice(2);
+    if (o.bicho) colors._bicho = o.bicho;
     const prev = this.inst;
     M3D.npc = this.isNpc; this.inst = M3D.instance('hero', parts, colors, { outline: 0.022 }); M3D.npc = false;
     this.root.add(this.inst.root);

@@ -440,10 +440,10 @@ Ev.on('use', () => Act.dailyProg('use', 1));
     _sp.apply(this, arguments);
     const cx = this.map.W / 2, cz = this.map.H / 2;
     const extra = [
-      { id: 'pescador', n: 'Pescador Davi', x: cx - 16.5, z: cz + 11.5, look: { outfit: 'aprendiz', hair: '#6a4a2a', hairStyle: 1, skin: '#c8905a', hat: 'palha', weapon: 'lanca', weaponColor: '#c8a050', beard: true } },
-      { id: 'cozinheira', n: 'Cozinheira Rosa', x: cx - 16.5, z: cz - 11.5, look: { outfit: 'mercador', hair: '#e85a5a', hairStyle: 4, skin: '#ffe0c8', hat: 'laco', weapon: null } },
-      { id: 'arena', n: 'Mestra da Arena Valquíria', x: cx + 15.5, z: cz + 9.5, look: { outfit: 'paladino', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', hat: 'elmo', weapon: 'espada', weaponColor: '#ffd04a' } },
-      { id: 'domadora', n: 'Domadora Íris', x: cx + 12.5, z: cz + 17.5, look: { outfit: 'domador', hair: '#3a2a22', hairStyle: 2, skin: '#a8704a', hat: 'bandana', weapon: 'arco', weaponColor: '#8a5a3a' } },
+      { id: 'pescador', n: 'Pescador Davi', x: cx - 16.5, z: cz + 11.5, look: { bicho: 'lontra', outfit: 'aprendiz', hair: '#6a4a2a', hairStyle: 1, skin: '#c8905a', hat: 'palha', weapon: 'lanca', weaponColor: '#c8a050', beard: true } },
+      { id: 'cozinheira', n: 'Cozinheira Rosa', x: cx - 16.5, z: cz - 11.5, look: { bicho: 'porco', outfit: 'mercador', hair: '#e85a5a', hairStyle: 4, skin: '#ffe0c8', hat: 'laco', weapon: null } },
+      { id: 'arena', n: 'Mestra da Arena Valquíria', x: cx + 15.5, z: cz + 9.5, look: { bicho: 'tigre', outfit: 'paladino', hair: '#ffd04a', hairStyle: 6, skin: '#f2c8a0', weapon: 'espada', weaponColor: '#ffd04a' } },
+      { id: 'domadora', n: 'Domadora Íris', x: cx + 12.5, z: cz + 17.5, look: { bicho: 'esquilo', outfit: 'domador', hair: '#3a2a22', hairStyle: 2, skin: '#a8704a', hat: 'bandana', weapon: 'arco', weaponColor: '#8a5a3a' } },
     ];
     for (const n of extra) {
       if (!OUTFITS[n.look.outfit]) n.look.outfit = 'aprendiz';

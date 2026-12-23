@@ -131,6 +131,10 @@ python tools/blender/build.py --blend              # também salva .blend em too
 ./build.sh
 ```
 
+**Moradores-bicho (`tools/blender/bichos.py` + `src/38-bichos.js`)** — os 14 moradores são animais: cabeça e cauda esculpidas no Blender, com as roupas, os chapéus e as animações do jogo. Cores, olhos e tamanho de cada espécie ficam na tabela `BICHOS`; para trocar a espécie de um morador, basta mudar `bicho: '...'` no visual dele. No modo clássico 2D eles continuam humanos.
+
+![Moradores-bicho](docs/img/moradores-bicho.jpg)
+
 **Personagens prontos (`tools/prontos/`)** — um `.glb` com textura e sem esqueleto vira herói jogável: o script tira armas soldadas ao corpo, calcula os pesos, leva o corpo para a pose do jogo e grava malha (3 níveis de detalhe) e texturas em `src/36-pronto-<heroi>.js`. Os cinco heróis usam esse caminho; neles, rosto, cabelo e cores vêm do modelo, e arma, escudo e chapéu continuam trocáveis.
 
 ```bash
