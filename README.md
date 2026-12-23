@@ -36,7 +36,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 |---|---|
 | 🗺️ **Mundo** | Continente em grade 8×6: **5 cidades**, **43 campos** de 92–110 tiles e **13 masmorras** com 30 andares. São 78 mapas e cerca de 50 biomas (cerejeiras, jade, fiorde, recife abissal, terra dos gigantes, abismo estelar…). |
 | 👾 **Monstros** | **242 espécies** (52 famílias), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
-| ⚔️ **Itens** | **1.223 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
+| ⚔️ **Itens** | **1.262 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
 | 👕 **Equipamento visível** | Armadura (pesada, leve ou mística), calçado, escudo, capa, chapéu e arma mudam o personagem, em 3 níveis visuais conforme o material. Armas com refino +7 ou mais brilham. **6 conjuntos** (Lobo do Norte, Sentinela de Prata, Véu da Lua, Escama Rubra, Sombra da Noite e Guarda da Aurora) dão bônus com 2 e 3 peças. A ficha e a dica de cada item mostram o personagem em 3D vestindo a peça. |
 | 🃏 **Essências (cartas)** | Uma por monstro (242), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
 | 🔨 **Ferreiro** | Refino até +10 com risco de quebra, e **forja** com 241 receitas a partir de minérios. |
