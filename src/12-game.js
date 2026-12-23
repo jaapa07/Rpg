@@ -32,7 +32,7 @@ const G = {
       if (this.fpsCap && t - last < 1000 / this.fpsCap - 4) return;
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (this.running && !this.paused && !camp.open && !document.hidden) this.update(dt);
-      if (this.map && !this.paused && !document.hidden) { if (REAL) Real.draw(dt); else this.renderer.render(this.scene, this.camera); }
+      if (this.map && !document.hidden && (Vitrine.draw(dt) || !this.paused)) { if (REAL) Real.draw(dt); else this.renderer.render(this.scene, this.camera); }
     };
     requestAnimationFrame(loop);
   },
@@ -124,7 +124,7 @@ const G = {
       { id: 'quadro', n: 'Quadro de Caçadas', x: cx + 2, z: cz + 6.5, look: { outfit: 'aprendiz', hair: '#8a4a2a', hairStyle: 0, skin: '#f2c8a0', hat: 'palha', weapon: 'espada' } },
     ];
     for (const n of list) {
-      const ent = makeHero(this.scene, n.look, true); ent.pos.set(n.x, 0, n.z);
+      const ent = makeHero(this.scene, npcLook(n), true); ent.pos.set(n.x, 0, n.z);
       this.map.block[this.map.ti(Math.floor(n.x), Math.floor(n.z))] = 1;
       this.npcs.push({ ...n, ent });
     }

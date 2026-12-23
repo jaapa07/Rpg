@@ -48,6 +48,7 @@ const M3D = {
     const pal = D.d.roles.map(([r, c]) => new THREE.Color((colors && colors[r]) || c));
     const glow = D.d.roles.map(([r]) => M3D.GLOW[r] || 1);
     const face = name === 'hero' && colors && colors._face ? heroFace(colors._face) : null;
+    if (colors && colors._brilho) glow[D.roleIdx.weapon] = 1 + +colors._brilho; // refino alto ou elemento: a arma brilha
     let nv = 0, ni = 0; const use = partList.filter((p) => D.parts[p]);
     for (const p of use) { nv += D.parts[p].n; ni += this.idxOf(D, p, lo).length; }
     const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
@@ -225,6 +226,7 @@ class Hero3D {
     if (o.capeC) colors.capeEq = o.capeC; if (o.shieldC) colors.shield = o.shieldC;
     if (o.weapon) colors.weapon = o.weaponColor || HERO_WCOL[o.weapon] || '#dfe8f0';
     if (o.hairStyle === 3 || o.hairStyle === 4) colors.scarf = colors.scarf || out.trim;
+    if (o.eq) vestir(o.eq, parts, colors, out, o);
     const hh = this.isNpc && o.face == null ? lookHash(o) : 0; colors._face = (o.face != null ? o.face : hh % FACES.length) + '.' + (o.expr != null ? o.expr : [0, 1, 0, 2, 1, 3, 0][(hh >>> 4) % 7]);
     { const c = new THREE.Color(colors.skin), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; colors.blush = '#' + c.multiply(new THREE.Color(0.74, 0.30 + 0.16 * (1 - l), 0.33 + 0.16 * (1 - l))).getHexString(); }
     const prev = this.inst;

@@ -79,6 +79,7 @@ function calcStats(p, buffs = [], status = {}) {
     if (it.resist) addFx(b, { resist: it.resist });
     for (const es of e.ess || []) if (ITEMS[es]) addFx(b, ITEMS[es].fx);
   }
+  if (typeof conjuntoFx !== 'undefined') for (const f of conjuntoFx(p)) addFx(b, f);
   for (const sid in p.skills) { const sk = SKILLS[sid], lv = p.skills[sid]; if (sk && sk.type === 'passive' && lv > 0) addFx(b, sk.passive(lv)); }
   if (p.origin && ORIGINS[p.origin]) addFx(b, ORIGINS[p.origin].fx);
   for (const t of p.talents || []) if (TALENTS[t]) addFx(b, TALENTS[t].fx);

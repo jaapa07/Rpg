@@ -9,6 +9,8 @@ from common import *
 from hero import ROLES as R0, hats, weapons, anims as old_anims
 
 ROLES = dict(R0); ROLES['blush'] = '#b8665c'
+from equip import equip, ROLES as EQR
+ROLES.update(EQR); ROLES.setdefault('bone', '#e8dcc0')
 HDZ = -0.034; HS = 1.10; HP = (0.0, 0.01, 1.655)                       # escala e pivô da cabeça
 SH, EL, WR = (0.180, 0.012, 1.500), (0.262, 0.02, 1.262), (0.312, -0.012, 1.035)   # ombro, cotovelo, punho
 HAND = (0.322, -0.03, 0.915)
@@ -253,7 +255,7 @@ def build_human():
         geo(part, role, (lambda g: ([(x * 1.0, y * .95 + 0.014, zz + .16 * y) for (x, y, zz) in g[0]], g[1]))(g_torus(0.094, 0.020, 30, 8)), W1, (0, 0, 1.572))
         for sx in (1, -1): geo(part, 'gold', g_sphere(12, 8), W1, (0.075 * sx, -0.083, 1.548), scale=(0.016, 0.009, 0.016))
         geo(part, 'gold', g_tube([(-0.075, -0.09, 1.546), (-0.04, -0.112, 1.528), (0.04, -0.112, 1.528), (0.075, -0.09, 1.546)], [0.004] * 4, 5), W1)
-    cloak('cape', 'cape', 1.0, 0.42); cloak('capeEq', 'capeEq', 1.12, 0.26, 'gold')
+    cloak('cape', 'cape', 1.0, 0.42); cloak('capeEq', 'capeEq', 1.12, 0.26, 'eqt')
 
     # ---------------- cabelo em mechas ----------------
     SC, SR = np.array((0, 0.018, 1.838)), np.array((0.110, 0.131, 0.119))
@@ -352,6 +354,7 @@ def build_human():
     BIG = {'hat_palha': 1.16, 'hat_bruxo': 1.16, 'hat_cogumelo': 1.08, 'hat_bardo': 1.12, 'hat_cartola': 1.08, 'hat_pirata': 1.1, 'hat_capitao': 1.1, 'hat_boina': 1.1}
     om, hr, hl = (0.302, -0.005, 0.71), (-0.322, -0.02, 0.585), (0.322, -0.02, 0.585); WS = {'w_livro': .82, 'w_instrumento': 1.0, 'w_arco': 1.18, 'w_cajado': 1.2, 'w_lanca': 1.18, 'w_soqueira': .62, 'w_pistola': .82, 'w_chicote': 1.05}
     fm = tuple((EL[i] + WR[i]) / 2 for i in range(3))
+    equip({**globals(), **locals()})
     arms(m, geo, put)
     for pn, P in t.parts.items():
         if pn in NEW: continue

@@ -36,7 +36,8 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 |---|---|
 | 🗺️ **Mundo** | Continente em grade 8×6: **5 cidades**, **43 campos** de 92–110 tiles e **13 masmorras** com 30 andares. São 78 mapas e cerca de 50 biomas (cerejeiras, jade, fiorde, recife abissal, terra dos gigantes, abismo estelar…). |
 | 👾 **Monstros** | **242 espécies** (52 famílias), **34 chefes** com ataques telegrafados e monstros **elite** com aura dourada. |
-| ⚔️ **Itens** | **1.205 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
+| ⚔️ **Itens** | **1.223 itens**: 233 armas (12 tipos, incluindo soqueiras, instrumentos e grimórios; 10 materiais, versões elementais e únicas), armaduras, escudos, capas, calçados, 34 chapéus visíveis, acessórios e consumíveis. |
+| 👕 **Equipamento visível** | Armadura (pesada, leve ou mística), calçado, escudo, capa, chapéu e arma mudam o personagem, em 3 níveis visuais conforme o material. Armas com refino +7 ou mais brilham. **6 conjuntos** (Lobo do Norte, Sentinela de Prata, Véu da Lua, Escama Rubra, Sombra da Noite e Guarda da Aurora) dão bônus com 2 e 3 peças. A ficha e a dica de cada item mostram o personagem em 3D vestindo a peça. |
 | 🃏 **Essências (cartas)** | Uma por monstro (242), encaixadas em equipamentos com espaços. Há um álbum no Bestiário. |
 | 🔨 **Ferreiro** | Refino até +10 com risco de quebra, e **forja** com 241 receitas a partir de minérios. |
 | 🧙 **Classes** | Aprendiz → **14 classes** (Guardião, Arcanista, Patrulheiro, Clérigo, Ladino, Mercador, Espadachim, Invocador, **Lutador**, **Pistoleiro**, **Bárbaro**, **Herdeiro Dracônico**, **Druida** e o **Super Aprendiz**, que usa as habilidades de todas as primeiras classes e vai até classe 99) → **29 classes avançadas** (Samurai, Ninja, Xamã, Paladino, Necromante, **Sábio**, **Saqueador**, **Dançarino**, **Guerreiro Celeste**, **Médium das Almas**, **Rebelde**, **Artilheiro**, **Destruidor**, **Senhor da Guerra**, **Cavaleiro Dragão**, **Ilusionista**, **Metamorfo**, **Guardião do Bosque**…) → **29 classes Transcendentes** (Shogun, Lich, Santo, **Lenda do Gatilho**, **Titã da Fúria**, **Senhor dos Dragões**, **Mestre das Ilusões**, **Arquidruida**…), liberadas pela **Provação da Transcendência** (classe nv 50 + nível 70: 3 ondas e um Guardião). São **mais de 300 habilidades**: **invocações** (lobos, golems, dragões, almas, torres, manadas, clones), **zonas** no chão (meteoros, minas, espinhos, estandartes, portais), **raios e balas em cadeia**, **teleporte**, **transformações** (urso, felino, dragão, titã), **escudos**, **parar o tempo**, **Fúria** (mais dano com HP baixo) e **Fraqueza** (+25% de dano no alvo). Armas novas: **Pistola** e **Chicote**. |
@@ -71,6 +72,7 @@ Em celulares mais fracos, escolha **Gráficos: Baixa** em Opções (menos enfeit
 | ![Fenda Infinita](docs/img/fenda.jpg) | ![No celular](docs/img/celular.jpg) |
 | ![Heróis 3D modelados no Blender](docs/img/herois-3d.jpg) | ![Monstros 3D animados](docs/img/monstros-3d.jpg) |
 | ![Cenário 3D (árvores, pedras, casas)](docs/img/cenario-3d.jpg) | ![Classes e invocações](docs/img/classes.jpg) |
+| ![Conjuntos de equipamento](docs/img/conjuntos.jpg) | ![Loja](docs/img/loja.jpg) |
 | ![Pesca](docs/img/pesca.jpg) | ![Montaria](docs/img/montaria.jpg) |
 
 ## Controles
@@ -108,6 +110,7 @@ Personagens, monstros e cenário são modelados, articulados (esqueleto) e anima
 | Arquivo | Conteúdo |
 |---|---|
 | `human.py` | herói e NPCs: corpo esculpido por campos de distância (rosto, mãos, túnica com dobras, botas), 8 cabelos em mechas, roupas das classes, armas, escudo, capas e pesos suaves nas juntas |
+| `equip.py` | equipamentos visíveis: armaduras em 3 níveis, calçados, escudos, capas, armas de nível alto e peças dos conjuntos |
 | `hero.py` | 34 chapéus, armas menores e animações-base usadas por `human.py` |
 | `organic.py` | etapa automática que funde as peças de cada monstro numa pele contínua |
 | `monsters.py` | 53 monstros em 8 tipos de corpo (gelatina, bípede, quadrúpede, voador, flutuante, muitas pernas, planta, corrente), cada um com parado, mover e atacar |

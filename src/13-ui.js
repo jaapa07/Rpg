@@ -207,7 +207,7 @@ const UI = {
     const p = G.p, D = G.D, w = this.win('status', 'Personagem', 470), b = w.querySelector('.wb');
     const st = STATS.map((s) => `<div class="strow" title="${STAT_DESC[s]}"><b>${STAT_NAMES[s]}</b><span>${p.st[s]}${D[s] - p.st[s] ? `<i class="g"> +${D[s] - p.st[s]}</i>` : ''}</span><button class="plus" data-s="${s}" ${p.statPts >= statCost(p.st[s]) && p.st[s] < 99 ? '' : 'disabled'}>+</button><small>${statCost(p.st[s])}</small></div>`).join('');
     const eq = EQUIP_SLOTS.map((s) => { const e = p.equip[s]; const n = SLOT_NAMES[s]; return `<div class="eqs" data-slot="${s}">${e ? `<img src="${itemIcon(e.id)}">` : '<div class="emp"></div>'}<div><small>${n}</small><br>${e ? itemName(e) : '<span class="m">—</span>'}</div></div>`; }).join('');
-    b.innerHTML = `<div class="stwrap"><div class="stleft"><canvas id="st-prev" width="100" height="140"></canvas><div class="cname">${p.name}</div><div class="m">${CLASSES[p.cls].n}</div><div class="small m">Nv. ${p.baseLv} · Classe ${p.jobLv}/${CLASSES[p.cls].maxJob}</div></div>
+    b.innerHTML = `<div class="stwrap"><div class="stleft"><canvas id="st-prev" class="eqprev" width="240" height="340"></canvas><div class="cname">${p.name}</div><div class="m">${CLASSES[p.cls].n}</div><div class="small m">Nv. ${p.baseLv} · Classe ${p.jobLv}/${CLASSES[p.cls].maxJob}</div></div>
       <div class="stmid">${st}<div class="pts">Pontos: <b>${p.statPts}</b></div></div>
       <div class="stright">
         <div>ATQ <b>${D.atk}</b></div><div>ATQ mág. <b>${D.matk}</b></div><div>DEF <b>${D.def}</b> + ${D.vitDef}</div><div>DEF mág. <b>${D.mdef}</b></div>
@@ -216,7 +216,6 @@ const UI = {
         ${p.pet ? `<div>Mascote <b>${MONSTERS[p.pet].n}</b></div>` : ''}${Object.keys(G.pstatus).length ? `<div class="r">${Object.keys(G.pstatus).map((k) => STATUS[k].n).join(', ')}</div>` : ''}
       </div></div><div class="eqgrid">${eq}</div>
       <div class="m small">Clique em um equipamento para removê-lo. Passe o mouse nos atributos para ver o que fazem.</div>`;
-    const c = b.querySelector('#st-prev').getContext('2d'); drawHero(c, G.heroLook(), 'front', 0);
     b.querySelectorAll('.plus').forEach((x) => (x.onclick = () => G.addStat(x.dataset.s)));
     b.querySelectorAll('.eqs').forEach((x) => {
       const e = p.equip[x.dataset.slot];
@@ -395,6 +394,7 @@ const UI = {
     b.querySelectorAll('.row[data-id]').forEach((r) => {
       const id = r.dataset.id;
       r.onmouseenter = () => this.showTip(this.itemTip({ id })); r.onmouseleave = () => this.hideTip();
+      if (TouchUI.on) r.querySelectorAll('img,span').forEach((x) => (x.onclick = () => this.dialog(ITEMS[id].n, `<div class="tipsheet">${this.itemTip({ id })}</div>`, [{ t: 'Fechar' }])));
       r.querySelector('button').onclick = () => {
         const q = r.querySelector('input') ? clamp(+r.querySelector('input').value || 1, 1, 99) : 1;
         const cost = G.buyPrice(id) * q; if (p.zeny < cost) { this.log('Zeny insuficiente.', 'warn'); return; }
